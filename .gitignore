@@ -1,0 +1,29 @@
+# Ítems con derechos de autor. NUNCA en el repositorio.
+Instrumentos/
+data/items/
+*.docx
+
+# Datos de participantes
+data/respuestas/
+analysis/output/
+
+# Audio y render pesados
+data/audio/*.mp3
+data/audio/*.wav
+assets/render/
+assets/kit/
+
+# Unity
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]serSettings/
+*.csproj
+*.sln
+
+# Sistema
+.DS_Store
+Thumbs.db

@@ -1,0 +1,128 @@
+# Dirección visual
+
+Fecha: 2026-11-28
+Camino elegido: 3D de kit único en Unity, renderizado a vídeo.
+
+## El problema que este documento evita
+
+Lo que hace que un proyecto con assets de repositorio parezca barato casi nunca
+son los assets. Son dos cosas: **mezclar fuentes distintas**, con estilos,
+densidades de textura y escalas que no casan, y **dejar la iluminación por
+defecto**.
+
+Un kit mediocre con iluminación unificada y un etalonaje de color coherente parece
+un juego. Un kit excelente con la luz por defecto parece una práctica de clase.
+
+A favor nuestro juega un hecho: no hace falta una nave, hacen falta entre ocho y
+diez planos. No hay exploración ni cámara libre, nadie va a mirar detrás de una
+caja. Son composiciones fijas o casi fijas, prerenderizadas, que se pueden
+machacar a posproceso. Lo que no se ilumina, no hay que modelarlo.
+
+## Reglas no negociables
+
+1. **Un solo kit.** Se elige un kit de interiores de ciencia ficción y no se sale
+   de él. Si falta una pieza, se construye kitbasheando con lo que ya hay, no
+   descargando de otro autor. Esta es la regla que más protege el resultado.
+2. **Una sola configuración de luz y un solo etalonaje** para los diez planos. Es
+   lo que hace que elementos dispares parezcan el mismo mundo.
+3. **Cámara fija o muy lenta.** Empujes suaves, derivas mínimas. Lee como
+   cinematográfico, no revela debilidades de geometría, y además cumple el
+   requisito vestibular de `docs/00-accesibilidad.md`.
+4. **Oscuridad deliberada.** Interior de nave, luz volumétrica, paneles emisivos,
+   zonas en sombra. Es el escenario más indulgente que existe.
+5. **Paleta corta.** Tres tonos más un acento. Nada más. La restricción es lo que
+   hace que el trabajo parezca intencionado.
+
+## Paleta
+
+Contrastes verificados contra el fondo base según WCAG 2.2. El mínimo exigido es
+4.5:1 para texto normal y 3:1 para texto grande e interfaz.
+
+| Uso | Hex | Contraste vs base |
+|---|---|---|
+| Fondo base | `#0A0E14` | referencia |
+| Superficie elevada | `#141A23` | 1.11 vs base |
+| Texto principal | `#E6EDF3` | 16.37 |
+| Texto secundario | `#9AA7B4` | 7.88 |
+| Acento primario (cian) | `#4FD1E0` | 10.62 |
+| Acento alerta (ámbar) | `#F0A830` | 9.53 |
+
+Notas:
+
+- El fondo no es negro puro. Un azul casi negro da profundidad y evita el aspecto
+  plano en pantallas OLED.
+- Cian y ámbar son distinguibles entre sí en los tipos más frecuentes de
+  daltonismo. **Nunca usar rojo y verde como par opuesto.**
+- El acento no puede ser la única señal de nada. Selección, error y estado llevan
+  siempre forma, posición, icono o texto además del color.
+
+## Tipografía
+
+- Una sola familia, dos pesos. Sans serif, humanista, con buena altura de x y
+  formas claramente diferenciadas entre `l`, `I` y `1`.
+- La estética de terminal es tentadora pero las monoespaciadas de aspecto técnico
+  suelen tener legibilidad peor. Si se usa una, solo para datos cortos y nunca
+  para los enunciados de los ítems.
+- Tamaño base mínimo 18px en los ítems, con interlineado amplio.
+- Longitud de línea entre 55 y 75 caracteres.
+
+## Lenguaje de cámara
+
+- Plano fijo por defecto. Si hay movimiento, empuje lento en un solo eje.
+- Transición entre salas por corte o fundido a negro, nunca por desplazamiento
+  continuo de cámara.
+- Altura de cámara a la altura de los ojos de una persona de pie. El participante
+  es tripulante, no dron.
+- La IA no tiene cuerpo. Se manifiesta como luz, voz y superposición de interfaz.
+  Esto ahorra el problema más caro del proyecto, que sería animar un personaje.
+
+## Receta de posproceso
+
+Aplicada idéntica a los diez planos:
+
+- Niebla volumétrica suave, densidad constante.
+- Profundidad de campo discreta, con el plano de enfoque en el centro de interés.
+- Bloom contenido solo en superficies emisivas.
+- Aberración cromática muy leve en los bordes.
+- Grano de película sutil y constante.
+- Etalonaje final con la paleta de arriba como referencia.
+
+El grano y la aberración son los que convierten "bajo presupuesto" en
+"estilizado". Con moderación: si se notan, están mal puestos.
+
+## Las diez escenas
+
+| # | Escena | Contenido |
+|---|---|---|
+| 0 | Despertar del criosueño | Consentimiento, fuera de ficción |
+| 1 | Verificación de identidad | Sociodemográficos (7) |
+| 2a | Perfil de tripulante I | BFI-2-S ítems 1-10 |
+| 2b | Perfil de tripulante II | BFI-2-S ítems 11-20 |
+| 2c | Perfil de tripulante III | BFI-2-S ítems 21-30 |
+| 3 | Evaluación de capacidad | Autoeficacia creativa (8) |
+| 4 | Verificación de memoria | UWES (17) |
+| 5 | Veredicto | Cierre aleatorio |
+
+Los tramos 2a, 2b y 2c comparten sala y escala; solo cambia el encuadre. Un cambio
+de sala señala siempre un cambio de escala de respuesta.
+
+Recordatorio de `CLAUDE.md`: los títulos de esta tabla son nombres internos. La IA
+nunca anuncia qué se está midiendo.
+
+## Checklist anti-cutre
+
+Antes de dar un plano por bueno:
+
+- [ ] ¿Todos los assets vienen del mismo kit?
+- [ ] ¿Pasa por la misma luz y el mismo etalonaje que los demás planos?
+- [ ] ¿Hay al menos una zona en sombra profunda y una fuente de luz motivada?
+- [ ] ¿La paleta se limita a los tonos de este documento?
+- [ ] ¿La cámara está quieta o se mueve menos de lo que te apetecería?
+- [ ] ¿Hay algo que se vea porque no te diste cuenta de que se veía?
+- [ ] ¿El texto superpuesto cumple contraste sobre la zona concreta del plano donde
+      cae, no solo sobre el fondo teórico?
+
+## Lo primero que hay que hacer
+
+El plano de prueba: el despertar del criosueño, diez segundos, a calidad final.
+Antes de montar ninguna otra escena. Es lo que valida esta página o la corrige.
