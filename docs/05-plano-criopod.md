@@ -19,8 +19,12 @@ encerrado, estás solo, algo va mal.**
   lento hacia la cápsula, en un solo eje, nunca lateral.
 - Altura de ojos de una persona tumbada que acaba de incorporarse, no cenital ni
   de dron.
-- La cápsula ocupa el tercio inferior. Los dos tercios superiores son el espacio
-  del módulo: ahí es donde se va a notar si la iluminación funciona.
+- **Sin cápsula en cuadro** (decidido el 2026-11-29, ver más abajo). La altura
+  baja de cámara ya comunica que el participante acaba de incorporarse, y el
+  primer término en sombra se lee como el interior de la cápsula sin necesidad de
+  modelarla.
+- El tercio inferior cae a negro por caída de luz y viñeteado. Los dos tercios
+  superiores son el espacio del módulo: ahí se nota si la iluminación funciona.
 - Composición asimétrica. Nada centrado.
 
 ## Luz
@@ -127,8 +131,27 @@ participante.**
 - Los props del EssentialsKit cuelgan de la raíz de `FBX (Unity)`, sin subcarpeta.
 - Un vano necesita espacio construido e iluminado detrás, o es un agujero negro.
 
-## Siguiente paso
+## Decisión sobre la cápsula
 
-Decidir qué se hace con el criopod. Hasta entonces el plano no está cerrado, pero
-la pregunta que motivaba el ejercicio, si este camino visual se sostiene, ya tiene
-respuesta afirmativa.
+Resuelto el 2026-11-29: **no se modela ninguna cápsula**. El plano se reencuadra
+para no necesitarla.
+
+Se barajaron tres salidas: modelar una cápsula en condiciones, reencuadrar, o
+dejar las primitivas como silueta deliberada. Se descarta la primera porque abre
+un frente de modelado que el proyecto no tiene, y la tercera porque es defender un
+fallo como si fuera intención.
+
+El reencuadre funciona porque la información que el plano debe dar no es "hay una
+cápsula", sino "acabas de despertar en un sitio cerrado". La altura de cámara se
+encarga de lo primero y la oscuridad del primer término de lo segundo. El render
+`assets/render/criopod_v2.png` es mejor que el `v1` con el borde falso, no peor.
+
+Regla que se lleva a los nueve planos restantes: **si una pieza no está en el kit,
+la primera pregunta no es cómo construirla sino si el plano la necesita de
+verdad.**
+
+## Estado
+
+Plano cerrado. La pregunta que motivaba el ejercicio, si este camino visual se
+sostiene, tiene respuesta afirmativa, y la dirección visual queda corregida con
+los tres hallazgos de arriba.
