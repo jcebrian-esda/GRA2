@@ -29,8 +29,11 @@ máquina Linux aparte donde ese comando no existe.
 
 1. **Crear el proyecto** en Unity Hub, versión 6 o posterior, en
    `~/Unity Projects/GRA2`.
-2. **Instalar la Unity CLI** siguiendo el script de instalación de la
-   documentación oficial. Cerrar y reabrir la terminal después.
+2. **Comprobar si la CLI ya está**: `unity --version`. Las versiones recientes
+   del Hub la instalan solas. Si no está:
+   `curl -fsSL https://unity.com/install.sh | bash`, y cerrar y reabrir la
+   terminal. Alternativa: `brew install --cask unity-cli`. Requiere macOS 14 o
+   posterior.
 3. **Abrir el proyecto** en el editor de Unity y dejarlo abierto.
 4. `unity auth login` para identificarse.
 5. `unity pipeline install` desde la carpeta del proyecto. Instala el paquete
@@ -38,7 +41,9 @@ máquina Linux aparte donde ese comando no existe.
 6. `unity status` para confirmar que la CLI alcanza el editor. Si esto falla, no
    seguir: lo demás depende de ello.
 7. `unity mcp configure --list` para ver los nombres de cliente disponibles, y
-   después `unity mcp configure <cliente>` con el que corresponda.
+   después `unity mcp configure <cliente>` con el que corresponda. Los nombres han
+   ido cambiando entre versiones de la CLI, así que se consulta la lista en vez de
+   suponerlos.
 
 ## Qué esperar
 
