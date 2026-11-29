@@ -50,10 +50,27 @@ máquina Linux aparte donde ese comando no existe.
 El editor tiene que estar **abierto** para que la CLI pueda controlarlo. El
 paquete Pipeline arranca un servidor local al cargar el editor.
 
-Queda por comprobar si las herramientas de Unity aparecen en una sesión de chat
-como esta o solo en una sesión de terminal. Se prueba cuando esté montado. Si solo
-aparecen en terminal, el trabajo de Unity se hace ahí y el del motor web aquí,
-sobre el mismo repositorio y sin ningún problema.
+**Comprobado el 2026-11-29: funciona desde el chat.** Tras `unity mcp configure
+claude` y reiniciar la app de escritorio, la sesión ve el servidor `unity` y 42
+herramientas del editor. Verificado con una llamada real a `editor status`.
+
+Las que importan para este proyecto:
+
+- `scene`, `gameobject`, `component`, `material`, `lighting`, `prefab`: montar y
+  ajustar la escena.
+- `package`: instalar los kits.
+- `console`, `diagnostics`: ver errores sin pedir capturas de pantalla.
+- `capture`: sacar PNG del Scene View o del Game View. Esto es lo que permite
+  iterar la iluminación mirando el resultado en vez de a ciegas, y convierte
+  `docs/05-plano-criopod.md` en algo que se trabaja a dos manos.
+
+Dos condiciones de uso:
+
+- El editor tiene que estar **abierto**. El paquete Pipeline levanta el servidor
+  local al cargar el editor.
+- Si el editor tiene `runInBackground: false`, deja de procesar al perder el foco.
+  El comando `editor set_auto_tick` lo mantiene vivo en segundo plano, necesario
+  para trabajar desde el chat mientras la ventana de Unity no está delante.
 
 ## Referencias
 
