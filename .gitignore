@@ -3,6 +3,11 @@ Instrumentos/
 data/items/
 *.docx
 
+# Configuración de despliegue: contiene endpoints vivos
+config.json
+config.*.json
+!config.example.json
+
 # Datos de participantes
 data/respuestas/
 analysis/output/

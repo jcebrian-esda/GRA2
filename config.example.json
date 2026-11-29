@@ -1,0 +1,31 @@
+{
+  "despliegue": "nombre-corto-del-despliegue",
+  "condicion": "gamificada",
+
+  "datos": {
+    "endpoint": "https://script.google.com/macros/s/PEGA_AQUI_TU_ID/exec",
+    "reintentos": 3
+  },
+
+  "participante": {
+    "fuente": "url",
+    "parametro": "PROLIFIC_PID",
+    "patron": "^[A-Za-z0-9]{24}$",
+    "obligatorio": true
+  },
+
+  "instrumentos": "data/items/es-v1.json",
+
+  "accesibilidad": {
+    "audioDisponible": true,
+    "audioPorDefecto": false,
+    "subtitulosPorDefecto": true
+  },
+
+  "creditos": {
+    "investigadorResponsable": "",
+    "contacto": "",
+    "institucion": "",
+    "referenciaEtica": ""
+  }
+}

@@ -149,9 +149,16 @@ jugar. Todo lo que es mundo real (consentimiento, ajustes, créditos, contacto)
 vive aquí, para que no se confunda nunca con la narrativa. Esto importa sobre todo
 para el consentimiento informado: tiene que leerse como lo que es.
 
-De fondo, un vídeo en bucle de la nave. Sobre él, tres botones.
+De fondo, un vídeo en bucle de la nave. Sobre él, cuatro botones.
 
 **Jugar.** Entra en la ficción, después del consentimiento.
+
+**¿Cómo se juega?** Explica el funcionamiento en pocas frases: el juego te lleva
+solo, no hay que moverse ni manejar nada, y lo único que se pide es responder
+cuando la nave pregunte. Es distinto del panel de accesibilidad: esto cuenta cómo
+funciona, aquello ajusta cómo se presenta. Importa más de lo que parece, porque un
+candidato acostumbrado a videojuegos esperará controles y hay que desactivar esa
+expectativa antes de empezar.
 
 **Accesibilidad.** Abre el panel de ajustes:
 
