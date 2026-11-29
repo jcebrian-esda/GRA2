@@ -79,6 +79,7 @@ function pintarSala() {
 
   v.limpiar();
   const c = v.contenido();
+  c.append(v.el("h1", { class: "sala-titulo", texto: s.nombre }));
   if (primeraVez) c.append(v.dialogoIA(s.entrada));
   else if (listo) c.append(v.dialogoIA([{ texto: "Verificación de este módulo completada." }]));
 
@@ -89,7 +90,7 @@ function pintarSala() {
     hecho: S.objetos_hechos.includes(o.id) || S.contenidos_abiertos.includes(o.contenido)
   }));
   c.append(v.objetosDeSala(objetos, elegir));
-  v.progreso(`Módulo ${s.numero} de 4`);
+  v.progreso(`Módulo ${s.numero} de ${SALAS().length}`);
   v.foco();
 
   function elegir(o) {
@@ -191,8 +192,20 @@ function anunciarHito(bloqueId) {
 function avanzarSala() {
   iSala++;
   tramoPendiente = 0;
-  if (iSala >= SALAS().length) { fase = "cierre"; }
-  pintar();
+  if (iSala >= SALAS().length) { fase = "cierre"; return pintar(); }
+  // Tránsito explícito: sin él, cruzar la puerta es saltar de una lista a otra
+  // y no se percibe que uno se ha movido de sitio.
+  const s = salaActual();
+  if (!s.transito) return pintar();
+  v.limpiar();
+  v.contenido().append(
+    v.el("h1", { class: "destino", texto: s.nombre }),
+    v.dialogoIA([s.transito]),
+    v.botones([{ texto: "Entrar", primario: true, accion: pintar }])
+  );
+  v.progreso(`Módulo ${s.numero} de 4`);
+  v.anunciar(`Entrando en: ${s.nombre}`);
+  v.foco();
 }
 
 function pintarCierre() {

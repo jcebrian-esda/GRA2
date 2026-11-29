@@ -154,6 +154,16 @@
       "titulo": "Cámara de cultivo",
       "voz": "ia_suave",
       "texto": "Semillas, esquejes y muestras de suelo, todo lo que cabía de la Tierra en un módulo de nueve metros. Si alguno de los planetas candidatos resulta viable, esta cámara es lo primero que bajará."
+    },
+    "foto_4": {
+      "titulo": "Fotografía",
+      "voz": "ia_suave",
+      "texto": "Una fotografía impresa, de las de papel, sujeta al mamparo con cinta. Se ve una calle con árboles y gente que no mira a la cámara. No hay nada escrito detrás."
+    },
+    "capsulas_4": {
+      "titulo": "Cápsulas de la tripulación",
+      "voz": "ia_suave",
+      "texto": "Once cápsulas alineadas, todas con la luz verde de funcionamiento estable. La duodécima es la suya, y está abierta."
     }
   },
   "progreso": {
@@ -249,7 +259,8 @@
           5,
           7
         ]
-      ]
+      ],
+      "nombre": "Módulo de criogenización"
     },
     "sala2": {
       "numero": 2,
@@ -343,7 +354,13 @@
           20,
           30
         ]
-      ]
+      ],
+      "nombre": "Sala común",
+      "transito": {
+        "voz": "ia_fuerte",
+        "origen": "nuevo",
+        "texto": "Avanzando a la sala común. Es donde la tripulación pasaba las horas de guardia."
+      }
     },
     "sala3": {
       "numero": 3,
@@ -406,7 +423,13 @@
           0,
           8
         ]
-      ]
+      ],
+      "nombre": "Laboratorio",
+      "transito": {
+        "voz": "ia_fuerte",
+        "origen": "nuevo",
+        "texto": "Avanzando al laboratorio. Su puesto de trabajo antes del criosueño."
+      }
     },
     "sala4": {
       "numero": 4,
@@ -460,6 +483,20 @@
           "pantallas": 1
         },
         {
+          "id": "foto4",
+          "etiqueta": "Fotografía",
+          "accion": "leer",
+          "descripcion": "Sujeta al mamparo",
+          "contenido": "foto_4"
+        },
+        {
+          "id": "capsulas4",
+          "etiqueta": "Cápsulas de la tripulación",
+          "accion": "leer",
+          "descripcion": "El resto de la tripulación sigue dormida",
+          "contenido": "capsulas_4"
+        },
+        {
           "id": "puerta4",
           "etiqueta": "Terminal de salida",
           "accion": "avanzar",
@@ -475,7 +512,13 @@
           9,
           17
         ]
-      ]
+      ],
+      "nombre": "Camarote de tripulación",
+      "transito": {
+        "voz": "ia_fuerte",
+        "origen": "nuevo",
+        "texto": "Avanzando al camarote. Última parada de la verificación."
+      }
     }
   }
 }

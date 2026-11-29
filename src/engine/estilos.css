@@ -227,3 +227,13 @@ fieldset.item legend {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Título de módulo y pantalla de tránsito. Lo que comunica que uno se ha
+   movido de sitio mientras no existan los renders de cada sala. */
+.sala-titulo, .destino {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 1.15em; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--acento); margin: 0 0 1.25rem;
+  padding-bottom: .6rem; border-bottom: 1px solid var(--borde);
+}
+.destino { font-size: 1.4em; border-bottom: 0; margin-bottom: .75rem; }

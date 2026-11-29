@@ -133,19 +133,26 @@ entienda de dónde sale lo que lee.
 
 ## Las diez escenas
 
-| # | Escena | Contenido |
+| # | Escena | Objetos que deben verse |
 |---|---|---|
 | 0 | Despertar del criosueño | Consentimiento, fuera de ficción |
-| 1 | Verificación de identidad | Sociodemográficos (7) |
-| 2a | Perfil de tripulante I | BFI-2-S ítems 1-10 |
-| 2b | Perfil de tripulante II | BFI-2-S ítems 11-20 |
-| 2c | Perfil de tripulante III | BFI-2-S ítems 21-30 |
-| 3 | Evaluación de capacidad | Autoeficacia creativa (8) |
-| 4 | Verificación de memoria | UWES (17) |
-| 5 | Veredicto | Cierre aleatorio |
+| 1 | Módulo de criogenización | Terminal de registro, diario de a bordo, mesa de instrumentos |
+| 2 | Tránsito a sala común | Plano de traslado, sin objetos |
+| 3 | Sala común | Tres figuras en su estantería, diario, ventana de observación |
+| 4 | Tránsito a laboratorio | Plano de traslado |
+| 5 | Laboratorio | Banco de trabajo, cámara de cultivo, diario |
+| 6 | Tránsito a camarote | Plano de traslado |
+| 7 | Camarote de tripulación | Cuaderno personal, registro de turnos, fotografía, cápsulas |
+| 8 | Veredicto | Cierre aleatorio |
 
-Los tramos 2a, 2b y 2c comparten sala y escala; solo cambia el encuadre. Un cambio
-de sala señala siempre un cambio de escala de respuesta.
+Nueve planos. Los tres de tránsito son cortos y su única función es que se perciba
+el desplazamiento físico entre módulos: sin ellos, cambiar de sala es cambiar de
+lista y no se siente como moverse.
+
+Cada plano de módulo tiene que mostrar **todos** sus objetos de forma
+identificable, porque son con lo que se interactúa. Las tres figuras de la sala
+común tienen que distinguirse entre sí: un astronauta con el casco bajo el brazo,
+una sonda con las antenas torcidas y un planeta de tela descolorido por un lado.
 
 Recordatorio de `CLAUDE.md`: los títulos de esta tabla son nombres internos. La IA
 nunca anuncia qué se está midiendo.
