@@ -3,6 +3,22 @@
 Fecha: 2026-11-28
 Camino elegido: 3D de kit único en Unity, renderizado a vídeo.
 
+## Por qué el listón está donde está
+
+La calidad visual no es una preferencia estética, es una condición de validez del
+estudio.
+
+Si el juego parece amateur, el participante que piensa "esto está cutre" tiene una
+experiencia distinta del que piensa "esto es un juego de verdad", y esa diferencia
+recae sobre las variables de reacción del candidato. Más grave aún: si la versión
+gamificada no se siente como un juego, el estudio no ha manipulado la gamificación,
+ha manipulado "cuestionario con dibujos", y la conclusión no dice lo que pretende
+decir.
+
+Dicho de otro modo: la calidad percibida es la condición para que la manipulación
+experimental sea la que el estudio afirma. Por eso el arte pesa tanto como la
+psicometría y no se despacha como decoración.
+
 ## El problema que este documento evita
 
 Lo que hace que un proyecto con assets de repositorio parezca barato casi nunca
