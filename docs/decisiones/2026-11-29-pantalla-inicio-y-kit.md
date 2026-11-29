@@ -46,3 +46,12 @@ estilizada con buena iluminación se lee como dirección de arte deliberada.
 
 Esta decisión es cara de revertir: cambiar de kit con varias escenas montadas
 obliga a rehacerlas.
+
+
+## Aprobación ética
+
+Obtenida. Comité de Ética de la Investigación de la Comunidad Autónoma de Aragón
+(CEICA), referencia **PI23/559**. Deja de ser un punto abierto del calendario.
+
+La referencia va en la sección "Sobre el estudio" de los créditos y en la
+configuración de cada despliegue.

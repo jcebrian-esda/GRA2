@@ -187,7 +187,13 @@ atribuir, y sin un sitio donde hacerlo el proyecto las incumple. Cuatro seccione
    en el registro no aparece en los créditos y por tanto no puede estar en el
    juego.
 4. **Sobre el estudio.** Contacto del investigador responsable y referencia de la
-   aprobación ética, para quien quiera releerlo sin salir del juego.
+   aprobación ética. Texto aprobado:
+
+   > This research has been approved by the Research Ethics Committee of the
+   > Autonomous Community of Aragon (CEICA) with reference number PI23/559.
+
+   En la versión española del juego aparece traducido, conservando el número de
+   referencia literal.
 
 ### Reglas del vídeo de fondo
 
