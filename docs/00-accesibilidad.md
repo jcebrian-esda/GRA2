@@ -226,14 +226,49 @@ de destreza a quien tiene limitaciones motoras. No hay forma elegante de
 esquivarlo. Las únicas mecánicas universalmente accesibles son la elección y el
 texto, y de ahí salen las tres.
 
-### Distribuidor al final de cada bloque
+### La sala es una lista de objetos
 
-Al terminar un bloque de ítems, el participante llega a una pantalla con varias
-opciones, una de las cuales es siempre la puerta. Las demás son contenido
-opcional. Un clic, sin tiempo límite, botones reales en el DOM.
+Una sala no es una pantalla de preguntas, es un conjunto de objetos con los que
+se interactúa. Unos abren preguntas, otros cuentan algo del mundo y uno es la
+salida. Los ítems **nunca aparecen solos**: siempre salen de haber elegido un
+objeto.
 
-La agencia es lo que distingue un juego de un formulario, y esta es la forma de
-darla que no excluye a nadie.
+El reparto por salas:
+
+| Sala | Objeto que abre preguntas | Qué contiene |
+|---|---|---|
+| 1 | Terminal de registro | Los 7 campos del expediente |
+| 2 | Tres figuras de la tripulación | 10 ítems cada una |
+| 3 | Banco de trabajo | Los 8 de autoeficacia |
+| 4 | Cuaderno personal y registro de turnos | 9 y 8 ítems |
+
+Cada objeto motiva su contenido: preguntar por la frecuencia de sentimientos en
+el trabajo desde un cuaderno personal tiene sentido, y partir los 30 ítems de
+personalidad en tres figuras resuelve el bloque más largo del juego.
+
+**Por qué esto es accesible.** Los objetos son botones reales en una lista. El
+tabulador los recorre, y el nombre accesible de cada uno dice qué es, qué
+contiene y si ya se visitó: "Figura de astronauta. Diez preguntas. Ya visitado".
+Quien no ve recorre la sala exactamente igual que quien ve, y en el mismo orden.
+Los que contienen preguntas se distinguen además por un borde lateral, nunca solo
+por color.
+
+**La puerta no se habilita** hasta completar los objetos con preguntas de esa
+sala, y su etiqueta accesible lo explica en lugar de limitarse a estar
+desactivada.
+
+### El orden de los ítems no lo mueve el participante
+
+El participante elige a qué objeto va. Pero **cada objeto entrega el siguiente
+tramo en el orden publicado del instrumento**, no un tramo fijo asociado a él.
+
+Esto es psicometría, no capricho: si el orden de presentación variara entre
+participantes y la condición de comparación es de orden fijo, cualquier falta de
+invarianza podría atribuirse al orden y no al formato. La agencia es real y el
+instrumento no se mueve.
+
+Verificado en `tools/prueba-motor.mjs`, que elige las tres figuras en orden
+inverso y comprueba que aun así salen los ítems 1-10, 11-20 y 21-30.
 
 ### Progreso diegético
 

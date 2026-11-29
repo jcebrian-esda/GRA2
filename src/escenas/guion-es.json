@@ -4,10 +4,13 @@
   "reglas": [
     "La IA nunca nombra el constructo que se mide ni sugiere qué respuesta es deseable.",
     "Las instrucciones de cada instrumento se dicen literales; solo se adapta el verbo de respuesta.",
-    "Cada cambio de escala se anuncia de forma explícita: es requisito de usabilidad, no narrativa.",
+    "Cada cambio de escala se anuncia de forma explícita: es requisito de usabilidad con escalas de 5, 6 y 7 puntos.",
     "El veredicto es aleatorio y se declara como ficción antes de terminar.",
-    "La luz de alarma es un momento dramático único: se enciende al anunciar la anomalía y se apaga antes de la primera pregunta. No es indicador de progreso.",
-    "Nada de lo opcional bloquea el avance ni puntúa. La puerta siempre está disponible."
+    "La luz de alarma es un momento dramático único: se enciende al anunciar la anomalía y se apaga antes de la primera pregunta.",
+    "Los ítems se abren al interactuar con un objeto de la sala, nunca aparecen solos.",
+    "Los objetos son botones reales: se recorren con el tabulador y su nombre accesible dice qué son y qué contienen.",
+    "El participante elige a qué objeto va, pero cada objeto entrega el siguiente tramo en el orden publicado del instrumento. La agencia no altera el orden de los ítems.",
+    "La puerta no se habilita hasta que se han completado los objetos con preguntas de esa sala."
   ],
   "origenes": {
     "VASSIP": "línea literal del proyecto anterior",
@@ -58,133 +61,6 @@
         }
       ]
     },
-    "sala1_ficha": {
-      "sala": 1,
-      "bloque": "sociodemograficos",
-      "lineas": [
-        {
-          "id": "s1_01",
-          "voz": "ia_fuerte",
-          "origen": "nuevo",
-          "texto": "Datos de registro. Confirme la información de su expediente."
-        }
-      ]
-    },
-    "sala2_entrada": {
-      "sala": 2,
-      "bloque": "bfi2s",
-      "escala": "bfi2s",
-      "lineas": [
-        {
-          "id": "s2_01",
-          "voz": "ia_fuerte",
-          "origen": "nuevo",
-          "texto": "Registro básico restaurado. Falta el resto del expediente."
-        },
-        {
-          "id": "s2_02",
-          "voz": "ia_suave",
-          "origen": "instrumento",
-          "texto": "Este cuestionario consta de 30 frases. Lea cada frase con atención y marque la alternativa que refleje mejor su acuerdo o desacuerdo con ella. Cada frase empieza con: Yo soy alguien."
-        }
-      ]
-    },
-    "sala2_tramo1_2": {
-      "sala": 2,
-      "lineas": [
-        {
-          "id": "s2_t1",
-          "voz": "ia_fuerte",
-          "origen": "VASSIP",
-          "texto": "Pausa breve para análisis de respuestas."
-        },
-        {
-          "id": "s2_t2",
-          "voz": "ia_fuerte",
-          "origen": "VASSIP-adaptado",
-          "texto": "Escaneando perímetro de la nave."
-        },
-        {
-          "id": "s2_t3",
-          "voz": "ia_fuerte",
-          "origen": "VASSIP",
-          "texto": "Sin intrusos detectados en sectores adyacentes. Continuemos."
-        }
-      ]
-    },
-    "sala2_tramo2_3": {
-      "sala": 2,
-      "lineas": [
-        {
-          "id": "s2_t4",
-          "voz": "ia_fuerte",
-          "origen": "VASSIP",
-          "texto": "Comprobando estado de los sistemas de la nave."
-        },
-        {
-          "id": "s2_t5",
-          "voz": "ia_fuerte",
-          "origen": "VASSIP-adaptado",
-          "texto": "Última parte de este bloque. Por favor, continúe."
-        }
-      ]
-    },
-    "sala3_entrada": {
-      "sala": 3,
-      "bloque": "autoeficacia",
-      "escala": "carmeli6",
-      "lineas": [
-        {
-          "id": "s3_01",
-          "voz": "ia_fuerte",
-          "origen": "nuevo",
-          "texto": "Expediente de conducta completo. Paso al siguiente módulo."
-        },
-        {
-          "id": "s3_02",
-          "voz": "ia_suave",
-          "origen": "nuevo",
-          "texto": "Atención: la escala de respuesta cambia. A partir de ahora son seis opciones."
-        },
-        {
-          "id": "s3_03",
-          "voz": "ia_suave",
-          "origen": "instrumento",
-          "texto": "Por favor indique si las siguientes afirmaciones le describen como trabajador o trabajadora."
-        }
-      ]
-    },
-    "sala4_entrada": {
-      "sala": 4,
-      "bloque": "uwes",
-      "escala": "uwes7",
-      "lineas": [
-        {
-          "id": "s4_01",
-          "voz": "ia_fuerte",
-          "origen": "nuevo",
-          "texto": "Último bloque de la verificación."
-        },
-        {
-          "id": "s4_02",
-          "voz": "ia_fuerte",
-          "origen": "nuevo",
-          "texto": "Contraste de memoria. Necesito comprobar sus recuerdos de la vida anterior a la misión."
-        },
-        {
-          "id": "s4_03",
-          "voz": "ia_suave",
-          "origen": "nuevo",
-          "texto": "La escala vuelve a cambiar. Ahora son siete opciones, de cero a seis, y se refieren a la frecuencia."
-        },
-        {
-          "id": "s4_04",
-          "voz": "ia_suave",
-          "origen": "instrumento",
-          "texto": "Las siguientes preguntas se refieren a los sentimientos de las personas en el trabajo. Lea cuidadosamente cada pregunta y decida si se ha sentido de esta forma. Si nunca se ha sentido así, marque cero. En caso contrario, indique cuántas veces se ha sentido así según la escala de respuesta."
-        }
-      ]
-    },
     "cierre": {
       "sala": 5,
       "lineas": [
@@ -230,103 +106,6 @@
           "voz": "limpia",
           "origen": "nuevo",
           "texto": "Pulse el botón para enviar sus respuestas y finalizar."
-        }
-      ]
-    },
-    "hub_sala1": {
-      "sala": 1,
-      "tipo": "distribuidor",
-      "nota": "Aparece al terminar la ficha. El participante elige. La puerta avanza; lo demás es opcional y se puede visitar en cualquier orden o ignorar.",
-      "lineas": [
-        {
-          "id": "h1_00",
-          "voz": "ia_fuerte",
-          "origen": "nuevo",
-          "texto": "Registro básico restaurado. Puede continuar cuando quiera."
-        }
-      ],
-      "opciones": [
-        {
-          "id": "h1_puerta",
-          "etiqueta": "Puerta",
-          "accion": "avanzar",
-          "descripcion": "Continuar hacia el siguiente módulo."
-        },
-        {
-          "id": "h1_diario",
-          "etiqueta": "Diario de a bordo",
-          "accion": "leer",
-          "contenido": "diario_1"
-        },
-        {
-          "id": "h1_mesa",
-          "etiqueta": "Mesa de instrumentos",
-          "accion": "leer",
-          "contenido": "mesa_1"
-        }
-      ]
-    },
-    "hub_sala2": {
-      "sala": 2,
-      "tipo": "distribuidor",
-      "lineas": [
-        {
-          "id": "h2_00",
-          "voz": "ia_fuerte",
-          "origen": "nuevo",
-          "texto": "Expediente de conducta completo. La reconstrucción avanza."
-        }
-      ],
-      "opciones": [
-        {
-          "id": "h2_puerta",
-          "etiqueta": "Puerta",
-          "accion": "avanzar",
-          "descripcion": "Continuar hacia el siguiente módulo."
-        },
-        {
-          "id": "h2_diario",
-          "etiqueta": "Diario de a bordo",
-          "accion": "leer",
-          "contenido": "diario_2"
-        },
-        {
-          "id": "h2_ventana",
-          "etiqueta": "Ventana de observación",
-          "accion": "leer",
-          "contenido": "ventana_2"
-        }
-      ]
-    },
-    "hub_sala3": {
-      "sala": 3,
-      "tipo": "distribuidor",
-      "lineas": [
-        {
-          "id": "h3_00",
-          "voz": "ia_fuerte",
-          "origen": "nuevo",
-          "texto": "Queda un último bloque de verificación."
-        }
-      ],
-      "opciones": [
-        {
-          "id": "h3_puerta",
-          "etiqueta": "Puerta",
-          "accion": "avanzar",
-          "descripcion": "Continuar hacia el último módulo."
-        },
-        {
-          "id": "h3_cultivo",
-          "etiqueta": "Cámara de cultivo",
-          "accion": "leer",
-          "contenido": "cultivo_3"
-        },
-        {
-          "id": "h3_diario",
-          "etiqueta": "Diario de a bordo",
-          "accion": "leer",
-          "contenido": "diario_3"
         }
       ]
     }
@@ -405,10 +184,298 @@
   "registro": {
     "nota": "Lo opcional forma parte de lo que se manipula, así que se registra. Permite comprobar si las diferencias entre formatos se concentran en quien se implicó con el juego.",
     "campos": [
-      "contenidos_abiertos: lista de ids de contenidos opcionales consultados",
-      "n_contenidos_abiertos: cuántos de los cinco disponibles abrió",
+      "contenidos_abiertos: ids de contenidos opcionales consultados",
+      "n_contenidos_abiertos: cuántos de los seis disponibles abrió",
       "tiempo_en_opcionales_ms: tiempo total dedicado a lo opcional",
-      "orden_hub: en qué orden pulsó las opciones de cada distribuidor"
+      "orden_objetos: en qué orden interactuó con los objetos de cada sala",
+      "objetos_con_items: en qué orden eligió los objetos que contienen preguntas"
     ]
+  },
+  "salas": {
+    "sala1": {
+      "numero": 1,
+      "bloque": "sociodemograficos",
+      "entrada": [
+        {
+          "id": "s1_01",
+          "voz": "ia_fuerte",
+          "origen": "nuevo",
+          "texto": "Módulo de criogenización. Su ficha de tripulante está en el terminal de registro."
+        }
+      ],
+      "objetos": [
+        {
+          "id": "terminal",
+          "etiqueta": "Terminal de registro",
+          "accion": "items",
+          "descripcion": "Siete campos de su expediente",
+          "intro": {
+            "voz": "ia_fuerte",
+            "texto": "Terminal de registro. Confirme la información de su expediente."
+          },
+          "pantallas": 3
+        },
+        {
+          "id": "diario1",
+          "etiqueta": "Diario de a bordo",
+          "accion": "leer",
+          "descripcion": "Una entrada del registro de la nave",
+          "contenido": "diario_1"
+        },
+        {
+          "id": "mesa1",
+          "etiqueta": "Mesa de instrumentos",
+          "accion": "leer",
+          "descripcion": "Superficie de trabajo del módulo",
+          "contenido": "mesa_1"
+        },
+        {
+          "id": "puerta1",
+          "etiqueta": "Puerta",
+          "accion": "avanzar",
+          "descripcion": "Continuar hacia el siguiente módulo"
+        }
+      ],
+      "tramos": [
+        [
+          0,
+          3
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          5,
+          7
+        ]
+      ]
+    },
+    "sala2": {
+      "numero": 2,
+      "bloque": "bfi2s",
+      "escala": "bfi2s",
+      "entrada": [
+        {
+          "id": "s2_01",
+          "voz": "ia_fuerte",
+          "origen": "nuevo",
+          "texto": "Registro básico restaurado. Falta el resto del expediente."
+        },
+        {
+          "id": "s2_02",
+          "voz": "ia_fuerte",
+          "origen": "nuevo",
+          "texto": "En la estantería hay tres figuras de la tripulación. Cada una guarda parte de la verificación."
+        },
+        {
+          "id": "s2_03",
+          "voz": "ia_suave",
+          "origen": "instrumento",
+          "texto": "Este cuestionario consta de 30 frases. Lea cada frase con atención y marque la alternativa que refleje mejor su acuerdo o desacuerdo con ella. Cada frase empieza con: Yo soy alguien."
+        }
+      ],
+      "objetos": [
+        {
+          "id": "fig_astronauta",
+          "etiqueta": "Figura de astronauta",
+          "accion": "items",
+          "descripcion": "Diez preguntas",
+          "intro": {
+            "voz": "ia_fuerte",
+            "texto": "Figura de un astronauta con el casco bajo el brazo. Estaba sobre la consola de mando."
+          },
+          "pantallas": 1
+        },
+        {
+          "id": "fig_sonda",
+          "etiqueta": "Figura de sonda espacial",
+          "accion": "items",
+          "descripcion": "Diez preguntas",
+          "intro": {
+            "voz": "ia_fuerte",
+            "texto": "Réplica de una sonda de exploración, con las antenas algo torcidas de tanto manosearla."
+          },
+          "pantallas": 1
+        },
+        {
+          "id": "fig_planeta",
+          "etiqueta": "Figura de planeta",
+          "accion": "items",
+          "descripcion": "Diez preguntas",
+          "intro": {
+            "voz": "ia_fuerte",
+            "texto": "Un planeta de tela, descolorido por el lado que daba a la ventana."
+          },
+          "pantallas": 1
+        },
+        {
+          "id": "diario2",
+          "etiqueta": "Diario de a bordo",
+          "accion": "leer",
+          "descripcion": "Otra entrada del registro",
+          "contenido": "diario_2"
+        },
+        {
+          "id": "ventana2",
+          "etiqueta": "Ventana de observación",
+          "accion": "leer",
+          "descripcion": "Mirar al exterior",
+          "contenido": "ventana_2"
+        },
+        {
+          "id": "puerta2",
+          "etiqueta": "Puerta",
+          "accion": "avanzar",
+          "descripcion": "Continuar hacia el siguiente módulo"
+        }
+      ],
+      "tramos": [
+        [
+          0,
+          10
+        ],
+        [
+          10,
+          20
+        ],
+        [
+          20,
+          30
+        ]
+      ]
+    },
+    "sala3": {
+      "numero": 3,
+      "bloque": "autoeficacia",
+      "escala": "carmeli6",
+      "entrada": [
+        {
+          "id": "s3_01",
+          "voz": "ia_fuerte",
+          "origen": "nuevo",
+          "texto": "Laboratorio de la nave. Aquí trabajaba usted antes de entrar en criosueño."
+        },
+        {
+          "id": "s3_02",
+          "voz": "ia_suave",
+          "origen": "nuevo",
+          "texto": "Atención: la escala de respuesta cambia. A partir de ahora son seis opciones."
+        }
+      ],
+      "objetos": [
+        {
+          "id": "banco",
+          "etiqueta": "Banco de trabajo",
+          "accion": "items",
+          "descripcion": "Ocho preguntas",
+          "intro": {
+            "voz": "ia_fuerte",
+            "texto": "Su banco de trabajo, con los proyectos a medio terminar tal como los dejó."
+          },
+          "instruccion": {
+            "voz": "ia_suave",
+            "origen": "instrumento",
+            "texto": "Por favor indique si las siguientes afirmaciones le describen como trabajador o trabajadora."
+          },
+          "pantallas": 1
+        },
+        {
+          "id": "cultivo3",
+          "etiqueta": "Cámara de cultivo",
+          "accion": "leer",
+          "descripcion": "Semillas y muestras de la Tierra",
+          "contenido": "cultivo_3"
+        },
+        {
+          "id": "diario3",
+          "etiqueta": "Diario de a bordo",
+          "accion": "leer",
+          "descripcion": "La última entrada del registro",
+          "contenido": "diario_3"
+        },
+        {
+          "id": "puerta3",
+          "etiqueta": "Puerta",
+          "accion": "avanzar",
+          "descripcion": "Continuar hacia el último módulo"
+        }
+      ],
+      "tramos": [
+        [
+          0,
+          8
+        ]
+      ]
+    },
+    "sala4": {
+      "numero": 4,
+      "bloque": "uwes",
+      "escala": "uwes7",
+      "entrada": [
+        {
+          "id": "s4_01",
+          "voz": "ia_fuerte",
+          "origen": "nuevo",
+          "texto": "Último módulo. Camarote de tripulación."
+        },
+        {
+          "id": "s4_02",
+          "voz": "ia_fuerte",
+          "origen": "nuevo",
+          "texto": "Contraste de memoria. Necesito comprobar sus recuerdos de la vida anterior a la misión."
+        }
+      ],
+      "objetos": [
+        {
+          "id": "cuaderno",
+          "etiqueta": "Cuaderno personal",
+          "accion": "items",
+          "descripcion": "Nueve preguntas",
+          "intro": {
+            "voz": "ia_fuerte",
+            "texto": "Un cuaderno de tapas gastadas con su nombre en la primera página. Lo trajo usted de la Tierra."
+          },
+          "instruccion": {
+            "voz": "ia_suave",
+            "origen": "nuevo",
+            "texto": "La escala vuelve a cambiar. Ahora son siete opciones, de cero a seis, y se refieren a la frecuencia."
+          },
+          "instruccion_instrumento": {
+            "voz": "ia_suave",
+            "origen": "instrumento",
+            "texto": "Las siguientes preguntas se refieren a los sentimientos de las personas en el trabajo. Lea cuidadosamente cada pregunta y decida si se ha sentido de esta forma. Si nunca se ha sentido así, marque cero. En caso contrario, indique cuántas veces se ha sentido así según la escala de respuesta."
+          },
+          "pantallas": 1
+        },
+        {
+          "id": "registro_turnos",
+          "etiqueta": "Registro de turnos",
+          "accion": "items",
+          "descripcion": "Ocho preguntas",
+          "intro": {
+            "voz": "ia_fuerte",
+            "texto": "El registro de turnos de su último puesto, archivado antes del despegue."
+          },
+          "pantallas": 1
+        },
+        {
+          "id": "puerta4",
+          "etiqueta": "Terminal de salida",
+          "accion": "avanzar",
+          "descripcion": "Finalizar la verificación"
+        }
+      ],
+      "tramos": [
+        [
+          0,
+          9
+        ],
+        [
+          9,
+          17
+        ]
+      ]
+    }
   }
 }

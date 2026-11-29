@@ -139,14 +139,26 @@ export function botones(lista) {
     })));
 }
 
-export function distribuidor(opciones, visitados, alElegir) {
-  return el("div", { class: "hub" },
-    opciones.map(o => el("button", {
+// Los objetos de una sala. Son botones reales: el tabulador los recorre y el
+// nombre accesible dice qué son, qué contienen y si ya se han visitado. Eso es
+// lo que permite que alguien que no ve recorra la sala igual que quien la ve.
+export function objetosDeSala(objetos, alElegir) {
+  return el("ul", { class: "objetos" }, objetos.map(o => {
+    const partes = [o.etiqueta];
+    if (o.descripcion) partes.push(o.descripcion);
+    if (o.hecho) partes.push("ya visitado");
+    if (o.desactivado) partes.push("disponible al completar la verificación de este módulo");
+
+    const b = el("button", {
       type: "button",
-      class: visitados.includes(o.contenido) ? "visitado" : "",
+      class: (o.hecho ? "hecho " : "") + (o.accion === "items" ? "con-items" : ""),
+      "aria-label": partes.join(". "),
       onclick: () => alElegir(o)
     }, [
-      el("span", { class: "etiqueta", texto: o.etiqueta }),
-      o.descripcion ? el("span", { class: "sub", texto: o.descripcion }) : null
-    ])));
+      el("span", { class: "etiqueta", "aria-hidden": "true", texto: o.etiqueta }),
+      o.descripcion ? el("span", { class: "sub", "aria-hidden": "true", texto: o.descripcion }) : null
+    ]);
+    if (o.desactivado) b.disabled = true;
+    return el("li", {}, b);
+  }));
 }

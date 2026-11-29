@@ -1,15 +1,11 @@
 // Prueba de humo del motor, sin navegador.
 //
-//   npm install jsdom
-//   node tools/prueba-motor.mjs
+//   npm install jsdom && node tools/prueba-motor.mjs
 //
-// Recorre el juego entero: apertura, ficha, los tres instrumentos, los
-// distribuidores, el contenido opcional y la pantalla de envio. Comprueba que
-// las escalas salen de los datos (5, 6 y 7 puntos), que el marcado es semantico
-// y que se registra lo que el estudio necesita.
-//
-// No sustituye a probarlo con un lector de pantalla real, que es requisito
-// antes de recoger datos. Ver docs/00-accesibilidad.md.
+// Recorre el juego entero y comprueba que las escalas salen de los datos, que el
+// marcado es semantico y que se registra lo que el estudio necesita.
+// No sustituye a probarlo con un lector de pantalla real, que es requisito antes
+// de recoger datos. Ver docs/00-accesibilidad.md.
 
 import { JSDOM } from "jsdom";
 import fs from "fs"; import path from "path";
@@ -48,7 +44,7 @@ const $$ = s => [...document.querySelectorAll(s)];
 
 console.log("\n1. Apertura");
 ok($("h1")?.textContent.includes("Verificación"), "título presente");
-ok($$(".dialogo-ia p").length === 6, `6 líneas de apertura (hay ${$$(".dialogo-ia p").length})`);
+ok($$(".consola-voz .consola-cuerpo p").length === 6, `6 líneas de apertura (hay ${$$(".consola-voz .consola-cuerpo p").length})`);
 ok($(".btn-primario"), "botón continuar");
 
 console.log("\n2. Ficha sociodemográfica");
@@ -100,6 +96,12 @@ ok(opts === 5, `BFI-2 con 5 puntos (hay ${opts})`);
 ok($(".raiz")?.textContent === "Yo soy alguien…", "raíz del BFI-2: " + $(".raiz")?.textContent);
 ok($$("fieldset.item").length === 10, `tramo de 10 ítems (hay ${$$("fieldset.item").length})`);
 
+
+console.log("\n5b. Marco diegetico y campos numericos");
+ok($(".consola-panel"), "los items van dentro de un panel de consola");
+ok($(".consola-voz"), "la IA habla desde un panel de consola");
+ok($(".consola-panel").getAttribute("aria-label"), "el panel tiene etiqueta accesible: " + $(".consola-panel").getAttribute("aria-label"));
+ok($(".consola-etq").getAttribute("aria-hidden") === "true", "la chapa decorativa esta oculta a lectores de pantalla");
 
 console.log("\n6. Recorrido completo hasta el final");
 let esc7 = false, vueltas = 0;

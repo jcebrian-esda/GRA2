@@ -115,6 +115,22 @@ juzgar la iluminación, no el acabado que se pone al final.
 en el plano del criopod: con la clave apuntada al suelo, la zona más luminosa era
 el centro vacío de la sala. La jerarquía de luz es jerarquía de atención.
 
+## Restricción nueva: los objetos tienen que verse
+
+Decidido el 2026-11-29. Los ítems se abren al interactuar con objetos de la sala,
+así que **cada plano tiene que mostrar los objetos de su sala**, identificables a
+simple vista: el terminal de registro, las tres figuras en su estantería, el banco
+de trabajo, el cuaderno sobre la litera.
+
+Eso condiciona los encuadres y el brief del criopod no lo contemplaba. Un plano
+puede ser bellísimo y no servir si el objeto con el que hay que interactuar no se
+distingue.
+
+No hace falta que el texto de las preguntas caiga dentro de una pantalla del
+render: el panel de ítems flota sobre el plano con su velo. Lo que sí hace falta
+es que el objeto exista en la imagen, para que al pulsarlo el participante
+entienda de dónde sale lo que lee.
+
 ## Las diez escenas
 
 | # | Escena | Contenido |
