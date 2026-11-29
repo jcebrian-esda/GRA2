@@ -54,8 +54,8 @@ mucho de un paquete a otro y conviene leerlas de una en una.
 
 | Asset | Autor | Fuente y URL | Licencia | ¿Uso comercial? | Atribución exigida | Fecha |
 |---|---|---|---|---|---|---|
-| Modular Sci-Fi MegaKit | Quaternius | https://quaternius.com/packs/modularscifimegakit.html | CC0 1.0 | Sí | No exigida. Se cita igualmente en créditos | 2026-11-29 |
-| Sci-Fi Essentials Kit | Quaternius | https://quaternius.com/packs/scifiessentialskit.html | CC0 1.0 | Sí | No exigida. Se cita igualmente en créditos | 2026-11-29 |
+| Modular Sci-Fi MegaKit [Standard] | Quaternius (@Quaternius) | https://quaternius.com/packs/modularscifimegakit.html | CC0 1.0 Universal | Sí | No exigida. Se cita igualmente en créditos | 2026-11-29 |
+| Sci-Fi Essentials Kit [Standard] | Quaternius (@Quaternius) | https://quaternius.com/packs/scifiessentialskit.html | CC0 1.0 Universal | Sí | No exigida. Se cita igualmente en créditos | 2026-11-29 |
 
 ## El kit principal
 
@@ -67,5 +67,21 @@ cuentan como un solo kit a efectos de la regla de `docs/02-direccion-visual.md`.
 Cualquier pieza que falte se construye kitbasheando con lo que hay, no descargando
 de un tercer autor.
 
+Licencia verificada el 2026-11-29 leyendo el `License_Standard.txt` que viene
+dentro de cada paquete: CC0 1.0 Universal, Public Domain Dedication. Ambos
+archivos se conservan junto a los modelos en
+`GRA2/Assets/Kits/Quaternius/<kit>/License_Standard.txt`.
+
 Quaternius no exige atribución al ser CC0, pero pide que quien use sus modelos
-considere apoyarle. Aparece en los créditos de todas formas.
+considere apoyarle en Patreon. Aparece en los créditos de todas formas.
+
+**Nota sobre la versión.** Son las versiones Standard, que son gratuitas y
+contienen una parte de los modelos. Las versiones PRO y SOURCE, de pago, traen el
+resto y, la SOURCE, proyectos de Unity URP con shaders ya configurados. Si en
+algún momento hiciera falta más variedad, ese es el camino, y la licencia sigue
+siendo CC0.
+
+**Organización en el proyecto de Unity.** De cada paquete se conserva dentro de
+`Assets` solo `FBX (Unity)` y `Textures`. Los formatos FBX genérico, OBJ y glTF se
+apartaron a `GRA2/_formatos_no_usados/`, fuera de `Assets`, para que Unity no
+importe la misma malla tres veces. Eso bajó la carpeta de 240 MB a 125 MB.

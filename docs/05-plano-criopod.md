@@ -69,3 +69,66 @@ Con el plano hecho, se revisa `docs/02-direccion-visual.md` y se corrige lo que 
 se sostuvo. Solo entonces se montan los nueve restantes, y ya con la receta fijada
 para que los diez compartan luz y etalonaje, que es la regla que sostiene todo el
 resultado.
+
+
+---
+
+# Resultado de la primera sesión
+
+Fecha: 2026-11-29. Render de referencia: `assets/render/criopod_v1.png`.
+
+## Qué respondió el plano
+
+**¿El kit de Quaternius aguanta esta iluminación?** Sí, y con holgura. La carpeta
+`FBX (Unity)` trae los materiales ya configurados como URP Lit con texturas PBR
+completas (BaseColor, Normal, ORM, Emissive). No hubo que montar un solo material.
+
+**¿Lo estilizado se pelea con lo atmosférico?** No. Con niebla, sombras profundas
+y contraste frío-cálido, el low poly se lee como dirección de arte y no como
+limitación. Los decals de pared del propio kit aportan detalle gratis.
+
+**¿La paleta del documento funciona en un render real?** Sí, con un matiz: el
+ámbar de alarma es mucho más potente de lo previsto. A la intensidad que parecía
+razonable se comía la atención del cuadro. Acabó a menos de la mitad. El ámbar es
+señal, no iluminación, y conviene que el documento lo diga así.
+
+**¿La receta de posproceso suma?** Es más que un acabado: **sin tonemapping la
+imagen no existe**. URP recorta a color plano todo valor por encima de 1, así que
+el primer render salió cian puro y negro, sin tonos intermedios. El Volume con
+ACES no es la capa final, es el requisito para poder juzgar nada.
+
+**¿Cuánto cuesta un plano?** Entre una hora y hora y media, contando los errores.
+Siete iteraciones. Multiplicado por los diez planos previstos, entre diez y quince
+horas de producción, sin contar el render final ni el montaje.
+
+## Lo que no funcionó
+
+**El criopod.** El kit no trae cápsula ni nada parecido, así que el borde se
+construyó con primitivas usando el material del kit. En cuadro se lee como una
+banda oscura, no como el borde de una cápsula. Es el elemento más débil del plano
+y requiere decisión: o se modela una cápsula en condiciones, o se reencuadra el
+plano para no necesitarla.
+
+**El suelo compite.** La luz clave apuntada al suelo convertía la zona central en
+lo más brillante del cuadro, que es donde no hay nada que mirar. Se resolvió
+cerrando la clave sobre el pod y dejando que el vano del fondo sea el punto más
+luminoso. Regla que conviene recordar en los otros nueve planos: **lo más
+brillante del cuadro tiene que ser aquello a lo que quieres que mire el
+participante.**
+
+## Hallazgos técnicos del kit
+
+- Rejilla de 4 unidades. Muros de 3,02 de alto.
+- Los muros **no se centran en la celda**: ocupan el borde +X de una celda de 4,
+  con el pivote en el centro de esa celda. Para un muro a la izquierda, rotar 180.
+- Los marcos de puerta son anchos en X y finos en Z: van en una línea de muro que
+  corra en X, sin rotar.
+- Las puertas están en `Platforms/`, no en `Walls/`.
+- Los props del EssentialsKit cuelgan de la raíz de `FBX (Unity)`, sin subcarpeta.
+- Un vano necesita espacio construido e iluminado detrás, o es un agujero negro.
+
+## Siguiente paso
+
+Decidir qué se hace con el criopod. Hasta entonces el plano no está cerrado, pero
+la pregunta que motivaba el ejercicio, si este camino visual se sostiene, ya tiene
+respuesta afirmativa.

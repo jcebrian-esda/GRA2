@@ -106,6 +106,15 @@ Aplicada idéntica a los diez planos:
 El grano y la aberración son los que convierten "bajo presupuesto" en
 "estilizado". Con moderación: si se notan, están mal puestos.
 
+**El tonemapping no es opcional.** URP recorta a color plano cualquier valor por
+encima de 1, así que sin un Volume con tonemapping la imagen no tiene tonos
+intermedios: solo negro y color saturado. El Volume es el requisito para poder
+juzgar la iluminación, no el acabado que se pone al final.
+
+**Lo más brillante del cuadro tiene que ser aquello que debe mirarse.** Comprobado
+en el plano del criopod: con la clave apuntada al suelo, la zona más luminosa era
+el centro vacío de la sala. La jerarquía de luz es jerarquía de atención.
+
 ## Las diez escenas
 
 | # | Escena | Contenido |
