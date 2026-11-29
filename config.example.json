@@ -1,6 +1,5 @@
 {
   "despliegue": "nombre-corto-del-despliegue",
-  "condicion": "gamificada",
 
   "datos": {
     "endpoint": "https://script.google.com/macros/s/PEGA_AQUI_TU_ID/exec",

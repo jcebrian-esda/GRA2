@@ -24,10 +24,6 @@ misma base de código, configuraciones distintas.
 ## Qué contiene la configuración
 
 - El endpoint de la hoja de cálculo donde escribe ese despliegue.
-- La **condición**: `gamificada` o `control`. Esta es la clave. La condición de
-  control del estudio no es otro programa, es el mismo con la capa narrativa
-  apagada. Las dos condiciones pueden apuntar a la misma hoja, porque son el mismo
-  estudio, y se distinguen por una columna.
 - Qué banco de ítems carga, por si un despliegue usa otra combinación de
   instrumentos.
 - De dónde sale el identificador del participante y con qué patrón se valida.
@@ -42,6 +38,12 @@ el banco de ítems, así que añadir un instrumento no obliga a tocar el envío.
 **Cada despliegue necesita su propio Apps Script y su propia hoja.** No se
 reutiliza el de VASSIP: datos de estudios distintos no se mezclan, y el endpoint
 viejo ya está expuesto en los archivos de aquel proyecto.
+
+**El grupo de control queda fuera de este código.** Esta hoja recoge respuestas
+del juego y solo del juego. La recogida de la condición tradicional se hace aparte,
+en otra hoja y por otros medios, y la unión de ambos conjuntos es trabajo de
+análisis, no de la aplicación. El motor no tiene ni conoce ningún modo "sin
+narrativa".
 
 **Aviso de licencias.** Un despliegue para un cliente es uso comercial. El BFI-2 y
 el UWES lo prohíben sin permiso previo de sus titulares. La configuración hace que
