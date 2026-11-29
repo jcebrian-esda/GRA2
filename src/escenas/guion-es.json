@@ -150,20 +150,20 @@
       "voz": "ia_suave",
       "texto": "Hay tres candidatos en la lista. El primero quedó descartado hace años. Del segundo seguimos sin datos suficientes. El tercero es la razón por la que esta nave sigue encendida."
     },
-    "cultivo_3": {
-      "titulo": "Cámara de cultivo",
-      "voz": "ia_suave",
-      "texto": "Semillas, esquejes y muestras de suelo, todo lo que cabía de la Tierra en un módulo de nueve metros. Si alguno de los planetas candidatos resulta viable, esta cámara es lo primero que bajará."
-    },
-    "foto_4": {
-      "titulo": "Fotografía",
-      "voz": "ia_suave",
-      "texto": "Una fotografía impresa, de las de papel, sujeta al mamparo con cinta. Se ve una calle con árboles y gente que no mira a la cámara. No hay nada escrito detrás."
-    },
     "capsulas_4": {
-      "titulo": "Cápsulas de la tripulación",
+      "titulo": "Ventanilla de criogenización",
       "voz": "ia_suave",
-      "texto": "Once cápsulas alineadas, todas con la luz verde de funcionamiento estable. La duodécima es la suya, y está abierta."
+      "texto": "Desde el pasillo se ven once cápsulas alineadas al otro lado del cristal, todas con la luz verde de funcionamiento estable. La duodécima es la suya, y está abierta."
+    },
+    "muestras_3": {
+      "titulo": "Contenedor de muestras",
+      "voz": "ia_suave",
+      "texto": "Semillas, esquejes y tierra, todo lo que cabía de un planeta entero en un contenedor sellado. Si alguno de los candidatos resulta viable, esto es lo primero que bajará."
+    },
+    "pertenencias_4": {
+      "titulo": "Pertenencias sin reclamar",
+      "voz": "ia_suave",
+      "texto": "Un bulto cubierto con una lona, atado y etiquetado. Pertenecía a alguien que no llegó a subir a bordo. Nadie lo ha abierto desde entonces."
     }
   },
   "progreso": {
@@ -223,21 +223,24 @@
             "voz": "ia_fuerte",
             "texto": "Terminal de registro. Confirme la información de su expediente."
           },
-          "pantallas": 3
+          "pantallas": 3,
+          "asset": "MegaKit/FBX (Unity)/Props/Prop_Computer.fbx"
         },
         {
           "id": "diario1",
-          "etiqueta": "Diario de a bordo",
+          "etiqueta": "Terminal de registro de a bordo",
           "accion": "leer",
-          "descripcion": "Una entrada del registro de la nave",
-          "contenido": "diario_1"
+          "descripcion": "Consultar el registro de la nave",
+          "contenido": "diario_1",
+          "asset": "MegaKit/FBX (Unity)/Props/Prop_AccessPoint.fbx"
         },
         {
           "id": "mesa1",
           "etiqueta": "Mesa de instrumentos",
           "accion": "leer",
           "descripcion": "Superficie de trabajo del módulo",
-          "contenido": "mesa_1"
+          "contenido": "mesa_1",
+          "asset": "EssentialsKit/FBX (Unity)/Prop_Desk_Medium.fbx"
         },
         {
           "id": "puerta1",
@@ -277,7 +280,7 @@
           "id": "s2_02",
           "voz": "ia_fuerte",
           "origen": "nuevo",
-          "texto": "En la estantería hay tres figuras de la tripulación. Cada una guarda parte de la verificación."
+          "texto": "En la estantería quedaron efectos personales de la tripulación. Cada uno guarda parte de la verificación."
         },
         {
           "id": "s2_03",
@@ -288,51 +291,56 @@
       ],
       "objetos": [
         {
-          "id": "fig_astronauta",
-          "etiqueta": "Figura de astronauta",
+          "id": "taza",
+          "etiqueta": "Taza con un nombre borrado",
           "accion": "items",
           "descripcion": "Diez preguntas",
           "intro": {
             "voz": "ia_fuerte",
-            "texto": "Figura de un astronauta con el casco bajo el brazo. Estaba sobre la consola de mando."
+            "texto": "Una taza de la que alguien bebió durante años. El nombre del asa se ha ido borrando con los lavados."
           },
-          "pantallas": 1
+          "pantallas": 1,
+          "asset": "EssentialsKit/FBX (Unity)/Prop_Mug.fbx"
         },
         {
-          "id": "fig_sonda",
-          "etiqueta": "Figura de sonda espacial",
+          "id": "maqueta",
+          "etiqueta": "Maqueta de sonda",
           "accion": "items",
           "descripcion": "Diez preguntas",
           "intro": {
             "voz": "ia_fuerte",
-            "texto": "Réplica de una sonda de exploración, con las antenas algo torcidas de tanto manosearla."
+            "texto": "Réplica a escala de una sonda de exploración, con una antena pegada con cinta después de alguna caída."
           },
-          "pantallas": 1
+          "pantallas": 1,
+          "asset": "EssentialsKit/FBX (Unity)/Prop_SatelliteDish.fbx"
         },
         {
-          "id": "fig_planeta",
-          "etiqueta": "Figura de planeta",
+          "id": "arcon",
+          "etiqueta": "Arcón personal",
           "accion": "items",
           "descripcion": "Diez preguntas",
           "intro": {
             "voz": "ia_fuerte",
-            "texto": "Un planeta de tela, descolorido por el lado que daba a la ventana."
+            "texto": "Un arcón con las iniciales de otro tripulante. Pesa poco: casi nadie pudo traer gran cosa."
           },
-          "pantallas": 1
+          "pantallas": 1,
+          "asset": "EssentialsKit/FBX (Unity)/Prop_Chest.fbx"
         },
         {
           "id": "diario2",
-          "etiqueta": "Diario de a bordo",
+          "etiqueta": "Terminal de registro de a bordo",
           "accion": "leer",
           "descripcion": "Otra entrada del registro",
-          "contenido": "diario_2"
+          "contenido": "diario_2",
+          "asset": "MegaKit/FBX (Unity)/Props/Prop_AccessPoint.fbx"
         },
         {
           "id": "ventana2",
           "etiqueta": "Ventana de observación",
           "accion": "leer",
           "descripcion": "Mirar al exterior",
-          "contenido": "ventana_2"
+          "contenido": "ventana_2",
+          "asset": "MegaKit/FBX (Unity)/Walls/WallAstra_Straight_Window.fbx"
         },
         {
           "id": "puerta2",
@@ -395,21 +403,24 @@
             "origen": "instrumento",
             "texto": "Por favor indique si las siguientes afirmaciones le describen como trabajador o trabajadora."
           },
-          "pantallas": 1
+          "pantallas": 1,
+          "asset": "EssentialsKit/FBX (Unity)/Prop_Desk_L.fbx"
         },
         {
-          "id": "cultivo3",
-          "etiqueta": "Cámara de cultivo",
+          "id": "muestras",
+          "etiqueta": "Contenedor de muestras",
           "accion": "leer",
-          "descripcion": "Semillas y muestras de la Tierra",
-          "contenido": "cultivo_3"
+          "descripcion": "Lo que se trajo de la Tierra",
+          "contenido": "muestras_3",
+          "asset": "EssentialsKit/FBX (Unity)/Prop_Barrel2_Open.fbx"
         },
         {
           "id": "diario3",
-          "etiqueta": "Diario de a bordo",
+          "etiqueta": "Terminal de registro de a bordo",
           "accion": "leer",
           "descripcion": "La última entrada del registro",
-          "contenido": "diario_3"
+          "contenido": "diario_3",
+          "asset": "MegaKit/FBX (Unity)/Props/Prop_AccessPoint.fbx"
         },
         {
           "id": "puerta3",
@@ -451,13 +462,13 @@
       ],
       "objetos": [
         {
-          "id": "cuaderno",
-          "etiqueta": "Cuaderno personal",
+          "id": "taquilla",
+          "etiqueta": "Taquilla personal",
           "accion": "items",
           "descripcion": "Nueve preguntas",
           "intro": {
             "voz": "ia_fuerte",
-            "texto": "Un cuaderno de tapas gastadas con su nombre en la primera página. Lo trajo usted de la Tierra."
+            "texto": "Su taquilla. Dentro sigue lo poco que le dejaron traer de la Tierra, tal como lo guardó antes de dormirse."
           },
           "instruccion": {
             "voz": "ia_suave",
@@ -469,7 +480,8 @@
             "origen": "instrumento",
             "texto": "Las siguientes preguntas se refieren a los sentimientos de las personas en el trabajo. Lea cuidadosamente cada pregunta y decida si se ha sentido de esta forma. Si nunca se ha sentido así, marque cero. En caso contrario, indique cuántas veces se ha sentido así según la escala de respuesta."
           },
-          "pantallas": 1
+          "pantallas": 1,
+          "asset": "EssentialsKit/FBX (Unity)/Prop_Locker.fbx"
         },
         {
           "id": "registro_turnos",
@@ -480,21 +492,24 @@
             "voz": "ia_fuerte",
             "texto": "El registro de turnos de su último puesto, archivado antes del despegue."
           },
-          "pantallas": 1
+          "pantallas": 1,
+          "asset": "MegaKit/FBX (Unity)/Props/Prop_Computer.fbx"
         },
         {
-          "id": "foto4",
-          "etiqueta": "Fotografía",
+          "id": "pertenencias",
+          "etiqueta": "Pertenencias sin reclamar",
           "accion": "leer",
-          "descripcion": "Sujeta al mamparo",
-          "contenido": "foto_4"
+          "descripcion": "Un bulto cubierto con una lona",
+          "contenido": "pertenencias_4",
+          "asset": "EssentialsKit/FBX (Unity)/Prop_Crate_Tarp.fbx"
         },
         {
           "id": "capsulas4",
-          "etiqueta": "Cápsulas de la tripulación",
+          "etiqueta": "Ventanilla de criogenización",
           "accion": "leer",
-          "descripcion": "El resto de la tripulación sigue dormida",
-          "contenido": "capsulas_4"
+          "descripcion": "Ver las cápsulas desde el pasillo",
+          "contenido": "capsulas_4",
+          "asset": "MegaKit/FBX (Unity)/Walls/WallWindow_Straight.fbx"
         },
         {
           "id": "puerta4",

@@ -136,13 +136,13 @@ entienda de dónde sale lo que lee.
 | # | Escena | Objetos que deben verse |
 |---|---|---|
 | 0 | Despertar del criosueño | Consentimiento, fuera de ficción |
-| 1 | Módulo de criogenización | Terminal de registro, diario de a bordo, mesa de instrumentos |
+| 1 | Módulo de criogenización | `Prop_Computer`, `Prop_AccessPoint`, `Prop_Desk_Medium` |
 | 2 | Tránsito a sala común | Plano de traslado, sin objetos |
-| 3 | Sala común | Tres figuras en su estantería, diario, ventana de observación |
+| 3 | Sala común | `Prop_Mug`, `Prop_SatelliteDish` y `Prop_Chest` sobre `Prop_Shelves_WideTall`, más `Prop_AccessPoint` y un muro `WallAstra_Straight_Window` |
 | 4 | Tránsito a laboratorio | Plano de traslado |
-| 5 | Laboratorio | Banco de trabajo, cámara de cultivo, diario |
+| 5 | Laboratorio | `Prop_Desk_L`, `Prop_Barrel2_Open`, `Prop_AccessPoint` |
 | 6 | Tránsito a camarote | Plano de traslado |
-| 7 | Camarote de tripulación | Cuaderno personal, registro de turnos, fotografía, cápsulas |
+| 7 | Camarote de tripulación | `Prop_Locker`, `Prop_Computer`, `Prop_Crate_Tarp`, muro `WallWindow_Straight` |
 | 8 | Veredicto | Cierre aleatorio |
 
 Nueve planos. Los tres de tránsito son cortos y su única función es que se perciba
@@ -150,9 +150,27 @@ el desplazamiento físico entre módulos: sin ellos, cambiar de sala es cambiar 
 lista y no se siente como moverse.
 
 Cada plano de módulo tiene que mostrar **todos** sus objetos de forma
-identificable, porque son con lo que se interactúa. Las tres figuras de la sala
-común tienen que distinguirse entre sí: un astronauta con el casco bajo el brazo,
-una sonda con las antenas torcidas y un planeta de tela descolorido por un lado.
+identificable, porque son con lo que se interactúa. Los quince objetos están
+resueltos con los dos kits de Quaternius que ya están en disco: cero descargas y
+el estilo no se mezcla.
+
+Dos decisiones de diseño que salieron de esa restricción y mejoran el resultado:
+
+**El diario de a bordo es un terminal de pared** (`Prop_AccessPoint`), no un libro.
+Más coherente en una nave, y al repetirse en tres salas se convierte en un objeto
+reconocible: el participante aprende que ahí está el registro.
+
+**Los tres objetos de la sala común son efectos personales de tripulantes
+ausentes**, no figuras decorativas: una taza con el nombre borrado por los
+lavados, una maqueta de sonda con una antena pegada con cinta, y un arcón con las
+iniciales de otro. Narrativamente es más fuerte que los peluches, porque la IA te
+enseña el objeto de un compañero para que hables de ti. Y sus siluetas son muy
+distintas entre sí, que es el requisito funcional: el participante elige entre
+ellos y tiene que distinguirlos de un vistazo.
+
+**Las cápsulas de criogenización se ven por una ventanilla**, no se modelan. Mismo
+recurso que con el criopod del plano de prueba: lo que se sugiere no hay que
+construirlo.
 
 Recordatorio de `CLAUDE.md`: los títulos de esta tabla son nombres internos. La IA
 nunca anuncia qué se está midiendo.
