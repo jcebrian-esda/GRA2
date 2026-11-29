@@ -34,11 +34,23 @@ function el(tag, props = {}, hijos = []) {
 }
 export { el };
 
-export function dialogoIA(lineas) {
+export function dialogoIA(lineas, etiqueta = "IA de a bordo") {
   // El texto aparece completo de inmediato. Un efecto de máquina de escribir
   // impide que un lector de pantalla lo lea y no deja controlar el ritmo.
-  return el("div", { class: "dialogo-ia" },
-    lineas.map(l => el("p", { texto: typeof l === "string" ? l : l.texto })));
+  // El marco es decoración: los controles de debajo siguen siendo nativos.
+  return el("div", { class: "consola consola-voz" }, [
+    el("p", { class: "consola-etq", "aria-hidden": "true", texto: etiqueta }),
+    el("div", { class: "consola-cuerpo" },
+      lineas.map(l => el("p", { texto: typeof l === "string" ? l : l.texto })))
+  ]);
+}
+
+// Panel que envuelve los ítems para que se lean como una consola de la nave.
+export function panelConsola(titulo, hijos) {
+  return el("section", { class: "consola consola-panel", "aria-label": titulo }, [
+    el("p", { class: "consola-etq", "aria-hidden": "true", texto: titulo }),
+    el("div", { class: "consola-cuerpo" }, hijos)
+  ]);
 }
 
 // --- Un ítem Likert: fieldset + legend + grupo de radios ---
@@ -86,15 +98,22 @@ export function itemFicha(item, valor, alCambiar) {
     });
     fs.append(grupo);
   } else if (item.tipo === "duracion") {
-    const fila = el("div", { class: "opciones" });
+    // Campos numéricos: clase propia. La de las opciones Likert oculta el input
+    // a propósito, porque allí lo visible es el recuadro de al lado.
+    const fila = el("div", { class: "campos" });
+    const estado = { ...(valor || {}) };
     for (const c of item.campos) {
       const idc = `${item.id}_${c.clave}`;
-      fila.append(el("label", { class: "opcion", for: idc }, [
-        el("span", { texto: c.etiqueta }),
-        el("input", {
-          type: "number", id: idc, min: "0", max: "80", inputmode: "numeric",
-          oninput: e => alCambiar(item.id, { ...(valor || {}), [c.clave]: e.target.value })
-        })
+      const input = el("input", {
+        type: "number", id: idc, min: "0", max: "80", inputmode: "numeric",
+        placeholder: "0",
+        // El estado se lee de un objeto compartido, no del valor capturado al
+        // dibujar: si no, escribir el segundo campo borraba el primero.
+        oninput: e => { estado[c.clave] = e.target.value; alCambiar(item.id, { ...estado }); }
+      });
+      if (estado[c.clave] != null) input.value = estado[c.clave];
+      fila.append(el("div", { class: "campo" }, [
+        el("label", { class: "campo-etq", for: idc, texto: c.etiqueta }), input
       ]));
     }
     fs.append(fila);

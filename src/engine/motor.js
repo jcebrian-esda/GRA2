@@ -48,9 +48,16 @@ function tramoActual() {
   return b.items.slice(a, z);
 }
 
-function tramoCompleto() {
-  return tramoActual().every(it => S.respuestas[it.id] != null && S.respuestas[it.id] !== "");
+function respondido(item) {
+  const r = S.respuestas[item.id];
+  if (r == null || r === "") return false;
+  // Una duración a medias no cuenta: hay que rellenar todos sus campos.
+  if (item.tipo === "duracion")
+    return item.campos.every(c => r[c.clave] != null && r[c.clave] !== "");
+  return true;
 }
+
+function tramoCompleto() { return tramoActual().every(respondido); }
 
 function anunciarHito(hito) {
   const h = (GUION.progreso?.hitos || []).find(x => x.tras === hito);
@@ -91,7 +98,8 @@ function pintarTramo() {
       ? v.itemLikert(it, esc, b.raiz, S.respuestas[it.id], responder)
       : v.itemFicha(it, S.respuestas[it.id], responder));
   }
-  c.append(form, v.botones([{
+  const titulo = p.tipo === "items" ? "Terminal de verificación" : "Registro de tripulante";
+  c.append(v.panelConsola(titulo, form), v.botones([{
     texto: "Continuar", primario: true, desactivado: !tramoCompleto(),
     accion: () => {
       if (!tramoCompleto()) return;
