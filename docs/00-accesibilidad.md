@@ -211,6 +211,66 @@ contraste, porque la luminancia bajo cada botón cambia con cada fotograma.
 - Bucle corto y muy comprimido: es lo primero que carga y está delante de todo lo
   demás.
 
+## Los elementos de juego
+
+El juego añade tres mecánicas para que no sea un cuestionario con dibujos detrás.
+Las tres están limitadas por dos reglas que no se negocian.
+
+**Ninguna mecánica puntúa.** Los 55 ítems son el instrumento. Una tarea que
+contribuyera al resultado sería un instrumento nuevo, sin validar, y acabaría con
+el estudio de equivalencia.
+
+**Solo elegir y leer.** Cualquier mecánica que dependa de un sentido excluye a
+alguien: un puzle visual deja fuera a quien no ve, uno sonoro a quien no oye, uno
+de destreza a quien tiene limitaciones motoras. No hay forma elegante de
+esquivarlo. Las únicas mecánicas universalmente accesibles son la elección y el
+texto, y de ahí salen las tres.
+
+### Distribuidor al final de cada bloque
+
+Al terminar un bloque de ítems, el participante llega a una pantalla con varias
+opciones, una de las cuales es siempre la puerta. Las demás son contenido
+opcional. Un clic, sin tiempo límite, botones reales en el DOM.
+
+La agencia es lo que distingue un juego de un formulario, y esta es la forma de
+darla que no excluye a nadie.
+
+### Progreso diegético
+
+La ficha de tripulante se reconstruye según se avanza: 20, 65, 80 y 100 por
+ciento. Se anuncia en texto y en audio.
+
+Depende de **cuánto se ha avanzado, nunca de las respuestas**. No es evaluación
+encubierta.
+
+La luz de alarma **no** es indicador de progreso. Es un momento dramático único al
+principio: se enciende al anunciar la anomalía y se apaga antes de la primera
+pregunta.
+
+### Contenido opcional
+
+Diarios de a bordo, la mesa de instrumentos, la ventana de observación. Textos
+breves que reparten el trasfondo de la misión. Opcionales, saltables, no bloquean
+nada. Quien quiere mundo lo tiene y quien quiere acabar acaba.
+
+### Lo que se descartó, y por qué
+
+**Puzles, aunque no puntúen.** Algo que se puede fallar reintroduce la sensación
+de ser evaluado por capacidad, que es el encuadre que el guion quita
+deliberadamente.
+
+**Que la IA comente el ritmo del participante.** Si le dices a alguien que va
+rápido, cambia el ritmo, y el tiempo por ítem es una variable del estudio.
+
+**Cualquier límite de tiempo.** Ya prohibido en el canal motor de este documento.
+
+### Se registra
+
+Lo opcional forma parte de lo que el estudio manipula, así que se registra: qué
+contenidos abrió, cuántos, cuánto tiempo les dedicó y en qué orden pulsó. Si
+aparecen diferencias entre formatos, hay que poder mirar si se concentran en quien
+se implicó con el juego.
+
 ## Variables a registrar
 
 Estas decisiones cambian el tiempo de exposición y la experiencia, así que son

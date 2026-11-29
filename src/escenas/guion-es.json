@@ -5,126 +5,326 @@
     "La IA nunca nombra el constructo que se mide ni sugiere qué respuesta es deseable.",
     "Las instrucciones de cada instrumento se dicen literales; solo se adapta el verbo de respuesta.",
     "Cada cambio de escala se anuncia de forma explícita: es requisito de usabilidad, no narrativa.",
-    "El veredicto es aleatorio y se declara como ficción antes de terminar."
+    "El veredicto es aleatorio y se declara como ficción antes de terminar.",
+    "La luz de alarma es un momento dramático único: se enciende al anunciar la anomalía y se apaga antes de la primera pregunta. No es indicador de progreso.",
+    "Nada de lo opcional bloquea el avance ni puntúa. La puerta siempre está disponible."
   ],
   "origenes": {
     "VASSIP": "línea literal del proyecto anterior",
     "VASSIP-adaptado": "línea del proyecto anterior con cambios",
     "nuevo": "escrita para esta versión"
   },
-
   "secuencias": {
-
     "apertura": {
       "sala": 0,
       "lineas": [
-        { "id": "ap01", "voz": "ia_fuerte", "origen": "VASSIP-adaptado",
-          "texto": "Bienvenido a bordo. Su periodo de hibernación ha finalizado." },
-        { "id": "ap02", "voz": "ia_fuerte", "origen": "VASSIP",
-          "texto": "Iniciando protocolos rutinarios post-criosueño." },
-        { "id": "ap03", "efecto": "alarma_ambar_on", "voz": "ia_fuerte", "origen": "VASSIP",
-          "texto": "Aviso: se ha detectado una anomalía durante el proceso." },
-        { "id": "ap04", "voz": "ia_fuerte", "origen": "VASSIP",
-          "texto": "El sistema de identificación biométrica no ha podido verificar su identidad." },
-        { "id": "ap05", "voz": "ia_fuerte", "origen": "nuevo",
-          "texto": "Su ficha de tripulante ha quedado incompleta. Debo reconstruirla antes de autorizar su acceso al resto de la nave." },
-        { "id": "ap06", "efecto": "alarma_ambar_off", "voz": "ia_fuerte", "origen": "nuevo",
-          "texto": "El procedimiento es rutinario. Comencemos." }
+        {
+          "id": "ap01",
+          "voz": "ia_fuerte",
+          "origen": "VASSIP-adaptado",
+          "texto": "Bienvenido a bordo. Su periodo de hibernación ha finalizado."
+        },
+        {
+          "id": "ap02",
+          "voz": "ia_fuerte",
+          "origen": "VASSIP",
+          "texto": "Iniciando protocolos rutinarios post-criosueño."
+        },
+        {
+          "id": "ap03",
+          "efecto": "alarma_ambar_on",
+          "voz": "ia_fuerte",
+          "origen": "VASSIP",
+          "texto": "Aviso: se ha detectado una anomalía durante el proceso."
+        },
+        {
+          "id": "ap04",
+          "voz": "ia_fuerte",
+          "origen": "VASSIP",
+          "texto": "El sistema de identificación biométrica no ha podido verificar su identidad."
+        },
+        {
+          "id": "ap05",
+          "voz": "ia_fuerte",
+          "origen": "nuevo",
+          "texto": "Su ficha de tripulante ha quedado incompleta. Debo reconstruirla antes de autorizar su acceso al resto de la nave."
+        },
+        {
+          "id": "ap06",
+          "efecto": "alarma_ambar_off",
+          "voz": "ia_fuerte",
+          "origen": "nuevo",
+          "texto": "El procedimiento es rutinario. Comencemos."
+        }
       ]
     },
-
     "sala1_ficha": {
-      "sala": 1, "bloque": "sociodemograficos",
+      "sala": 1,
+      "bloque": "sociodemograficos",
       "lineas": [
-        { "id": "s1_01", "voz": "ia_fuerte", "origen": "nuevo",
-          "texto": "Datos de registro. Confirme la información de su expediente." }
+        {
+          "id": "s1_01",
+          "voz": "ia_fuerte",
+          "origen": "nuevo",
+          "texto": "Datos de registro. Confirme la información de su expediente."
+        }
       ]
     },
-
     "sala2_entrada": {
-      "sala": 2, "bloque": "bfi2s", "escala": "bfi2s",
+      "sala": 2,
+      "bloque": "bfi2s",
+      "escala": "bfi2s",
       "lineas": [
-        { "id": "s2_01", "voz": "ia_fuerte", "origen": "nuevo",
-          "texto": "Registro básico restaurado. Falta el resto del expediente." },
-        { "id": "s2_02", "voz": "ia_suave", "origen": "instrumento",
-          "texto": "Este cuestionario consta de 30 frases. Lea cada frase con atención y marque la alternativa que refleje mejor su acuerdo o desacuerdo con ella. Cada frase empieza con: Yo soy alguien." }
+        {
+          "id": "s2_01",
+          "voz": "ia_fuerte",
+          "origen": "nuevo",
+          "texto": "Registro básico restaurado. Falta el resto del expediente."
+        },
+        {
+          "id": "s2_02",
+          "voz": "ia_suave",
+          "origen": "instrumento",
+          "texto": "Este cuestionario consta de 30 frases. Lea cada frase con atención y marque la alternativa que refleje mejor su acuerdo o desacuerdo con ella. Cada frase empieza con: Yo soy alguien."
+        }
       ]
     },
-
     "sala2_tramo1_2": {
       "sala": 2,
       "lineas": [
-        { "id": "s2_t1", "voz": "ia_fuerte", "origen": "VASSIP",
-          "texto": "Pausa breve para análisis de respuestas." },
-        { "id": "s2_t2", "voz": "ia_fuerte", "origen": "VASSIP-adaptado",
-          "texto": "Escaneando perímetro de la nave." },
-        { "id": "s2_t3", "voz": "ia_fuerte", "origen": "VASSIP",
-          "texto": "Sin intrusos detectados en sectores adyacentes. Continuemos." }
+        {
+          "id": "s2_t1",
+          "voz": "ia_fuerte",
+          "origen": "VASSIP",
+          "texto": "Pausa breve para análisis de respuestas."
+        },
+        {
+          "id": "s2_t2",
+          "voz": "ia_fuerte",
+          "origen": "VASSIP-adaptado",
+          "texto": "Escaneando perímetro de la nave."
+        },
+        {
+          "id": "s2_t3",
+          "voz": "ia_fuerte",
+          "origen": "VASSIP",
+          "texto": "Sin intrusos detectados en sectores adyacentes. Continuemos."
+        }
       ]
     },
-
     "sala2_tramo2_3": {
       "sala": 2,
       "lineas": [
-        { "id": "s2_t4", "voz": "ia_fuerte", "origen": "VASSIP",
-          "texto": "Comprobando estado de los sistemas de la nave." },
-        { "id": "s2_t5", "voz": "ia_fuerte", "origen": "VASSIP-adaptado",
-          "texto": "Última parte de este bloque. Por favor, continúe." }
+        {
+          "id": "s2_t4",
+          "voz": "ia_fuerte",
+          "origen": "VASSIP",
+          "texto": "Comprobando estado de los sistemas de la nave."
+        },
+        {
+          "id": "s2_t5",
+          "voz": "ia_fuerte",
+          "origen": "VASSIP-adaptado",
+          "texto": "Última parte de este bloque. Por favor, continúe."
+        }
       ]
     },
-
     "sala3_entrada": {
-      "sala": 3, "bloque": "autoeficacia", "escala": "carmeli6",
+      "sala": 3,
+      "bloque": "autoeficacia",
+      "escala": "carmeli6",
       "lineas": [
-        { "id": "s3_01", "voz": "ia_fuerte", "origen": "nuevo",
-          "texto": "Expediente de conducta completo. Paso al siguiente módulo." },
-        { "id": "s3_02", "voz": "ia_suave", "origen": "nuevo",
-          "texto": "Atención: la escala de respuesta cambia. A partir de ahora son seis opciones." },
-        { "id": "s3_03", "voz": "ia_suave", "origen": "instrumento",
-          "texto": "Por favor indique si las siguientes afirmaciones le describen como trabajador o trabajadora." }
+        {
+          "id": "s3_01",
+          "voz": "ia_fuerte",
+          "origen": "nuevo",
+          "texto": "Expediente de conducta completo. Paso al siguiente módulo."
+        },
+        {
+          "id": "s3_02",
+          "voz": "ia_suave",
+          "origen": "nuevo",
+          "texto": "Atención: la escala de respuesta cambia. A partir de ahora son seis opciones."
+        },
+        {
+          "id": "s3_03",
+          "voz": "ia_suave",
+          "origen": "instrumento",
+          "texto": "Por favor indique si las siguientes afirmaciones le describen como trabajador o trabajadora."
+        }
       ]
     },
-
     "sala4_entrada": {
-      "sala": 4, "bloque": "uwes", "escala": "uwes7",
+      "sala": 4,
+      "bloque": "uwes",
+      "escala": "uwes7",
       "lineas": [
-        { "id": "s4_01", "voz": "ia_fuerte", "origen": "nuevo",
-          "texto": "Último bloque de la verificación." },
-        { "id": "s4_02", "voz": "ia_fuerte", "origen": "nuevo",
-          "texto": "Contraste de memoria. Necesito comprobar sus recuerdos de la vida anterior a la misión." },
-        { "id": "s4_03", "voz": "ia_suave", "origen": "nuevo",
-          "texto": "La escala vuelve a cambiar. Ahora son siete opciones, de cero a seis, y se refieren a la frecuencia." },
-        { "id": "s4_04", "voz": "ia_suave", "origen": "instrumento",
-          "texto": "Las siguientes preguntas se refieren a los sentimientos de las personas en el trabajo. Lea cuidadosamente cada pregunta y decida si se ha sentido de esta forma. Si nunca se ha sentido así, marque cero. En caso contrario, indique cuántas veces se ha sentido así según la escala de respuesta." }
+        {
+          "id": "s4_01",
+          "voz": "ia_fuerte",
+          "origen": "nuevo",
+          "texto": "Último bloque de la verificación."
+        },
+        {
+          "id": "s4_02",
+          "voz": "ia_fuerte",
+          "origen": "nuevo",
+          "texto": "Contraste de memoria. Necesito comprobar sus recuerdos de la vida anterior a la misión."
+        },
+        {
+          "id": "s4_03",
+          "voz": "ia_suave",
+          "origen": "nuevo",
+          "texto": "La escala vuelve a cambiar. Ahora son siete opciones, de cero a seis, y se refieren a la frecuencia."
+        },
+        {
+          "id": "s4_04",
+          "voz": "ia_suave",
+          "origen": "instrumento",
+          "texto": "Las siguientes preguntas se refieren a los sentimientos de las personas en el trabajo. Lea cuidadosamente cada pregunta y decida si se ha sentido de esta forma. Si nunca se ha sentido así, marque cero. En caso contrario, indique cuántas veces se ha sentido así según la escala de respuesta."
+        }
       ]
     },
-
     "cierre": {
       "sala": 5,
       "lineas": [
-        { "id": "ci01", "voz": "ia_fuerte", "origen": "VASSIP-adaptado",
-          "texto": "Verificación completada." },
-        { "id": "ci02", "voz": "ia_fuerte", "origen": "nuevo",
-          "texto": "Procesando el expediente." },
-        { "id": "ci03", "voz": "ia_fuerte", "origen": "nuevo", "plantilla": true,
-          "texto": "Análisis concluido. Clasificación asignada: {veredicto}." },
-        { "id": "ci04", "voz": "ia_fuerte", "origen": "VASSIP-adaptado",
-          "texto": "Acceso autorizado. Puede proceder." }
+        {
+          "id": "ci01",
+          "voz": "ia_fuerte",
+          "origen": "VASSIP-adaptado",
+          "texto": "Verificación completada."
+        },
+        {
+          "id": "ci02",
+          "voz": "ia_fuerte",
+          "origen": "nuevo",
+          "texto": "Procesando el expediente."
+        },
+        {
+          "id": "ci03",
+          "voz": "ia_fuerte",
+          "origen": "nuevo",
+          "plantilla": true,
+          "texto": "Análisis concluido. Clasificación asignada: {veredicto}."
+        },
+        {
+          "id": "ci04",
+          "voz": "ia_fuerte",
+          "origen": "VASSIP-adaptado",
+          "texto": "Acceso autorizado. Puede proceder."
+        }
       ]
     },
-
     "fuera_de_ficcion": {
       "sala": 5,
       "nota": "Fuera del personaje. Protege al participante de leer el veredicto como evaluación.",
       "lineas": [
-        { "id": "fi01", "voz": "limpia", "origen": "nuevo",
-          "texto": "El juego ha terminado. La clasificación que acaba de ver forma parte de la ficción y se ha asignado al azar: no tiene ninguna relación con sus respuestas ni con usted." },
-        { "id": "fi02", "voz": "limpia", "origen": "nuevo",
-          "texto": "Pulse el botón para enviar sus respuestas y finalizar." }
+        {
+          "id": "fi01",
+          "voz": "limpia",
+          "origen": "nuevo",
+          "texto": "El juego ha terminado. La clasificación que acaba de ver forma parte de la ficción y se ha asignado al azar: no tiene ninguna relación con sus respuestas ni con usted."
+        },
+        {
+          "id": "fi02",
+          "voz": "limpia",
+          "origen": "nuevo",
+          "texto": "Pulse el botón para enviar sus respuestas y finalizar."
+        }
+      ]
+    },
+    "hub_sala1": {
+      "sala": 1,
+      "tipo": "distribuidor",
+      "nota": "Aparece al terminar la ficha. El participante elige. La puerta avanza; lo demás es opcional y se puede visitar en cualquier orden o ignorar.",
+      "lineas": [
+        {
+          "id": "h1_00",
+          "voz": "ia_fuerte",
+          "origen": "nuevo",
+          "texto": "Registro básico restaurado. Puede continuar cuando quiera."
+        }
+      ],
+      "opciones": [
+        {
+          "id": "h1_puerta",
+          "etiqueta": "Puerta",
+          "accion": "avanzar",
+          "descripcion": "Continuar hacia el siguiente módulo."
+        },
+        {
+          "id": "h1_diario",
+          "etiqueta": "Diario de a bordo",
+          "accion": "leer",
+          "contenido": "diario_1"
+        },
+        {
+          "id": "h1_mesa",
+          "etiqueta": "Mesa de instrumentos",
+          "accion": "leer",
+          "contenido": "mesa_1"
+        }
+      ]
+    },
+    "hub_sala2": {
+      "sala": 2,
+      "tipo": "distribuidor",
+      "lineas": [
+        {
+          "id": "h2_00",
+          "voz": "ia_fuerte",
+          "origen": "nuevo",
+          "texto": "Expediente de conducta completo. La reconstrucción avanza."
+        }
+      ],
+      "opciones": [
+        {
+          "id": "h2_puerta",
+          "etiqueta": "Puerta",
+          "accion": "avanzar",
+          "descripcion": "Continuar hacia el siguiente módulo."
+        },
+        {
+          "id": "h2_diario",
+          "etiqueta": "Diario de a bordo",
+          "accion": "leer",
+          "contenido": "diario_2"
+        },
+        {
+          "id": "h2_ventana",
+          "etiqueta": "Ventana de observación",
+          "accion": "leer",
+          "contenido": "ventana_2"
+        }
+      ]
+    },
+    "hub_sala3": {
+      "sala": 3,
+      "tipo": "distribuidor",
+      "lineas": [
+        {
+          "id": "h3_00",
+          "voz": "ia_fuerte",
+          "origen": "nuevo",
+          "texto": "Queda un último bloque de verificación."
+        }
+      ],
+      "opciones": [
+        {
+          "id": "h3_puerta",
+          "etiqueta": "Puerta",
+          "accion": "avanzar",
+          "descripcion": "Continuar hacia el último módulo."
+        },
+        {
+          "id": "h3_diario",
+          "etiqueta": "Diario de a bordo",
+          "accion": "leer",
+          "contenido": "diario_3"
+        }
       ]
     }
   },
-
   "veredictos": {
     "nota": "Se elige uno al azar en cada partida. No depende de las puntuaciones.",
     "opciones": [
@@ -132,6 +332,72 @@
       "organismo no identificado",
       "unidad sintética",
       "híbrido no catalogado"
+    ]
+  },
+  "trasfondo": {
+    "nota": "Contexto del mundo. No se cuenta de golpe: se reparte en los registros opcionales.",
+    "premisa": "La Tierra quedó inhabitable por agotamiento de recursos. La nave viaja en busca de un planeta habitable. La tripulación duerme en criosueño durante el trayecto."
+  },
+  "contenidos_opcionales": {
+    "nota": "Textos breves. Se leen en pantalla y los narra la voz de la IA en perfil suave. Ninguno es necesario para terminar.",
+    "diario_1": {
+      "titulo": "Diario de a bordo, entrada 1",
+      "voz": "ia_suave",
+      "texto": "La Tierra dejó de poder sostenernos. No hubo un desastre, solo un agotamiento largo y previsible que nadie quiso detener a tiempo. Esta nave partió con el único encargo que quedaba: encontrar un mundo donde volver a empezar."
+    },
+    "mesa_1": {
+      "titulo": "Mesa de instrumentos",
+      "voz": "ia_suave",
+      "texto": "Superficie de trabajo del módulo. Aquí la tripulación analiza las muestras y los datos que recoge la nave durante el trayecto. Buena parte de lo que sabemos sobre los planetas candidatos salió de esta mesa."
+    },
+    "diario_2": {
+      "titulo": "Diario de a bordo, entrada 2",
+      "voz": "ia_suave",
+      "texto": "El viaje es más largo que una vida, así que la tripulación duerme. Cada cierto tiempo despierta a una persona para revisar los sistemas y volver a dormirla. Nadie recuerda bien cuántas veces le ha tocado."
+    },
+    "ventana_2": {
+      "titulo": "Ventana de observación",
+      "voz": "ia_suave",
+      "texto": "Fuera no hay gran cosa que mirar. A esta velocidad las estrellas apenas se mueven, y la que buscamos todavía no es más que un punto entre otros muchos."
+    },
+    "diario_3": {
+      "titulo": "Diario de a bordo, entrada 3",
+      "voz": "ia_suave",
+      "texto": "Hay tres candidatos en la lista. El primero quedó descartado hace años. Del segundo seguimos sin datos suficientes. El tercero es la razón por la que esta nave sigue encendida."
+    }
+  },
+  "progreso": {
+    "nota": "Reconstrucción de la ficha. Se anuncia en texto y en audio al terminar cada bloque. Es refuerzo, no evaluación: depende de cuánto se ha avanzado, nunca de las respuestas.",
+    "hitos": [
+      {
+        "tras": "sociodemograficos",
+        "porcentaje": 20,
+        "texto": "Ficha de tripulante reconstruida al 20 por ciento."
+      },
+      {
+        "tras": "bfi2s",
+        "porcentaje": 65,
+        "texto": "Ficha de tripulante reconstruida al 65 por ciento."
+      },
+      {
+        "tras": "autoeficacia",
+        "porcentaje": 80,
+        "texto": "Ficha de tripulante reconstruida al 80 por ciento."
+      },
+      {
+        "tras": "uwes",
+        "porcentaje": 100,
+        "texto": "Ficha de tripulante reconstruida al 100 por ciento."
+      }
+    ]
+  },
+  "registro": {
+    "nota": "Lo opcional forma parte de lo que se manipula, así que se registra. Permite comprobar si las diferencias entre formatos se concentran en quien se implicó con el juego.",
+    "campos": [
+      "contenidos_abiertos: lista de ids de contenidos opcionales consultados",
+      "n_contenidos_abiertos: cuántos de los cinco disponibles abrió",
+      "tiempo_en_opcionales_ms: tiempo total dedicado a lo opcional",
+      "orden_hub: en qué orden pulsó las opciones de cada distribuidor"
     ]
   }
 }
