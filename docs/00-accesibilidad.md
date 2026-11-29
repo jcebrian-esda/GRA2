@@ -142,6 +142,62 @@ Reglas del audio:
   sus 17 ítems sería insufrible.
 - Si se detecta un lector de pantalla activo, la narración no arranca sola.
 
+## Pantalla de inicio
+
+La pantalla de inicio está **fuera de la ficción**. El juego empieza al pulsar
+jugar. Todo lo que es mundo real (consentimiento, ajustes, créditos, contacto)
+vive aquí, para que no se confunda nunca con la narrativa. Esto importa sobre todo
+para el consentimiento informado: tiene que leerse como lo que es.
+
+De fondo, un vídeo en bucle de la nave. Sobre él, tres botones.
+
+**Jugar.** Entra en la ficción, después del consentimiento.
+
+**Accesibilidad.** Abre el panel de ajustes:
+
+- Narración en audio: activada o desactivada, velocidad y volumen.
+- Subtítulos: activados por defecto.
+- Movimiento reducido: hereda `prefers-reduced-motion` del sistema.
+- Tamaño de texto: normal, grande, muy grande.
+- Contraste alto.
+- Volúmenes separados de narración, efectos y música.
+
+El panel no vive solo aquí. Es alcanzable **en cualquier momento** de la partida
+desde un control persistente. La pantalla de inicio es una puerta más, no la
+única.
+
+**Créditos.** No es cortesía, es donde se cumplen las licencias. CC-BY obliga a
+atribuir, y sin un sitio donde hacerlo el proyecto las incumple. Cuatro secciones:
+
+1. **Autoría del juego.** Quién lo ha hecho, grupo de investigación, institución y
+   financiación si la hay.
+2. **Instrumentos de evaluación.** Cita completa de los tres: Soto y John para el
+   BFI-2, Carmeli para autoeficacia creativa, Schaufeli y Bakker para el UWES, con
+   mención expresa de que se usan bajo permiso para investigación no comercial.
+3. **Recursos con licencia abierta.** Autor, obra, fuente y licencia de cada
+   asset. **Se genera a partir de `docs/03-licencias-assets.md`**, que pasa así de
+   registro interno a fuente de datos de una pantalla del juego. Un asset sin fila
+   en el registro no aparece en los créditos y por tanto no puede estar en el
+   juego.
+4. **Sobre el estudio.** Contacto del investigador responsable y referencia de la
+   aprobación ética, para quien quiera releerlo sin salir del juego.
+
+### Reglas del vídeo de fondo
+
+Un bucle de vídeo detrás de texto es el punto donde más fácil se rompe el
+contraste, porque la luminancia bajo cada botón cambia con cada fotograma.
+
+- **Velo intermedio obligatorio.** Entre el vídeo y la interfaz va una capa oscura
+  semitransparente. El contraste se calcula contra el velo, no contra el vídeo, y
+  así deja de depender del fotograma.
+- Con movimiento reducido activo, o con `prefers-reduced-motion` en el sistema, el
+  bucle se sustituye por un fotograma fijo.
+- El bucle no arranca con sonido.
+- Los botones se dibujan de inmediato. El vídeo entra con un fundido cuando haya
+  cargado, y nunca retrasa la interacción.
+- Bucle corto y muy comprimido: es lo primero que carga y está delante de todo lo
+  demás.
+
 ## Variables a registrar
 
 Estas decisiones cambian el tiempo de exposición y la experiencia, así que son

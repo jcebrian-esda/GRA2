@@ -54,20 +54,18 @@ mucho de un paquete a otro y conviene leerlas de una en una.
 
 | Asset | Autor | Fuente y URL | Licencia | ¿Uso comercial? | Atribución exigida | Fecha |
 |---|---|---|---|---|---|---|
-| | | | | | | |
+| Modular Sci-Fi MegaKit | Quaternius | https://quaternius.com/packs/modularscifimegakit.html | CC0 1.0 | Sí | No exigida. Se cita igualmente en créditos | 2026-11-29 |
+| Sci-Fi Essentials Kit | Quaternius | https://quaternius.com/packs/scifiessentialskit.html | CC0 1.0 | Sí | No exigida. Se cita igualmente en créditos | 2026-11-29 |
 
-## Pendiente de decidir
+## El kit principal
 
-El kit principal de interiores de ciencia ficción. Según la regla del kit único de
-`docs/02-direccion-visual.md`, esta es la decisión de assets más importante del
-proyecto: casi todo lo demás saldrá de ahí. Criterios para elegirlo, en orden:
+Decidido el 2026-11-29: Quaternius, MegaKit más Essentials Kit. Razonamiento en
+`docs/decisiones/2026-11-29-pantalla-inicio-y-kit.md`.
 
-1. Licencia que permita uso comercial, para no cerrarse puertas.
-2. Cobertura suficiente para las salas que necesitamos, sin tener que recurrir a
-   otro autor.
-3. Densidad de textura y escala coherentes dentro del propio kit.
-4. Que incluya elementos modulares, que es lo que permite kitbashear.
+Los dos son del mismo autor y están diseñados para encajar entre sí, así que
+cuentan como un solo kit a efectos de la regla de `docs/02-direccion-visual.md`.
+Cualquier pieza que falte se construye kitbasheando con lo que hay, no descargando
+de un tercer autor.
 
-La calidad visual bruta importa menos de lo que parece. Con la iluminación y el
-posproceso del documento de dirección visual, un kit modesto y coherente da mejor
-resultado que uno espectacular del que haya que salirse.
+Quaternius no exige atribución al ser CC0, pero pide que quien use sus modelos
+considere apoyarle. Aparece en los créditos de todas formas.
