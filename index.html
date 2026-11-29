@@ -10,7 +10,10 @@
 
 <a class="saltar" href="#principal">Saltar al contenido</a>
 
-<div id="escena" class="escena" aria-hidden="true"></div>
+<div id="escena" class="escena" aria-hidden="true">
+  <video id="video-fondo" poster="assets/video/inicio_poster.jpg"
+         muted playsinline preload="metadata"></video>
+</div>
 <div class="velo" aria-hidden="true"></div>
 
 <header class="barra">
@@ -55,6 +58,15 @@
   </fieldset>
 
   <button type="button" id="aj-cerrar" class="btn">Cerrar</button>
+</dialog>
+
+<dialog id="consentimiento" class="panel panel-ancho" aria-labelledby="cons-titulo">
+  <h2 id="cons-titulo">Antes de empezar</h2>
+  <div id="cons-texto"></div>
+  <div class="acciones">
+    <button type="button" id="cons-acepto" class="btn btn-primario">Acepto participar</button>
+    <button type="button" id="cons-no" class="btn">No participar</button>
+  </div>
 </dialog>
 
 <script type="module" src="src/engine/motor.js"></script>

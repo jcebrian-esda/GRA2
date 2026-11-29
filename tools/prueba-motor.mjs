@@ -2,10 +2,11 @@
 //
 //   npm install jsdom && node tools/prueba-motor.mjs
 //
-// Recorre el juego entero por su arquitectura real: salas que son listas de
-// objetos, donde unos abren preguntas, otros cuentan algo y uno es la salida.
+// Atraviesa el menu y el consentimiento y recorre el juego entero: cuatro salas
+// con nombre, cada una una lista de objetos donde unos abren preguntas, otros
+// cuentan algo y uno es la salida, con pantalla de transito entre modulos.
 //
-// La comprobacion que importa esta en el apartado 3: elige las tres figuras del
+// La comprobacion que importa esta en el apartado 3b: elige las tres figuras del
 // BFI-2 en orden inverso y verifica que aun asi entregan los items 1-10, 11-20 y
 // 21-30 en el orden publicado. La agencia del participante no puede mover el
 // orden del instrumento.
@@ -26,7 +27,7 @@ Object.defineProperty(global,"crypto",{value:{randomUUID:()=>"t"},configurable:t
 global.matchMedia = () => ({ matches:false, addEventListener(){} });
 const store = {};
 global.localStorage = { getItem:k=>store[k]??null, setItem:(k,v)=>store[k]=v, removeItem:k=>delete store[k] };
-window.HTMLDialogElement.prototype.showModal=function(){}; window.HTMLDialogElement.prototype.close=function(){};
+window.HTMLDialogElement.prototype.showModal=function(){this.open=true}; window.HTMLDialogElement.prototype.close=function(){this.open=false};
 global.fetch = async r => { const f = path.join(RAIZ, r.replace(/^\//,"")); return fs.existsSync(f)
   ? { ok:true, status:200, json: async()=>JSON.parse(fs.readFileSync(f,"utf8")) } : { ok:false, status:404 }; };
 const fallos=[]; const ok=(c,m)=>c?console.log("  ✓ "+m):(fallos.push(m),console.log("  ✗ "+m));
@@ -37,8 +38,13 @@ const resolver = () => { for (const i of $$("fieldset.item input")) {
     else { i.value="12"; i.dispatchEvent(new window.Event("input",{bubbles:true})); } } };
 const GU = JSON.parse(fs.readFileSync(path.join(RAIZ,"src/escenas/guion-es.json"),"utf8"));
 
+window.HTMLMediaElement.prototype.play=function(){return Promise.resolve()};
+window.HTMLMediaElement.prototype.load=function(){};
 await import(path.join(RAIZ,"src/engine/motor.js"));
-await new Promise(r=>setTimeout(r,120));
+await new Promise(r=>setTimeout(r,150));
+// atravesar menu y consentimiento
+$$(".menu .btn").find(b=>b.textContent==="Jugar").click();
+document.getElementById("cons-acepto").click();
 
 console.log("1. La sala es una lista de objetos");
 $(".btn-primario").click();
@@ -58,8 +64,15 @@ ok($(".objetos"), "al terminar vuelve a la sala");
 ok(obj("Terminal de registro").classList.contains("hecho"), "el objeto queda marcado como hecho");
 ok(!obj("Puerta").disabled, "la puerta ya esta habilitada");
 
-console.log("\n3. Sala 2: tres figuras, orden de items fijo");
+console.log("\n3. Transito entre salas");
 obj("Puerta").click();
+ok($(".destino"), "hay pantalla de transito al cruzar la puerta");
+ok($(".destino")?.textContent === "Sala común", "nombra el destino: " + $(".destino")?.textContent);
+ok(document.body.textContent.includes("sala común"), "la IA comenta el traslado");
+$(".btn-primario").click();
+ok($(".sala-titulo")?.textContent === "Sala común", "la sala lleva su nombre visible: " + $(".sala-titulo")?.textContent);
+
+console.log("\n3b. Sala 2: tres figuras, orden de items fijo");
 ok($$(".objetos button").length === 6, `6 objetos en la sala 2 (hay ${$$(".objetos button").length})`);
 const figs = $$(".objetos button").filter(b=>b.getAttribute("aria-label").startsWith("Figura"));
 ok(figs.length === 3, "tres figuras");
@@ -94,7 +107,7 @@ while (g++ < 300) {
     const pend = $$(".objetos button").find(b=>b.classList.contains("con-items") && !b.classList.contains("hecho") && !b.disabled);
     if (pend) { pend.click(); continue; }
     const pu = $$(".objetos button").find(b=>/Puerta|Terminal de salida/.test(b.getAttribute("aria-label")));
-    if (pu && !pu.disabled) { pu.click(); continue; }
+    if (pu && !pu.disabled) { pu.click(); if ($(".destino")) $(".btn-primario").click(); continue; }
     break;
   }
   const n = $$("fieldset.item")[0]?.querySelectorAll(".opcion").length;

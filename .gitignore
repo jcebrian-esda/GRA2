@@ -20,6 +20,7 @@ data/audio/*.mp3
 data/audio/*.wav
 assets/render/
 assets/kit/
+!assets/video/
 
 # Unity
 [Ll]ibrary/

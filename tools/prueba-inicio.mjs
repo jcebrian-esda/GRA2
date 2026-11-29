@@ -1,0 +1,77 @@
+// Prueba de la pantalla de inicio, sin navegador.
+//
+//   npm install jsdom && node tools/prueba-inicio.mjs
+//
+// Comprueba lo que esa pantalla tiene que garantizar: que esta fuera de la
+// ficcion, que el video de fondo no interfiere con los lectores de pantalla,
+// que los creditos cumplen las obligaciones de atribucion de los instrumentos y
+// de los assets, y que no se entra al juego sin consentimiento informado.
+
+import { JSDOM } from "jsdom";
+import fs from "fs"; import path from "path";
+const RAIZ = process.env.RAIZ || new URL("..", import.meta.url).pathname;
+const dom = new JSDOM(fs.readFileSync(path.join(RAIZ,"index.html"),"utf8"),
+  { url:"http://local/?PROLIFIC_PID=abcdefghij0123456789ABCD", runScripts:"outside-only", pretendToBeVisual:true });
+const { window } = dom;
+global.window = window; global.document = window.document;
+Object.defineProperty(global,"navigator",{value:window.navigator,configurable:true});
+Object.defineProperty(global,"location",{value:window.location,configurable:true});
+Object.defineProperty(global,"crypto",{value:{randomUUID:()=>"t"},configurable:true});
+global.matchMedia = () => ({ matches:false, addEventListener(){} });
+const store={}; global.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v,removeItem:k=>delete store[k]};
+window.HTMLDialogElement.prototype.showModal=function(){this.open=true};
+window.HTMLDialogElement.prototype.close=function(){this.open=false};
+window.HTMLMediaElement.prototype.play=function(){return Promise.resolve()};
+window.HTMLMediaElement.prototype.load=function(){};
+global.fetch = async r => { const f=path.join(RAIZ,r.replace(/^\//,"")); return fs.existsSync(f)
+  ? {ok:true,status:200,json:async()=>JSON.parse(fs.readFileSync(f,"utf8"))} : {ok:false,status:404}; };
+const fallos=[]; const ok=(c,m)=>c?console.log("  ✓ "+m):(fallos.push(m),console.log("  ✗ "+m));
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const btn = t => $$(".menu .btn").find(b=>b.textContent===t);
+
+await import(path.join(RAIZ,"src/engine/motor.js"));
+await new Promise(r=>setTimeout(r,150));
+
+console.log("1. Pantalla de inicio");
+ok($(".inicio"), "arranca en el menu, no en la ficcion");
+ok($$(".menu .btn").length === 4, `cuatro botones (hay ${$$(".menu .btn").length})`);
+ok($$(".menu .btn").map(b=>b.textContent).join(" | ") === "Jugar | ¿Cómo se juega? | Accesibilidad | Créditos",
+   "los acordados: " + $$(".menu .btn").map(b=>b.textContent).join(", "));
+ok($("nav.menu")?.getAttribute("aria-label") === "Menú principal", "el menu tiene etiqueta accesible");
+
+console.log("\n2. Video de fondo");
+const vid = $("#video-fondo");
+ok(vid, "hay elemento de video");
+ok(vid.getAttribute("src") === "assets/video/inicio.mp4", "carga el video de VASSIP: " + vid.getAttribute("src"));
+ok(vid.hasAttribute("muted") || vid.muted, "arranca sin sonido");
+ok(vid.getAttribute("poster")?.includes("poster"), "tiene poster para movimiento reducido");
+ok($("#escena").getAttribute("aria-hidden") === "true", "el fondo esta oculto a lectores de pantalla");
+ok($(".velo"), "el velo sigue entre el video y la interfaz");
+
+console.log("\n3. Como se juega");
+btn("¿Cómo se juega?").click();
+ok(document.body.textContent.includes("El juego te lleva solo"), "explica que no hay que moverse");
+ok(document.body.textContent.includes("tabulador"), "menciona la navegacion por teclado");
+ok(document.body.textContent.includes("No hay respuestas correctas"), "dice que no hay respuesta correcta");
+$(".btn-primario").click(); ok($(".inicio"), "vuelve al menu");
+
+console.log("\n4. Creditos");
+btn("Créditos").click();
+const txt = document.body.textContent;
+ok(txt.includes("Soto") && txt.includes("Schaufeli") && txt.includes("Carmeli"), "cita los tres instrumentos");
+ok(txt.includes("Quaternius") && txt.includes("CC0"), "atribuye los assets con su licencia");
+ok(txt.includes("PI23/559"), "incluye la referencia del CEICA");
+ok(txt.includes("no comercial"), "deja constancia del uso permitido");
+$(".btn-primario").click(); ok($(".inicio"), "vuelve al menu");
+
+console.log("\n5. Consentimiento antes de jugar");
+btn("Jugar").click();
+ok($("#consentimiento").open, "pide consentimiento y no entra directo");
+const ct = $("#cons-texto").textContent;
+ok(ct.includes("quince y veinte minutos"), "dice cuanto dura");
+ok(ct.includes("seudonimizada"), "explica el tratamiento de datos");
+ok(ct.includes("PI23/559"), "cita la aprobacion etica");
+$("#cons-no").click();
+ok(document.body.textContent.includes("No se ha guardado"), "rechazar no guarda nada");
+console.log(fallos.length?`\nFALLOS: ${fallos.length}`:"\nTodo correcto.");
+process.exit(fallos.length?1:0);

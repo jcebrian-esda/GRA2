@@ -14,6 +14,7 @@
 import { cargar, idParticipante } from "./datos.js";
 import * as v from "./vista.js";
 import * as alm from "./almacen.js";
+import * as ini from "./inicio.js";
 
 let CFG, BANCO, GUION, S;
 let tIni = {}, tOpcionales = 0;
@@ -22,7 +23,7 @@ const SALAS = () => Object.keys(GUION.salas);
 const bloque = id => BANCO.bloques.find(b => b.id === id);
 const sec = k => GUION.secuencias[k];
 
-let fase = "apertura";   // apertura | sala | cierre
+let fase = "inicio";     // inicio | apertura | sala | cierre
 let iSala = 0;           // índice en SALAS()
 let tramoPendiente = 0;  // siguiente tramo sin consumir de la sala
 let objetoActivo = null; // objeto cuyas preguntas se están respondiendo
@@ -246,7 +247,19 @@ async function finalizar() {
   v.foco();
 }
 
+function menu() {
+  document.getElementById("btn-ajustes").hidden = false;
+  ini.pintarInicio({
+    onJugar: () => ini.pedirConsentimiento(CFG, () => { fase = "apertura"; pintar(); }),
+    onComoSeJuega: () => ini.pintarComoSeJuega(menu),
+    onCreditos: () => ini.pintarCreditos(CFG, menu),
+    onAjustes: () => document.getElementById("btn-ajustes").click()
+  });
+  v.progreso("");
+}
+
 function pintar() {
+  if (fase === "inicio")   return menu();
   if (fase === "apertura") return pintarApertura();
   if (fase === "cierre")   return pintarCierre();
   return pintarSala();
@@ -265,6 +278,7 @@ function ajustes() {
     const a = document.getElementById("aj-audio").checked;
     document.documentElement.dataset.texto = t;
     document.documentElement.dataset.contraste = c ? "alto" : "normal";
+    ini.fondo(CFG, m);
     S.ajustes = { texto: t, contraste: c, movimiento: m, audio: a, cambios: (S.ajustes.cambios || 0) + 1 };
     alm.guardar(S);
   };
@@ -287,5 +301,8 @@ function ajustes() {
   S.objetos_hechos ||= []; S.objetos_con_items ||= [];
   S.orden_objetos ||= []; S.salas_vistas ||= []; S.tramoDeObjeto ||= {};
   ajustes();
+  ini.fondo(CFG, document.getElementById("aj-movimiento").checked);
+  // Si había una sesión a medias, se retoma donde estaba y no en el menú.
+  if (S.respuestas && Object.keys(S.respuestas).length) fase = "apertura";
   pintar();
 })();
