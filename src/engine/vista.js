@@ -1,0 +1,133 @@
+// Dibujado. Todo lo que se mide son controles de formulario reales en el DOM:
+// nada de medida ocurre en un canvas. Ver docs/00-accesibilidad.md.
+
+const $ = id => document.getElementById(id);
+export const contenido = () => $("contenido");
+
+export function limpiar() { contenido().replaceChildren(); }
+
+export function anunciar(texto) {
+  const a = $("anuncios");
+  a.textContent = "";
+  setTimeout(() => { a.textContent = texto; }, 60);
+}
+
+export function progreso(texto) { $("progreso").textContent = texto || ""; }
+
+export function foco() {
+  const p = $("principal");
+  p.focus();
+  p.scrollTop = 0;
+  window.scrollTo(0, 0);
+}
+
+function el(tag, props = {}, hijos = []) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "class") n.className = v;
+    else if (k === "texto") n.textContent = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2).toLowerCase(), v);
+    else n.setAttribute(k, v);
+  }
+  for (const h of [].concat(hijos)) if (h) n.append(h);
+  return n;
+}
+export { el };
+
+export function dialogoIA(lineas) {
+  // El texto aparece completo de inmediato. Un efecto de máquina de escribir
+  // impide que un lector de pantalla lo lea y no deja controlar el ritmo.
+  return el("div", { class: "dialogo-ia" },
+    lineas.map(l => el("p", { texto: typeof l === "string" ? l : l.texto })));
+}
+
+// --- Un ítem Likert: fieldset + legend + grupo de radios ---
+export function itemLikert(item, escala, raiz, valor, alCambiar) {
+  const fs = el("fieldset", { class: "item" });
+  fs.append(el("legend", { texto: item.enunciado }));
+  if (raiz) fs.prepend(el("p", { class: "raiz", texto: raiz }));
+
+  const grupo = el("div", { class: "opciones", role: "presentation" });
+  for (const pt of escala.puntos) {
+    const idr = `${item.id}_${pt.valor}`;
+    const input = el("input", {
+      type: "radio", name: item.id, id: idr, value: String(pt.valor),
+      onchange: () => alCambiar(item.id, pt.valor)
+    });
+    if (valor === pt.valor) input.checked = true;
+    const etq = el("span", {}, [
+      el("span", { class: "valor", texto: String(pt.valor) }),
+      el("span", { texto: pt.etiqueta }),
+      pt.aclaracion ? el("span", { class: "aclara", texto: pt.aclaracion }) : null
+    ]);
+    grupo.append(el("label", { class: "opcion", for: idr }, [input, etq]));
+  }
+  fs.append(grupo);
+  return fs;
+}
+
+// --- Ítems de ficha: texto, número, opción, duración ---
+export function itemFicha(item, valor, alCambiar) {
+  const fs = el("fieldset", { class: "item" });
+  fs.append(el("legend", { texto: item.enunciado }));
+
+  if (item.tipo === "opcion") {
+    const grupo = el("div", { class: "opciones-lista", role: "presentation" });
+    item.opciones.forEach((op, i) => {
+      const idr = `${item.id}_${i}`;
+      const input = el("input", {
+        type: "radio", name: item.id, id: idr, value: op,
+        onchange: () => alCambiar(item.id, op)
+      });
+      if (valor === op) input.checked = true;
+      grupo.append(el("label", { class: "opcion", for: idr }, [
+        input, el("span", {}, [el("span", { texto: op })])
+      ]));
+    });
+    fs.append(grupo);
+  } else if (item.tipo === "duracion") {
+    const fila = el("div", { class: "opciones" });
+    for (const c of item.campos) {
+      const idc = `${item.id}_${c.clave}`;
+      fila.append(el("label", { class: "opcion", for: idc }, [
+        el("span", { texto: c.etiqueta }),
+        el("input", {
+          type: "number", id: idc, min: "0", max: "80", inputmode: "numeric",
+          oninput: e => alCambiar(item.id, { ...(valor || {}), [c.clave]: e.target.value })
+        })
+      ]));
+    }
+    fs.append(fila);
+  } else {
+    const idc = `${item.id}_v`;
+    const input = el("input", {
+      type: item.tipo === "numero" ? "number" : "text", id: idc,
+      ...(item.min != null ? { min: String(item.min) } : {}),
+      ...(item.max != null ? { max: String(item.max) } : {}),
+      oninput: e => alCambiar(item.id, e.target.value)
+    });
+    if (valor != null) input.value = valor;
+    fs.append(input);
+  }
+  return fs;
+}
+
+export function botones(lista) {
+  return el("div", { class: "acciones" },
+    lista.map(b => el("button", {
+      type: "button", class: "btn" + (b.primario ? " btn-primario" : ""),
+      texto: b.texto, onclick: b.accion, ...(b.desactivado ? { disabled: "" } : {})
+    })));
+}
+
+export function distribuidor(opciones, visitados, alElegir) {
+  return el("div", { class: "hub" },
+    opciones.map(o => el("button", {
+      type: "button",
+      class: visitados.includes(o.contenido) ? "visitado" : "",
+      onclick: () => alElegir(o)
+    }, [
+      el("span", { class: "etiqueta", texto: o.etiqueta }),
+      o.descripcion ? el("span", { class: "sub", texto: o.descripcion }) : null
+    ])));
+}

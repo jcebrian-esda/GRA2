@@ -32,6 +32,11 @@ assets/kit/
 *.csproj
 *.sln
 
+# Dependencias de la prueba
+node_modules/
+package-lock.json
+.bundle.b64
+
 # Sistema
 .DS_Store
 Thumbs.db

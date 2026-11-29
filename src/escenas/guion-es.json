@@ -317,6 +317,12 @@
           "descripcion": "Continuar hacia el último módulo."
         },
         {
+          "id": "h3_cultivo",
+          "etiqueta": "Cámara de cultivo",
+          "accion": "leer",
+          "contenido": "cultivo_3"
+        },
+        {
           "id": "h3_diario",
           "etiqueta": "Diario de a bordo",
           "accion": "leer",
@@ -364,6 +370,11 @@
       "titulo": "Diario de a bordo, entrada 3",
       "voz": "ia_suave",
       "texto": "Hay tres candidatos en la lista. El primero quedó descartado hace años. Del segundo seguimos sin datos suficientes. El tercero es la razón por la que esta nave sigue encendida."
+    },
+    "cultivo_3": {
+      "titulo": "Cámara de cultivo",
+      "voz": "ia_suave",
+      "texto": "Semillas, esquejes y muestras de suelo, todo lo que cabía de la Tierra en un módulo de nueve metros. Si alguno de los planetas candidatos resulta viable, esta cámara es lo primero que bajará."
     }
   },
   "progreso": {

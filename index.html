@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificación de tripulante</title>
+<link rel="stylesheet" href="src/engine/estilos.css">
+</head>
+<body>
+
+<a class="saltar" href="#principal">Saltar al contenido</a>
+
+<div id="escena" class="escena" aria-hidden="true"></div>
+<div class="velo" aria-hidden="true"></div>
+
+<header class="barra">
+  <p class="progreso" id="progreso" role="status" aria-live="polite"></p>
+  <button type="button" id="btn-ajustes" class="btn-icono" aria-expanded="false" aria-controls="ajustes">
+    Accesibilidad
+  </button>
+</header>
+
+<main id="principal" class="principal" tabindex="-1">
+  <div id="contenido"></div>
+</main>
+
+<div id="anuncios" class="visualmente-oculto" role="status" aria-live="polite"></div>
+
+<dialog id="ajustes" class="panel" aria-labelledby="ajustes-titulo">
+  <h2 id="ajustes-titulo">Accesibilidad</h2>
+  <p class="nota">Puedes cambiar esto en cualquier momento.</p>
+
+  <fieldset>
+    <legend>Narración en audio</legend>
+    <label><input type="checkbox" id="aj-audio"> Leer en voz alta</label>
+    <label for="aj-volumen">Volumen</label>
+    <input type="range" id="aj-volumen" min="0" max="100" value="80">
+  </fieldset>
+
+  <fieldset>
+    <legend>Lectura</legend>
+    <label for="aj-texto">Tamaño del texto</label>
+    <select id="aj-texto">
+      <option value="normal">Normal</option>
+      <option value="grande">Grande</option>
+      <option value="enorme">Muy grande</option>
+    </select>
+    <label><input type="checkbox" id="aj-contraste"> Contraste alto</label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Movimiento</legend>
+    <label><input type="checkbox" id="aj-movimiento"> Movimiento reducido</label>
+    <p class="nota">Sustituye el vídeo por una imagen fija.</p>
+  </fieldset>
+
+  <button type="button" id="aj-cerrar" class="btn">Cerrar</button>
+</dialog>
+
+<script type="module" src="src/engine/motor.js"></script>
+</body>
+</html>

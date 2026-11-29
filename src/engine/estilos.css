@@ -1,0 +1,177 @@
+/* Paleta verificada contra WCAG 2.2. Ratios en docs/02-direccion-visual.md.
+   Todos los pares de texto superan 7:1 sobre el fondo base. */
+:root {
+  --base:       #0A0E14;
+  --superficie: #141A23;
+  --borde:      #243040;
+  --texto:      #E6EDF3;   /* 16.37:1 */
+  --texto-2:    #9AA7B4;   /*  7.88:1 */
+  --acento:     #4FD1E0;   /* 10.62:1 */
+  --alerta:     #F0A830;   /*  9.53:1 */
+  --escala:     1rem;
+  --radio:      6px;
+}
+html[data-texto="grande"] { --escala: 1.2rem; }
+html[data-texto="enorme"] { --escala: 1.45rem; }
+html[data-contraste="alto"] {
+  --superficie: #000;
+  --base: #000;
+  --texto: #FFF;
+  --texto-2: #D8E2EA;
+  --borde: #7FA8C0;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--base);
+  color: var(--texto);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: var(--escala);
+  line-height: 1.6;
+}
+
+/* El velo es obligatorio: sin él, el contraste del texto cambia con cada
+   fotograma del vídeo de fondo. Ver docs/00-accesibilidad.md. */
+.escena { position: fixed; inset: 0; z-index: -2; background: #000 center/cover no-repeat; }
+.velo   { position: fixed; inset: 0; z-index: -1; background: rgba(10,14,20,0.82); }
+
+.saltar {
+  position: absolute; left: -9999px;
+  background: var(--acento); color: var(--base);
+  padding: .6rem 1rem; z-index: 10;
+}
+.saltar:focus { left: .5rem; top: .5rem; }
+
+.barra {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 1rem; padding: .75rem 1.25rem;
+  border-bottom: 1px solid var(--borde);
+}
+.progreso { margin: 0; color: var(--texto-2); font-size: .9em; }
+
+.principal {
+  max-width: 46rem;           /* 55-75 caracteres por línea */
+  margin: 0 auto;
+  padding: 2rem 1.25rem 5rem;
+}
+.principal:focus { outline: none; }
+
+h1, h2 { line-height: 1.25; text-wrap: balance; }
+h1 { font-size: 1.6em; }
+h2 { font-size: 1.25em; }
+
+.dialogo-ia {
+  border-left: 3px solid var(--acento);
+  padding: .4rem 0 .4rem 1rem;
+  margin: 0 0 1.5rem;
+  color: var(--texto);
+}
+.nota { color: var(--texto-2); font-size: .9em; }
+
+/* --- Ítems --- */
+fieldset.item {
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  margin: 0 0 1.25rem;
+  padding: 1.1rem 1.25rem 1.25rem;
+}
+fieldset.item legend {
+  padding: 0 .4rem;
+  font-weight: 600;
+}
+.raiz { color: var(--texto-2); font-size: .9em; margin: 0 0 .25rem; }
+
+.opciones { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
+.opcion {
+  flex: 1 1 8rem;
+  position: relative;
+}
+.opcion input {
+  position: absolute; opacity: 0;
+  width: 100%; height: 100%; margin: 0; cursor: pointer;
+}
+.opcion span {
+  display: flex; flex-direction: column; gap: .15rem;
+  min-height: 3.4rem;                /* área amplia y separada */
+  padding: .55rem .6rem;
+  border: 2px solid var(--borde);
+  border-radius: var(--radio);
+  text-align: center; justify-content: center;
+  font-size: .9em;
+}
+.opcion .valor { font-weight: 700; font-size: 1.1em; }
+.opcion .aclara { color: var(--texto-2); font-size: .78em; }
+
+.opcion input:hover + span { border-color: var(--texto-2); }
+.opcion input:focus-visible + span { outline: 3px solid var(--acento); outline-offset: 2px; }
+/* Seleccionado: color MÁS forma MÁS marca. Nunca solo color. */
+.opcion input:checked + span {
+  border-color: var(--acento);
+  border-width: 3px;
+  background: rgba(79,209,224,0.14);
+  font-weight: 700;
+}
+.opcion input:checked + span .valor::after { content: " ✓"; }
+
+/* --- Botones --- */
+.btn, .btn-icono {
+  font: inherit; cursor: pointer;
+  border-radius: var(--radio);
+  padding: .7rem 1.3rem;
+  border: 2px solid var(--acento);
+  background: transparent; color: var(--acento);
+}
+.btn:hover, .btn-icono:hover { background: rgba(79,209,224,0.12); }
+.btn:focus-visible, .btn-icono:focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; border-color: var(--texto-2); color: var(--texto-2); }
+.btn-primario { background: var(--acento); color: var(--base); font-weight: 700; }
+.btn-primario:hover { background: #6FDCE8; }
+.btn-icono { padding: .45rem .9rem; font-size: .9em; }
+
+.acciones { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1.5rem; }
+
+/* Opciones de ficha: una por línea, porque algunas son largas
+   (las diez categorías de ocupación no caben en una fila). */
+.opciones-lista { display: grid; gap: .5rem; margin-top: .9rem; }
+.opciones-lista .opcion span { text-align: left; align-items: flex-start; min-height: 0; padding: .7rem .9rem; }
+
+/* --- Distribuidor --- */
+.hub { display: grid; gap: .9rem; margin-top: 1.5rem; }
+.hub button {
+  text-align: left; padding: 1rem 1.2rem;
+  border: 2px solid var(--borde); background: var(--superficie);
+  color: var(--texto); border-radius: var(--radio);
+  font: inherit; cursor: pointer;
+}
+.hub button:hover { border-color: var(--acento); }
+.hub button:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+.hub .etiqueta { display: block; font-weight: 700; }
+.hub .sub { display: block; color: var(--texto-2); font-size: .88em; }
+.hub .visitado .etiqueta::after { content: " (ya consultado)"; font-weight: 400; color: var(--texto-2); }
+
+/* --- Panel de ajustes --- */
+.panel {
+  background: var(--superficie); color: var(--texto);
+  border: 1px solid var(--borde); border-radius: var(--radio);
+  max-width: 28rem; padding: 1.5rem;
+}
+.panel::backdrop { background: rgba(0,0,0,0.75); }
+.panel fieldset { border: 1px solid var(--borde); border-radius: var(--radio); margin: 0 0 1rem; }
+.panel label { display: block; margin: .5rem 0; }
+.panel select, .panel input[type="range"] { font: inherit; margin-top: .25rem; }
+
+.visualmente-oculto {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.error { border-left: 3px solid var(--alerta); padding-left: 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
