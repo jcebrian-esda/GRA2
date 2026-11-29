@@ -95,6 +95,52 @@ Y lo importante: **la condición de control usa exactamente la misma instrucció
 adaptada.** Si la versión gamificada dice "marque" y la tradicional dice "escriba",
 has introducido una diferencia entre condiciones que no querías. La paridad manda.
 
+## Formato del banco de ítems
+
+El banco vive en `data/items/es-v1.json`, **fuera de git**. Estructura:
+
+```
+{
+  "version", "idioma", "fecha",
+  "escalas": {
+    "<id>": {
+      "puntos": [ { "valor", "etiqueta", "aclaracion"? } ],
+      "fuenteAnclas": "de dónde salen estas etiquetas"
+    }
+  },
+  "bloques": [
+    {
+      "id", "instrumento", "sala", "escala",
+      "tramos"?: [[1,10],[11,20],[21,30]],
+      "raiz"?: "tronco común a todos los ítems del bloque",
+      "items": [ { "id", "numero", "enunciado", "inverso", ... } ]
+    }
+  ]
+}
+```
+
+Decisiones de formato y por qué:
+
+- **Las anclas viven en la escala, no en el código.** Es lo que permite tener de 5,
+  6 y 7 puntos sin tocar el motor, y lo que hará que añadir un cuarto instrumento
+  sea editar un archivo de datos.
+- **`fuenteAnclas` es obligatorio.** Cada juego de etiquetas declara de dónde sale.
+  Si alguien pregunta por qué el punto medio del BFI-2 dice lo que dice, la
+  respuesta está en el propio dato.
+- **`inverso` viaja con el ítem**, no en una tabla aparte. La corrección se deduce
+  del banco.
+- **`tramos`** parte el BFI-2-S en tres grupos de diez dentro de la misma sala y la
+  misma escala, solo para el ritmo.
+- **`aclaracion`** solo la usa el UWES, cuyos puntos llevan etiqueta y precisión de
+  frecuencia.
+- El `numero` conserva la numeración original del instrumento, que es la que usan
+  las claves de corrección publicadas.
+
+Verificaciones automáticas que pasa el banco actual: 7 sociodemográficos, 30 ítems
+de BFI-2-S con 15 inversos y 6 por dominio, 8 de Carmeli, 17 de UWES con 9 marcados
+como UWES-9 y reparto 6/5/6 en vigor, dedicación y absorción. Total: 55 ítems
+Likert.
+
 ## Titularidad y licencias
 
 | Instrumento | Titular | Uso comercial |
