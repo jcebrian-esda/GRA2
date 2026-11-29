@@ -1,0 +1,632 @@
+{
+  "version": "es-v1",
+  "idioma": "es",
+  "fecha": "2026-11-29",
+  "escalas": {
+    "bfi2s": {
+      "puntos": [
+        {
+          "valor": 1,
+          "etiqueta": "Muy en desacuerdo"
+        },
+        {
+          "valor": 2,
+          "etiqueta": "Algo en desacuerdo"
+        },
+        {
+          "valor": 3,
+          "etiqueta": "Neutral, sin opinión"
+        },
+        {
+          "valor": 4,
+          "etiqueta": "Algo de acuerdo"
+        },
+        {
+          "valor": 5,
+          "etiqueta": "Muy de acuerdo"
+        }
+      ],
+      "fuenteAnclas": "Formulario oficial BFI-2 en español, laboratorio de personalidad de John y Soto. Verificado 2026-11-29."
+    },
+    "carmeli6": {
+      "puntos": [
+        {
+          "valor": 1,
+          "etiqueta": "Muy en desacuerdo"
+        },
+        {
+          "valor": 2,
+          "etiqueta": "Bastante en desacuerdo"
+        },
+        {
+          "valor": 3,
+          "etiqueta": "Algo en desacuerdo"
+        },
+        {
+          "valor": 4,
+          "etiqueta": "Algo de acuerdo"
+        },
+        {
+          "valor": 5,
+          "etiqueta": "Bastante de acuerdo"
+        },
+        {
+          "valor": 6,
+          "etiqueta": "Muy de acuerdo"
+        }
+      ],
+      "fuenteAnclas": "Documento de instrumentos del proyecto."
+    },
+    "uwes7": {
+      "puntos": [
+        {
+          "valor": 0,
+          "etiqueta": "Nunca",
+          "aclaracion": "Ninguna vez"
+        },
+        {
+          "valor": 1,
+          "etiqueta": "Casi nunca",
+          "aclaracion": "Pocas veces al año o menos"
+        },
+        {
+          "valor": 2,
+          "etiqueta": "Algunas veces",
+          "aclaracion": "Una vez al mes o menos"
+        },
+        {
+          "valor": 3,
+          "etiqueta": "Regularmente",
+          "aclaracion": "Pocas veces al mes"
+        },
+        {
+          "valor": 4,
+          "etiqueta": "Bastante veces",
+          "aclaracion": "Una vez por semana"
+        },
+        {
+          "valor": 5,
+          "etiqueta": "Casi siempre",
+          "aclaracion": "Pocas veces por semana"
+        },
+        {
+          "valor": 6,
+          "etiqueta": "Siempre",
+          "aclaracion": "Todos los días"
+        }
+      ],
+      "fuenteAnclas": "Versión española del UWES, Schaufeli y Bakker (2003)."
+    }
+  },
+  "bloques": [
+    {
+      "id": "sociodemograficos",
+      "sala": 1,
+      "tipo": "ficha",
+      "items": [
+        {
+          "id": "SD1",
+          "clave": "prolific_id",
+          "tipo": "texto",
+          "enunciado": "Identificador de Prolific",
+          "patron": "^[A-Za-z0-9]{24}$"
+        },
+        {
+          "id": "SD2",
+          "clave": "edad",
+          "tipo": "numero",
+          "enunciado": "Edad",
+          "unidad": "años",
+          "min": 18,
+          "max": 99
+        },
+        {
+          "id": "SD3",
+          "clave": "genero",
+          "tipo": "opcion",
+          "enunciado": "Género",
+          "opciones": [
+            "Hombre",
+            "Mujer",
+            "Otras",
+            "Prefiero no decirlo"
+          ]
+        },
+        {
+          "id": "SD4",
+          "clave": "formacion",
+          "tipo": "opcion",
+          "enunciado": "Nivel de formación (indique el más alto que posea)",
+          "opciones": [
+            "Primaria/EGB",
+            "Secundaria/Bachiller",
+            "FP Grado Medio",
+            "FP Grado Superior",
+            "Grado/Diplomatura/Licenciatura universitaria",
+            "Postgrado/Máster",
+            "Doctorado"
+          ]
+        },
+        {
+          "id": "SD5",
+          "clave": "ocupacion",
+          "tipo": "opcion",
+          "enunciado": "¿Cuál es su trabajo? Indique la opción que más se aproxime a su ocupación",
+          "opciones": [
+            "Directores y gerentes (en la administración, en un comercio, en un establecimiento)",
+            "Profesionales científicos e intelectuales (en el ámbito científico, educativo, sanitario, administración pública, comunicación, derecho)",
+            "Técnicos y profesionales de nivel medio (en ciencias o ingeniería, en el ámbito sanitario, finanzas, administración)",
+            "Personal de apoyo administrativo (contables, oficinistas, trato directo con el público)",
+            "Trabajadores de los servicios y vendedores de comercios y mercados (vendedores, servicios o cuidados personales)",
+            "Agricultores y trabajadores calificados agropecuarios, forestales y pesqueros",
+            "Oficiales, operarios y artesanos de artes mecánicas y de otros oficios (construcción, metalurgia, electricidad, artes gráficas, alimentación, confección, artesanía)",
+            "Operadores de instalaciones y máquinas y ensambladores (operadores de instalaciones, ensambladores, conductores de vehículos o equipos pesados móviles)",
+            "Ocupaciones elementales (limpiadores, asistentes, peones, ayudantes, vendedores ambulantes)",
+            "Ocupaciones militares (oficiales, suboficiales u otros miembros de las fuerzas armadas)"
+          ]
+        },
+        {
+          "id": "SD6",
+          "clave": "contrato",
+          "tipo": "opcion",
+          "enunciado": "¿Qué tipo de contrato tiene?",
+          "opciones": [
+            "Temporal",
+            "Indefinido",
+            "En prácticas",
+            "Otros"
+          ]
+        },
+        {
+          "id": "SD7",
+          "clave": "experiencia",
+          "tipo": "duracion",
+          "enunciado": "Pensando en toda su vida laboral, ¿cuánta experiencia tiene?",
+          "campos": [
+            {
+              "clave": "anios",
+              "etiqueta": "años"
+            },
+            {
+              "clave": "meses",
+              "etiqueta": "meses"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bfi2s",
+      "instrumento": "BFI-2-S",
+      "sala": 2,
+      "escala": "bfi2s",
+      "tramos": [
+        [
+          1,
+          10
+        ],
+        [
+          11,
+          20
+        ],
+        [
+          21,
+          30
+        ]
+      ],
+      "raiz": "Yo soy alguien…",
+      "items": [
+        {
+          "id": "BFI1",
+          "numero": 1,
+          "enunciado": "Que tiende a estar callado/a.",
+          "dominio": "extraversion",
+          "inverso": true
+        },
+        {
+          "id": "BFI2",
+          "numero": 2,
+          "enunciado": "Compasivo/a, con un gran corazón.",
+          "dominio": "amabilidad",
+          "inverso": false
+        },
+        {
+          "id": "BFI3",
+          "numero": 3,
+          "enunciado": "Que tiende a ser desorganizado/a.",
+          "dominio": "responsabilidad",
+          "inverso": true
+        },
+        {
+          "id": "BFI4",
+          "numero": 4,
+          "enunciado": "Que se preocupa mucho.",
+          "dominio": "inestabilidad_emocional",
+          "inverso": false
+        },
+        {
+          "id": "BFI5",
+          "numero": 5,
+          "enunciado": "Fascinado/a por el arte, la música o la literatura.",
+          "dominio": "apertura",
+          "inverso": false
+        },
+        {
+          "id": "BFI6",
+          "numero": 6,
+          "enunciado": "Dominante, que actúa como líder.",
+          "dominio": "extraversion",
+          "inverso": false
+        },
+        {
+          "id": "BFI7",
+          "numero": 7,
+          "enunciado": "Que a veces es grosero/a con los demás.",
+          "dominio": "amabilidad",
+          "inverso": true
+        },
+        {
+          "id": "BFI8",
+          "numero": 8,
+          "enunciado": "Al/A la que le cuesta empezar las tareas.",
+          "dominio": "responsabilidad",
+          "inverso": true
+        },
+        {
+          "id": "BFI9",
+          "numero": 9,
+          "enunciado": "Que tiende a sentirse deprimido/a, melancólico/a.",
+          "dominio": "inestabilidad_emocional",
+          "inverso": false
+        },
+        {
+          "id": "BFI10",
+          "numero": 10,
+          "enunciado": "Con poco interés por ideas abstractas.",
+          "dominio": "apertura",
+          "inverso": true
+        },
+        {
+          "id": "BFI11",
+          "numero": 11,
+          "enunciado": "Lleno/a de energía.",
+          "dominio": "extraversion",
+          "inverso": false
+        },
+        {
+          "id": "BFI12",
+          "numero": 12,
+          "enunciado": "Que piensa bien de la gente.",
+          "dominio": "amabilidad",
+          "inverso": false
+        },
+        {
+          "id": "BFI13",
+          "numero": 13,
+          "enunciado": "Fiable, con el/la que siempre se puede contar.",
+          "dominio": "responsabilidad",
+          "inverso": false
+        },
+        {
+          "id": "BFI14",
+          "numero": 14,
+          "enunciado": "Emocionalmente estable, que no se altera con facilidad.",
+          "dominio": "inestabilidad_emocional",
+          "inverso": true
+        },
+        {
+          "id": "BFI15",
+          "numero": 15,
+          "enunciado": "Original, que aporta ideas nuevas.",
+          "dominio": "apertura",
+          "inverso": false
+        },
+        {
+          "id": "BFI16",
+          "numero": 16,
+          "enunciado": "Abierto/a, sociable.",
+          "dominio": "extraversion",
+          "inverso": false
+        },
+        {
+          "id": "BFI17",
+          "numero": 17,
+          "enunciado": "Que puede ser frío/a e insensible.",
+          "dominio": "amabilidad",
+          "inverso": true
+        },
+        {
+          "id": "BFI18",
+          "numero": 18,
+          "enunciado": "Que mantiene todo limpio y ordenado.",
+          "dominio": "responsabilidad",
+          "inverso": false
+        },
+        {
+          "id": "BFI19",
+          "numero": 19,
+          "enunciado": "Relajado/a, que gestiona bien el estrés.",
+          "dominio": "inestabilidad_emocional",
+          "inverso": true
+        },
+        {
+          "id": "BFI20",
+          "numero": 20,
+          "enunciado": "Con pocos intereses artísticos.",
+          "dominio": "apertura",
+          "inverso": true
+        },
+        {
+          "id": "BFI21",
+          "numero": 21,
+          "enunciado": "Que prefiere que otros asuman la responsabilidad.",
+          "dominio": "extraversion",
+          "inverso": true
+        },
+        {
+          "id": "BFI22",
+          "numero": 22,
+          "enunciado": "Respetuoso/a, que trata a los demás con respeto.",
+          "dominio": "amabilidad",
+          "inverso": false
+        },
+        {
+          "id": "BFI23",
+          "numero": 23,
+          "enunciado": "Tenaz, que trabaja hasta terminar la tarea.",
+          "dominio": "responsabilidad",
+          "inverso": false
+        },
+        {
+          "id": "BFI24",
+          "numero": 24,
+          "enunciado": "Que se siente seguro/a, cómodo/a consigo mismo/a.",
+          "dominio": "inestabilidad_emocional",
+          "inverso": true
+        },
+        {
+          "id": "BFI25",
+          "numero": 25,
+          "enunciado": "Complejo/a, de pensamientos profundos.",
+          "dominio": "apertura",
+          "inverso": false
+        },
+        {
+          "id": "BFI26",
+          "numero": 26,
+          "enunciado": "Menos activo/a que otras personas.",
+          "dominio": "extraversion",
+          "inverso": true
+        },
+        {
+          "id": "BFI27",
+          "numero": 27,
+          "enunciado": "Que tiende a buscar los defectos de los demás.",
+          "dominio": "amabilidad",
+          "inverso": true
+        },
+        {
+          "id": "BFI28",
+          "numero": 28,
+          "enunciado": "Que puede ser algo descuidado/a.",
+          "dominio": "responsabilidad",
+          "inverso": true
+        },
+        {
+          "id": "BFI29",
+          "numero": 29,
+          "enunciado": "Temperamental, que se exalta fácilmente.",
+          "dominio": "inestabilidad_emocional",
+          "inverso": false
+        },
+        {
+          "id": "BFI30",
+          "numero": 30,
+          "enunciado": "Con poca creatividad.",
+          "dominio": "apertura",
+          "inverso": true
+        }
+      ]
+    },
+    {
+      "id": "autoeficacia",
+      "instrumento": "Autoeficacia creativa (Carmeli)",
+      "sala": 3,
+      "escala": "carmeli6",
+      "items": [
+        {
+          "id": "ACR1",
+          "numero": 1,
+          "enunciado": "Podré alcanzar la mayoría de los objetivos que me he fijado de forma creativa.",
+          "inverso": false
+        },
+        {
+          "id": "ACR2",
+          "numero": 2,
+          "enunciado": "Cuando me enfrento a tareas difíciles estoy seguro de que las llevaré a cabo de forma creativa.",
+          "inverso": false
+        },
+        {
+          "id": "ACR3",
+          "numero": 3,
+          "enunciado": "En general, creo que puedo obtener resultados importantes para mí de forma creativa.",
+          "inverso": false
+        },
+        {
+          "id": "ACR4",
+          "numero": 4,
+          "enunciado": "Creo que puedo realizar con éxito cualquier desafío creativo que me proponga.",
+          "inverso": false
+        },
+        {
+          "id": "ACR5",
+          "numero": 5,
+          "enunciado": "Seré capaz de superar muchos desafíos de manera creativa.",
+          "inverso": false
+        },
+        {
+          "id": "ACR6",
+          "numero": 6,
+          "enunciado": "Me siento capaz de desempeñar con creatividad muchas tareas diferentes.",
+          "inverso": false
+        },
+        {
+          "id": "ACR7",
+          "numero": 7,
+          "enunciado": "En comparación con otras personas, puedo hacer la mayoría de las tareas de forma muy creativa.",
+          "inverso": false
+        },
+        {
+          "id": "ACR8",
+          "numero": 8,
+          "enunciado": "Incluso cuando las cosas son difíciles, puedo actuar de manera bastante creativa.",
+          "inverso": false
+        }
+      ]
+    },
+    {
+      "id": "uwes",
+      "instrumento": "UWES",
+      "sala": 4,
+      "escala": "uwes7",
+      "items": [
+        {
+          "id": "UW1",
+          "numero": 1,
+          "enunciado": "En mi trabajo me siento lleno de energía",
+          "subescala": "vigor",
+          "inverso": false,
+          "enUwes9": true
+        },
+        {
+          "id": "UW2",
+          "numero": 2,
+          "enunciado": "Mi trabajo está lleno de significado y propósito",
+          "subescala": "dedicacion",
+          "inverso": false,
+          "enUwes9": false
+        },
+        {
+          "id": "UW3",
+          "numero": 3,
+          "enunciado": "El tiempo vuela cuando estoy trabajando",
+          "subescala": "absorcion",
+          "inverso": false,
+          "enUwes9": false
+        },
+        {
+          "id": "UW4",
+          "numero": 4,
+          "enunciado": "Soy fuerte y vigoroso en mi trabajo",
+          "subescala": "vigor",
+          "inverso": false,
+          "enUwes9": true
+        },
+        {
+          "id": "UW5",
+          "numero": 5,
+          "enunciado": "Estoy entusiasmado con mi trabajo",
+          "subescala": "dedicacion",
+          "inverso": false,
+          "enUwes9": true
+        },
+        {
+          "id": "UW6",
+          "numero": 6,
+          "enunciado": "Cuando estoy trabajando olvido todo lo que pasa alrededor de mí",
+          "subescala": "absorcion",
+          "inverso": false,
+          "enUwes9": false
+        },
+        {
+          "id": "UW7",
+          "numero": 7,
+          "enunciado": "Mi trabajo me inspira",
+          "subescala": "dedicacion",
+          "inverso": false,
+          "enUwes9": true
+        },
+        {
+          "id": "UW8",
+          "numero": 8,
+          "enunciado": "Cuando me levanto por las mañanas tengo ganas de ir a trabajar",
+          "subescala": "vigor",
+          "inverso": false,
+          "enUwes9": true
+        },
+        {
+          "id": "UW9",
+          "numero": 9,
+          "enunciado": "Soy feliz cuando estoy absorto en mi trabajo",
+          "subescala": "absorcion",
+          "inverso": false,
+          "enUwes9": true
+        },
+        {
+          "id": "UW10",
+          "numero": 10,
+          "enunciado": "Estoy orgulloso del trabajo que hago",
+          "subescala": "dedicacion",
+          "inverso": false,
+          "enUwes9": true
+        },
+        {
+          "id": "UW11",
+          "numero": 11,
+          "enunciado": "Estoy inmerso en mi trabajo",
+          "subescala": "absorcion",
+          "inverso": false,
+          "enUwes9": true
+        },
+        {
+          "id": "UW12",
+          "numero": 12,
+          "enunciado": "Puedo continuar trabajando durante largos períodos de tiempo",
+          "subescala": "vigor",
+          "inverso": false,
+          "enUwes9": false
+        },
+        {
+          "id": "UW13",
+          "numero": 13,
+          "enunciado": "Mi trabajo es retador",
+          "subescala": "dedicacion",
+          "inverso": false,
+          "enUwes9": false
+        },
+        {
+          "id": "UW14",
+          "numero": 14,
+          "enunciado": "Me \"dejo llevar\" por mi trabajo",
+          "subescala": "absorcion",
+          "inverso": false,
+          "enUwes9": true
+        },
+        {
+          "id": "UW15",
+          "numero": 15,
+          "enunciado": "Soy muy persistente en mi trabajo",
+          "subescala": "vigor",
+          "inverso": false,
+          "enUwes9": false
+        },
+        {
+          "id": "UW16",
+          "numero": 16,
+          "enunciado": "Me es difícil 'desconectarme' de mi trabajo",
+          "subescala": "absorcion",
+          "inverso": false,
+          "enUwes9": false
+        },
+        {
+          "id": "UW17",
+          "numero": 17,
+          "enunciado": "Incluso cuando las cosas no van bien, continuo trabajando",
+          "subescala": "vigor",
+          "inverso": false,
+          "enUwes9": false
+        }
+      ]
+    }
+  ]
+}

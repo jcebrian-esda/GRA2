@@ -1,7 +1,10 @@
-# Ítems con derechos de autor. NUNCA en el repositorio.
+# El docx de trabajo no entra: lleva el formulario del UWES escaneado.
 Instrumentos/
-data/items/
 *.docx
+
+# El banco de ítems SÍ entra (decidido 2026-11-29, repositorio público).
+# Los ítems del BFI-2, Carmeli y UWES están publicados en abierto por sus
+# titulares. Ver docs/03-licencias-assets.md.
 
 # Configuración de despliegue: contiene endpoints vivos
 config.json

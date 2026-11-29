@@ -85,3 +85,24 @@ siendo CC0.
 `Assets` solo `FBX (Unity)` y `Textures`. Los formatos FBX genérico, OBJ y glTF se
 apartaron a `GRA2/_formatos_no_usados/`, fuera de `Assets`, para que Unity no
 importe la misma malla tres veces. Eso bajó la carpeta de 240 MB a 125 MB.
+
+
+## Repositorio público: qué entra y qué no
+
+Decidido el 2026-11-29. El repositorio es público y el sitio se publica con
+GitHub Pages en su plan gratuito, que solo cubre repositorios públicos.
+
+**El banco de ítems entra.** Los ítems del BFI-2, de Carmeli y del UWES están
+publicados en abierto por sus propios titulares y son descargables por cualquiera.
+No son secretos, y publicar los materiales es práctica normal en ciencia abierta.
+
+Lo que eso **no** cambia: el uso comercial sigue prohibido sin permiso previo de
+cada titular. Que el material sea accesible no es una licencia de explotación.
+
+**No entra** el docx de trabajo, porque incluye el formulario del UWES escaneado,
+que es reproducción de un documento ajeno y no texto citado.
+
+**Nota sobre la clave de corrección.** Qué ítems son inversos y qué factor carga
+cada uno está en el banco porque también es información publicada. Pero el motor
+no la necesita: la puntuación se calcula en el análisis, sobre la hoja de cálculo.
+Que el navegador no cargue lo que no usa es higiene, no secretismo.
