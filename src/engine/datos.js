@@ -60,11 +60,33 @@ function validar(banco, guion) {
   if (fallos.length) throw new Error("Datos inconsistentes:\n" + fallos.join("\n"));
 }
 
-// El ID de Prolific viene en la URL. Pedirlo a mano son 24 caracteres y una
+// El identificador viene en la URL. Pedirlo a mano son 24 caracteres y una
 // fuente de errores de transcripción.
+//
+// No todos los identificadores son de Prolific: puede llegar un correo, o un
+// código de otra convocatoria. Aquí NO se rechaza nada. Se guarda lo que llegó,
+// tal cual, y además lo que el juego cree que es. Limpiar se puede hacer
+// después; recuperar lo que se descartó, no.
 export function idParticipante(config) {
-  const p = config.participante;
-  const v = new URLSearchParams(location.search).get(p.parametro);
-  if (!v) return { valor: null, valido: !p.obligatorio };
-  return { valor: v, valido: new RegExp(p.patron).test(v) };
+  const p = config.participante || {};
+  const nombres = p.parametros || [p.parametro || "PROLIFIC_PID"];
+  const url = new URLSearchParams(location.search);
+  let bruto = null, parametro = null;
+  for (const n of nombres) {
+    const v = url.get(n);
+    if (v != null && v.trim() !== "") { bruto = v.trim(); parametro = n; break; }
+  }
+  if (!bruto) return { valor: null, bruto: null, fuente: null, parametro: null, tipo: null };
+  return { valor: bruto, bruto, fuente: "url", parametro, tipo: tipoDeId(bruto) };
+}
+
+// Clasificación informativa, nunca una puerta. Sirve para separar después en el
+// análisis, no para decidir si el dato entra.
+export function tipoDeId(v) {
+  if (!v) return null;
+  const s = String(v).trim();
+  if (/^[A-Za-z0-9]{24}$/.test(s)) return "prolific";
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) return "correo";
+  if (s.includes("@")) return "correo-dudoso";
+  return "otro";
 }

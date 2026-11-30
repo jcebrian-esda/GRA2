@@ -6,9 +6,16 @@
   },
   "participante": {
     "fuente": "url",
-    "parametro": "PROLIFIC_PID",
-    "patron": "^[A-Za-z0-9]{24}$",
-    "obligatorio": true
+    "parametros": [
+      "PROLIFIC_PID",
+      "prolific_pid",
+      "PID",
+      "pid",
+      "id",
+      "participante",
+      "email"
+    ],
+    "nota": "Se acepta lo que llegue: codigo de Prolific, correo u otro. Nunca se descarta."
   },
   "instrumentos": "data/items/es-v1.json",
   "accesibilidad": {

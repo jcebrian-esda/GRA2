@@ -126,12 +126,21 @@ export function itemFicha(item, valor, alCambiar) {
     const idc = `${item.id}_v`;
     const input = el("input", {
       type: item.tipo === "numero" ? "number" : "text", id: idc,
+      ...(item.ayuda ? { "aria-describedby": idc + "_a" } : {}),
       ...(item.min != null ? { min: String(item.min) } : {}),
       ...(item.max != null ? { max: String(item.max) } : {}),
       oninput: e => alCambiar(item.id, e.target.value)
     });
     if (valor != null) input.value = valor;
+    // Solo lectura cuando el dato ya vino en el enlace: se enseña lo que se va
+    // a guardar, pero no se pide escribirlo otra vez. Sigue siendo enfocable,
+    // asi que un lector de pantalla lo lee igual.
+    if (item.soloLectura) {
+      input.readOnly = true;
+      input.classList.add("fijo");
+    }
     fs.append(input);
+    if (item.ayuda) fs.append(el("p", { class: "nota", id: idc + "_a", texto: item.ayuda }));
   }
   return fs;
 }

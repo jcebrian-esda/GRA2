@@ -108,8 +108,8 @@
           "id": "SD1",
           "clave": "prolific_id",
           "tipo": "texto",
-          "enunciado": "Identificador de Prolific",
-          "patron": "^[A-Za-z0-9]{24}$"
+          "enunciado": "Identificador de participante",
+          "ayuda": "El que le hayan dado para este estudio. Puede ser un código o un correo."
         },
         {
           "id": "SD2",

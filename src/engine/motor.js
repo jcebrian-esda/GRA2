@@ -238,9 +238,19 @@ function pintarPantallaItems() {
   form.addEventListener("submit", e => e.preventDefault());
   for (const it of items) {
     tIni[it.id] = Date.now();
+    // Si el identificador vino en el enlace, se enseña y no se vuelve a pedir:
+    // escribir 24 caracteres a mano es una fuente de erratas justo en el campo
+    // que une cada respuesta con su participante.
+    let item = it;
+    if (it.clave === "prolific_id" && S.participante) {
+      // Se rellena al llegar a la ficha, no al cargar: si se rellenase antes,
+      // el menu creeria que hay una partida empezada y ofreceria continuar.
+      if (!S.respuestas[it.id]) { S.respuestas[it.id] = S.participante; alm.guardar(S); }
+      item = { ...it, soloLectura: true, ayuda: "Viene de su enlace. No hace falta escribirlo." };
+    }
     form.append(escalaItem
-      ? v.itemLikert(it, escalaItem, b.raiz, S.respuestas[it.id], responder)
-      : v.itemFicha(it, S.respuestas[it.id], responder));
+      ? v.itemLikert(item, escalaItem, b.raiz, S.respuestas[item.id], responder)
+      : v.itemFicha(item, S.respuestas[item.id], responder));
   }
 
   dentro.push(v.panelConsola(o.etiqueta, [form, v.botones([{
@@ -374,7 +384,7 @@ function retomar() {
 function empezarDeNuevo() {
   ini.pedirConsentimiento(CFG, () => {
     alm.limpiar();
-    S = alm.nuevaSesion(S.participante ?? null);
+    S = alm.nuevaSesion(idParticipante(CFG));
     S.objetos_hechos = []; S.objetos_con_items = [];
     S.orden_objetos = []; S.salas_vistas = []; S.tramoDeObjeto = {};
     iSala = 0; tramoPendiente = 0; objetoActivo = null; pantallaObjeto = 0;
@@ -459,7 +469,7 @@ function ajustes() {
     return;
   }
   const pid = idParticipante(CFG);
-  S = alm.recuperar() || alm.nuevaSesion(pid.valor);
+  S = alm.recuperar() || alm.nuevaSesion(pid);
   S.objetos_hechos ||= []; S.objetos_con_items ||= [];
   S.orden_objetos ||= []; S.salas_vistas ||= []; S.tramoDeObjeto ||= {};
   ajustes();

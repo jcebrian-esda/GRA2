@@ -7,10 +7,15 @@
 
 const CLAVE = "gra2_sesion";
 
-export function nuevaSesion(idParticipante) {
+export function nuevaSesion(id) {
+  // id puede ser una cadena suelta o lo que devuelve datos.idParticipante().
+  const i = (id && typeof id === "object") ? id : { valor: id || null, bruto: id || null, fuente: null, tipo: null };
   return {
     sesion_id: crypto.randomUUID(),
-    participante: idParticipante,
+    participante: i.valor,
+    participante_tipo: i.tipo,
+    participante_fuente: i.fuente,
+    participante_url: i.bruto,
     inicio: new Date().toISOString(),
     respuestas: {},
     tiempos: {},

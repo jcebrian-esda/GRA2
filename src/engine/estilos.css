@@ -160,6 +160,8 @@ fieldset.item > input {
   border-radius: var(--radio); padding: .6rem .7rem; width: 100%; max-width: 22rem;
 }
 fieldset.item > input:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+/* Campo que ya viene resuelto desde el enlace: se ve, se lee, no se escribe. */
+fieldset.item > input.fijo { color: var(--texto-2); border-style: dashed; cursor: default; }
 .nota { color: var(--texto-2); font-size: .9em; }
 
 /* --- Ítems --- */
