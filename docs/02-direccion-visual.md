@@ -131,6 +131,43 @@ render: el panel de ítems flota sobre el plano con su velo. Lo que sí hace fal
 es que el objeto exista en la imagen, para que al pulsarlo el participante
 entienda de dónde sale lo que lee.
 
+## Cómo se monta todo esto
+
+Actualizado el 2026-11-30. Nada de esto se hace a mano ya.
+
+`tools/unity/GRA2_Planos.cs` vive en el proyecto de Unity y se lanza desde su
+menú **GRA2**. Hace tres cosas:
+
+1. **Monta los cuatro módulos.** Mismo casco en los cuatro, porque es la misma
+   nave, y cambian los objetos, la ventana y el encuadre.
+2. **Renderiza.** El plano general de cada módulo y, además, un plano corto de
+   cada objeto interactuable: la cámara viaja hasta el objeto y lo encuadra.
+   Veinte imágenes en total.
+3. **Exporta `src/escenas/puntos.json`**, que dice dónde cae cada objeto dentro
+   de su plano. Lo calcula proyectando la caja del objeto con la misma cámara
+   que hizo el render y recortándola contra el cuadro.
+
+La receta de luz y el perfil de posproceso los crea el propio script, no se
+configuran a mano en el editor. Esto no es manía: el perfil del plano de prueba
+se quedó sin guardar en disco y el tonemapping validado no existía en ninguna
+parte. Lo que no está en el script, no existe.
+
+**Medir, no estimar.** Los dos kits no comparten escala: el plato de la antena
+mide 5,79 de alto y el ordenador 1,59, que es una torre y no un portátil. El
+script coloca por caja medida (`Apoyar`, `Encima`), nunca por coordenada a ojo.
+
+## La escena ocupa la pantalla
+
+Lo que se hace en Unity se ve a pantalla completa y la interfaz va encima,
+anclada a los bordes. Es lo que hacía VASSIP, donde el diálogo era un panel
+pegado al borde inferior. Un render metido en una columna con el texto debajo se
+lee como una presentación, no como un juego.
+
+Consecuencia para los encuadres: **el plano se recorta**. Con `object-fit:
+cover` sobra por arriba y por abajo en pantallas anchas, y por los lados en
+pantallas altas. Lo que tenga que verse sí o sí va en el centro del cuadro, no
+en los bordes.
+
 ## Las diez escenas
 
 | # | Escena | Objetos que deben verse |
@@ -145,9 +182,12 @@ entienda de dónde sale lo que lee.
 | 7 | Camarote de tripulación | `Prop_Locker`, `Prop_Computer`, `Prop_Crate_Tarp`, muro `WallWindow_Straight` |
 | 8 | Veredicto | Cierre aleatorio |
 
-Nueve planos. Los tres de tránsito son cortos y su única función es que se perciba
-el desplazamiento físico entre módulos: sin ellos, cambiar de sala es cambiar de
-lista y no se siente como moverse.
+Nueve planos. Los tres de tránsito **siguen pendientes**: hoy son texto sobre
+negro. Su función es que se perciba el desplazamiento físico entre módulos.
+
+A esos nueve se suman los **quince planos cortos**, uno por objeto
+interactuable, que son a donde se llega cuando el participante se acerca a algo.
+Los genera el mismo script, así que no cuestan tiempo de montaje.
 
 Cada plano de módulo tiene que mostrar **todos** sus objetos de forma
 identificable, porque son con lo que se interactúa. Los quince objetos están
@@ -179,6 +219,9 @@ nunca anuncia qué se está midiendo.
 
 Antes de dar un plano por bueno:
 
+- [ ] ¿Se ve a pantalla completa, o lo estoy juzgando dentro de una caja?
+- [ ] ¿Lo que tiene que verse está lejos de los bordes, que es por donde recorta?
+- [ ] ¿Los rótulos de los objetos tapan el objeto que nombran?
 - [ ] ¿Todos los assets vienen del mismo kit?
 - [ ] ¿Pasa por la misma luz y el mismo etalonaje que los demás planos?
 - [ ] ¿Hay al menos una zona en sombra profunda y una fuente de luz motivada?

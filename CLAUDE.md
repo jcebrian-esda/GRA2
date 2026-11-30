@@ -5,8 +5,12 @@ ficción. Mide BFI-2-S, autoeficacia creativa (Carmeli) y engagement (UWES) en
 español. Objetivo de investigación: demostrar equivalencia de fiabilidad y validez
 entre la versión tradicional y la gamificada.
 
-Runtime: página web estática (HTML/CSS/JS). Unity se usa solo para autoría visual;
-las escenas se renderizan a vídeo y la web las reproduce. No hay build WebGL.
+Se llama **VASSIP**, como la versión anterior.
+
+Runtime: página web estática (HTML/CSS/JS). Unity se usa solo para autoría
+visual: las escenas se renderizan a imagen y la web las compone. No hay build
+WebGL. El montaje y el render los hace `tools/unity/GRA2_Planos.cs`, que vive en
+el proyecto de Unity y se lanza desde su menú **GRA2**.
 
 ## Reglas duras
 
@@ -23,10 +27,12 @@ equivalencia con la versión tradicional, que es justo lo que el estudio contras
 **Paridad de instrucciones.** La versión gamificada dice exactamente lo mismo que
 la tradicional sobre cómo responder. Ni una palabra más.
 
-**Los ítems no entran en git.** `Instrumentos/` y `data/items/` están en
-.gitignore. Los ítems del BFI-2, de Carmeli y del UWES tienen tres titulares de
-derechos distintos y los tres prohíben el uso comercial sin permiso. El motor sí
-puede ser público; los ítems no.
+**El repositorio es público y los ítems entran en git.** Revisado el 2026-11-29:
+los ítems del BFI-2, de Carmeli y del UWES están publicados en abierto por sus
+titulares, así que el problema nunca fue la privacidad sino la redistribución
+comercial. Los tres prohíben el uso comercial sin permiso, y eso se declara en
+los créditos y en `docs/03-licencias-assets.md`. Lo que sigue fuera de git es
+`Instrumentos/`, el docx de trabajo, porque lleva un formulario escaneado.
 
 **El veredicto final es aleatorio.** No depende de las puntuaciones y nunca se
 devuelve al participante como evaluación de su persona.
@@ -53,9 +59,20 @@ Tres capas que no se mezclan:
 - `src/engine/` sabe mostrar bloques, registrar respuestas, reproducir escenas y
   gestionar audio y accesibilidad. No sabe nada del BFI-2.
 - `data/items/` los instrumentos como datos: enunciado, anclas, puntos, inversos,
-  escala de pertenencia. Fuera de git.
+  escala de pertenencia.
 - `src/escenas/` el guion narrativo: escenas, textos de la IA, qué bloque va en
-  qué sala.
+  qué sala. Y `puntos.json`, que dice dónde cae cada objeto dentro de su plano;
+  lo genera Unity y no se edita a mano.
+
+## La escena es la pantalla
+
+Lo que se hace en Unity ocupa el viewport entero y la interfaz va encima,
+anclada a los bordes, como hacía VASSIP. Nunca una imagen metida en una columna
+con el texto debajo: eso se lee como una presentación.
+
+Cada objeto interactuable tiene **dos** renders, el general de su sala y uno
+corto desde delante. Al pulsarlo, la cámara viaja hasta él y al llegar se
+interactúa. Con movimiento reducido no hay viaje.
 
 ## Convenciones
 
