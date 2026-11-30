@@ -160,8 +160,15 @@ El sonido del inicio tiene sus propias reglas, distintas de las de la narración
   parezca entrar a un juego, y se apaga con un control visible que está siempre
   ahí, no escondido en un panel. La elección se recuerda.
 - Los navegadores no dejan reproducir con sonido hasta que la persona toca la
-  página. El vídeo arranca mudo, que nunca falla, y el botón dice "Activar
-  sonido" hasta que suena. Nunca hay un silencio inexplicado.
+  página. El vídeo arranca **mudo pero en marcha**, que es lo único que un
+  navegador permite sin gesto, y el sonido entra solo en cuanto se toca
+  cualquier cosa: un clic en cualquier parte, el tabulador, el propio botón de
+  jugar. Hasta entonces el control dice "Activar sonido", así que nunca hay un
+  silencio inexplicado.
+- Pedir el sonido en el mismo instante en que arranca el bucle mudo **cancela la
+  reproducción** y deja el vídeo parado en el fotograma fijo. Hay una prueba que
+  lo fija, porque es un fallo que no se ve en las herramientas de desarrollo:
+  solo aparece en un navegador con su política de autoplay normal.
 - Sólo suena en el menú. Al entrar al juego se desvanece y se para: la música
   encima de un lector de pantalla leyendo ítems es exactamente el problema que
   el resto de este documento evita.

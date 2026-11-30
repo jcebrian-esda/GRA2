@@ -35,7 +35,7 @@ await new Promise(r=>setTimeout(r,150));
 console.log("1. Pantalla de inicio");
 ok($(".inicio"), "arranca en el menu, no en la ficcion");
 ok($$(".menu .btn").length === 4, `cuatro botones (hay ${$$(".menu .btn").length})`);
-ok($$(".menu .btn").map(b=>b.textContent).join(" | ") === "Jugar | ¿Cómo se juega? | Accesibilidad | Créditos",
+ok($$(".menu .btn").map(b=>b.textContent).join(" | ") === "Jugar | Cómo jugar | Accesibilidad | Créditos",
    "los acordados: " + $$(".menu .btn").map(b=>b.textContent).join(", "));
 ok($("nav.menu")?.getAttribute("aria-label") === "Menú principal", "el menu tiene etiqueta accesible");
 ok(document.body.dataset.fase === "inicio", "el cuerpo marca la fase de inicio");
@@ -55,7 +55,7 @@ ok($("#escena").getAttribute("aria-hidden") === "true", "el fondo esta oculto a 
 ok($(".velo"), "el velo sigue entre el video y la interfaz");
 
 console.log("\n3. Como se juega");
-btn("¿Cómo se juega?").click();
+btn("Cómo jugar").click();
 ok(document.body.textContent.includes("El juego te lleva solo"), "explica que no hay que moverse");
 ok(document.body.textContent.includes("tabulador"), "menciona la navegacion por teclado");
 ok(document.body.textContent.includes("No hay respuestas correctas"), "dice que no hay respuesta correcta");

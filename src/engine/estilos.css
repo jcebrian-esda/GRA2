@@ -315,10 +315,14 @@ fieldset.item legend {
 
 /* Botones del menú: todos del mismo tamaño y apilados, como en VASSIP */
 .menu { display: grid; gap: .55rem; width: 100%; }
+/* Mayusculas de adorno, como en VASSIP, pero solo en lo que se ve: el texto
+   del DOM sigue en minusculas porque los lectores de pantalla deletrean las
+   palabras escritas en mayusculas. */
 .menu .btn {
   width: 100%; text-align: left;
   padding: .95rem 1.2rem;
-  font-size: 1.02em; letter-spacing: .05em;
+  font-size: .95em; letter-spacing: .12em;
+  text-transform: uppercase; font-weight: 600;
   background: rgba(20,26,35,0.72);
   border-color: var(--borde); color: var(--texto);
 }

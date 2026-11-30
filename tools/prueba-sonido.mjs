@@ -1,0 +1,71 @@
+// Prueba del video de inicio y su sonido.
+//
+//   node tools/prueba-sonido.mjs
+//
+// Simula lo que hace un navegador de verdad: play() con sonido se rechaza
+// mientras la persona no haya tocado la pagina, y mudo se acepta siempre.
+//
+// Fija dos fallos reales:
+//   1. Se pedia el sonido en el mismo instante que arrancaba el bucle mudo, y
+//      eso cancelaba la reproduccion: el video se quedaba parado en el poster,
+//      sin movimiento y sin sonido. Es lo que se veia al abrir la pagina.
+//   2. No habia forma de que el sonido entrase solo. Habia que pulsar el boton.
+
+import { JSDOM } from "jsdom";
+import fs from "fs"; import path from "path";
+const RAIZ = process.env.RAIZ || new URL("..", import.meta.url).pathname;
+
+const dom = new JSDOM(fs.readFileSync(path.join(RAIZ, "index.html"), "utf8"),
+  { url: "http://local/", runScripts: "outside-only", pretendToBeVisual: true });
+const { window } = dom;
+global.window = window; global.document = window.document;
+Object.defineProperty(global, "navigator", { value: window.navigator, configurable: true });
+Object.defineProperty(global, "location", { value: window.location, configurable: true });
+Object.defineProperty(global, "crypto", { value: { randomUUID: () => "t" }, configurable: true });
+global.matchMedia = () => ({ matches: false, addEventListener() {} });
+const store = {};
+global.localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => store[k] = String(v), removeItem: k => delete store[k] };
+window.HTMLDialogElement.prototype.showModal = function () { this.open = true };
+window.HTMLDialogElement.prototype.close = function () { this.open = false };
+window.HTMLMediaElement.prototype.load = function () {};
+
+// La politica de autoplay, tal como se comporta de verdad
+let huboGesto = false;
+Object.defineProperty(window.HTMLMediaElement.prototype, "paused", {
+  get() { return this._parado !== false; }, configurable: true
+});
+window.HTMLMediaElement.prototype.play = function () {
+  if (!this.muted && !huboGesto) { this._parado = true; return Promise.reject(new Error("NotAllowedError")); }
+  this._parado = false;
+  return Promise.resolve();
+};
+global.fetch = async r => { const f = path.join(RAIZ, r.replace(/^\//, ""));
+  return fs.existsSync(f) ? { ok: true, status: 200, json: async () => JSON.parse(fs.readFileSync(f, "utf8")) } : { ok: false, status: 404 }; };
+
+const fallos = []; const ok = (c, m) => c ? console.log("  ✓ " + m) : (fallos.push(m), console.log("  ✗ " + m));
+const vid = () => document.getElementById("video-fondo");
+
+await import(path.join(RAIZ, "src/engine/motor.js"));
+await new Promise(r => setTimeout(r, 200));
+
+console.log("1. Al abrir la pagina");
+ok(vid().getAttribute("src") === "assets/video/inicio.mp4", "el video de VASSIP esta cargado");
+ok(vid().paused === false, "el bucle corre desde el primer momento");
+ok(vid().muted === true, "y corre mudo, que es lo unico que permite un navegador");
+ok(document.querySelector(".btn-sonido"), "hay un control de sonido a la vista");
+
+console.log("\n2. En cuanto la persona toca la pagina");
+huboGesto = true;
+document.dispatchEvent(new window.Event("pointerdown", { bubbles: true }));
+await new Promise(r => setTimeout(r, 150));
+ok(vid().muted === false, "el sonido entra solo, sin pedir nada");
+ok(vid().paused === false, "y el video sigue corriendo");
+
+console.log("\n3. Los cuatro botones de VASSIP");
+const etiquetas = [...document.querySelectorAll(".menu .btn")].map(b => b.textContent);
+ok(etiquetas.join(" | ") === "Jugar | Cómo jugar | Accesibilidad | Créditos",
+   "estan los cuatro: " + etiquetas.join(", "));
+ok(etiquetas.every(e => e !== e.toUpperCase()),
+   "en el DOM van en minusculas: las mayusculas las pone el CSS, porque un lector de pantalla las deletrea");
+console.log(fallos.length ? `\nFALLOS: ${fallos.length}` : "\nTodo correcto.");
+process.exit(fallos.length ? 1 : 0);

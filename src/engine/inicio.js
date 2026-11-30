@@ -30,7 +30,7 @@ export function pintarInicio({ onJugar, onContinuar, onComoSeJuega, onCreditos, 
   menu.append(
     v.el("button", { type: "button", class: onContinuar ? "btn" : "btn btn-primario",
       texto: onContinuar ? "Empezar de nuevo" : "Jugar", onclick: onJugar }),
-    v.el("button", { type: "button", class: "btn", texto: "¿Cómo se juega?", onclick: onComoSeJuega }),
+    v.el("button", { type: "button", class: "btn", texto: "Cómo jugar", onclick: onComoSeJuega }),
     v.el("button", { type: "button", class: "btn", texto: "Accesibilidad", onclick: onAjustes }),
     v.el("button", { type: "button", class: "btn", texto: "Créditos", onclick: onCreditos })
   );
@@ -73,17 +73,17 @@ function controlDeSonido() {
   });
 
   pintar();
-  // El autoplay con sonido se resuelve una fraccion de segundo despues del
-  // primer dibujado, asi que el boton se repinta cuando ya se sabe.
+  // El sonido puede entrar mas tarde, cuando la persona toca la pagina por
+  // primera vez. La escena avisa y el boton se repinta.
+  document.addEventListener("gra2:sonido", pintar);
   setTimeout(pintar, 400);
-  setTimeout(pintar, 1200);
   return btn;
 }
 
 export function pintarComoSeJuega(volver) {
   v.limpiar();
   v.contenido().append(v.el("div", { class: "panel-inicio" }, [
-    v.el("h1", { texto: "¿Cómo se juega?" }),
+    v.el("h1", { texto: "Cómo jugar" }),
     v.el("div", { class: "consola consola-voz" }, [
       v.el("div", { class: "consola-cuerpo" }, [
         v.el("p", { texto: "El juego te lleva solo. No hay que moverse, ni apuntar, ni darse prisa." }),

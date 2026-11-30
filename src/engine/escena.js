@@ -49,13 +49,39 @@ export async function sonido(si) {
   if (!si) { bajar(v); return false; }
   v.muted = false;
   v.volume = 0;
-  try { await reproducir(v); } catch {
-    v.muted = true;
+  try { await reproducir(v); } catch { /* lo resuelve la comprobacion de abajo */ }
+  // No basta con mirar si play() ha fallado: hay navegadores que resuelven la
+  // promesa y acto seguido pausan el video. Lo que decide es si esta sonando.
+  if (v.paused) {
+    v.muted = true; v.volume = 0;
     reproducir(v).catch(() => {});
+    avisar();
     return false;
   }
   subir(v);
+  avisar();
   return true;
+}
+
+function avisar() {
+  try { document.dispatchEvent(new CustomEvent("gra2:sonido")); } catch {}
+}
+
+// Los navegadores no dejan sonar nada hasta que la persona toca la pagina. En
+// cuanto toca cualquier cosa, incluido el boton de jugar, el sonido entra. Esto
+// es lo que hace que suene como sonaba en VASSIP sin pedirle nada a nadie.
+let armado = false, huboGesto = false;
+function alPrimerGesto() {
+  if (armado) return;
+  armado = true;
+  const abrir = () => {
+    huboGesto = true;
+    document.removeEventListener("pointerdown", abrir, true);
+    document.removeEventListener("keydown", abrir, true);
+    if (quiereSonido()) sonido(true);
+  };
+  document.addEventListener("pointerdown", abrir, true);
+  document.addEventListener("keydown", abrir, true);
 }
 
 function subir(v) {
@@ -93,9 +119,16 @@ export function video() {
     return;
   }
   if (!v.src) { v.src = VIDEO; v.loop = true; }
-  v.muted = true;                             // mudo el autoplay no falla nunca
+  // Primero el bucle mudo, que es lo unico que un navegador permite sin gesto.
+  // Tocar muted antes de que esa reproduccion arranque la cancela, y entonces
+  // el video se queda parado en el poster: sin movimiento y sin sonido.
+  v.muted = true;
+  v.volume = 0;
   reproducir(v).catch(() => {});
-  if (quiereSonido()) sonido(true);           // y si el navegador deja, suena
+  // Nada de intentar el sonido aqui: pedirlo en el mismo instante cancela la
+  // reproduccion muda y el video se queda en el poster. Se espera al gesto. Si
+  // ya ha habido uno antes (volver al menu desde el juego), entra directo.
+  if (quiereSonido()) { if (huboGesto) sonido(true); else alPrimerGesto(); }
 }
 
 // Negro: ni video ni render. Es el estado de la mitad de la introduccion, el
