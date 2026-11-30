@@ -175,3 +175,39 @@ que quedar bien.
 Pendiente de bajarlos de ahí y comprobar que la resolución sirve; si lo que hay
 colgado son versiones de pantalla, habrá que pedir los originales a la
 convocatoria.
+
+
+## Los instrumentos: condiciones reales, comprobadas (2026-11-30)
+
+Comprobado en las fuentes de los propios autores, no de memoria.
+
+**BFI-2.** John y Soto declaran que tienen el copyright, que no está en dominio
+público, que está libremente disponible para investigación **no comercial**, y
+que para uso comercial hay que solicitarlo a `ucbpersonalitylab@gmail.com`.
+Fuente: la página del laboratorio de John (ocf.berkeley.edu/~johnlab/bfi.html).
+
+**UWES.** La propia escala lleva impreso "free for use for non-commercial
+scientific research". Y la web de Schaufeli pone **dos** condiciones, no una:
+
+1. Uso solo educativo o de investigación no comercial. Lo definen así: que
+   nadie cobre a nadie.
+2. **Compartir datos con los autores.** Por cada muestra: puntuaciones brutas,
+   edad, género y ocupación si la hay, más una descripción breve de tamaño,
+   ocupaciones, idioma y país. Se envía a `w.schaufeli@uu.nl`, en SPSS o Excel,
+   y piden respetar el formato de respuesta y el orden original de los ítems.
+   Va a su base internacional para actualizar baremos y comprobar equivalencia
+   entre países.
+
+**Esto es una obligación pendiente, no un detalle.** Se asume al usar la
+escala y hay que cumplirla cuando termine la recogida. Conviene que el UWES
+conserve el orden original de los ítems en el juego, porque la condición lo
+pide expresamente.
+
+**Carmeli y Schaubroeck (2007).** Escala publicada en un artículo de revista;
+los derechos del artículo son de la editorial. La adaptación española está
+publicada por Cebrián, Sánchez-García y Ramos-Villagrasa (2026) en Acta
+Psychologica.
+
+**Dónde se dice y dónde no.** Esto se declara aquí, no en los créditos del
+juego: la obligación es de quien usa los instrumentos, no del participante, y
+a él no le aporta nada. Decidido el 2026-11-30.
