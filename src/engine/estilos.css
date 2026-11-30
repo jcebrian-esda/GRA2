@@ -314,27 +314,47 @@ body.en-escena #img-fondo { animation: llegar .5s ease-out both; }
   box-shadow: 0 0 0 4px rgba(10,14,20,.55);
 }
 /* Colgado de la diana y debajo, no al lado: al lado tapa el objeto vecino. */
+/* El rotulo se ancla al BORDE de la caja del objeto, no a su centro: en cosas
+   anchas o altas, colgarlo del centro lo dejaba flotando lejos de lo que
+   nombra. Se queda el fondo oscuro, sin borde ni esquinas redondeadas, y la
+   marca es un corchete de esquina: lenguaje de nave, no globo del navegador.
+   El fondo no es adorno. Sin el, el texto cae sobre lo que haya en el render y
+   el contraste deja de estar garantizado. */
 .punto .rotulo {
-  position: absolute; left: 50%; top: 50%;
-  transform: translate(-50%, 1rem);
-  display: flex; flex-direction: column; gap: .05rem;
-  padding: .3rem .6rem;
-  background: rgba(10,14,20,.88);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
+  position: absolute; left: 50%; top: var(--abajo);
+  transform: translate(-50%, .55rem);
+  display: block;
+  padding: .26rem .55rem .26rem .7rem;
+  background: rgba(10,14,20,.86);
+  border-left: 2px solid var(--acento);
   text-align: left;
-  width: max-content; max-width: 12rem;
+  width: max-content; max-width: 13rem;
 }
-.punto .rotulo-txt { font-size: .82rem; font-weight: 600; }
-.punto .rotulo-sub { font-size: .72rem; color: var(--texto-2); }
-.punto.arriba .rotulo { transform: translate(-50%, calc(-100% - 1rem)); }
-.punto.izquierda .rotulo { left: auto; right: 50%; transform: translate(.6rem, 1rem); }
-.punto.izquierda.arriba .rotulo { transform: translate(.6rem, calc(-100% - 1rem)); }
-.punto.derecha .rotulo { left: 50%; right: auto; transform: translate(calc(-100% + .6rem), 1rem); }
-.punto.derecha.arriba .rotulo { transform: translate(calc(-100% + .6rem), calc(-100% - 1rem)); }
+.punto .rotulo::before,
+.punto .rotulo::after {
+  content: ""; position: absolute; left: -2px; width: .5rem; height: 1px;
+  background: var(--acento);
+}
+.punto .rotulo::before { top: 0; }
+.punto .rotulo::after { bottom: 0; }
+.punto .rotulo-txt {
+  font-family: var(--mono);
+  font-size: .74rem; font-weight: 700;
+  letter-spacing: .09em; text-transform: uppercase;
+}
+.punto.arriba .rotulo { top: auto; bottom: var(--abajo); transform: translate(-50%, -.55rem); }
+.punto.izquierda .rotulo { left: var(--abajo); top: 50%; bottom: auto; transform: translate(.55rem, -50%); }
+.punto.derecha .rotulo { left: auto; right: var(--abajo); top: 50%; bottom: auto; transform: translate(-.55rem, -50%); }
+
+/* El borde de la caja, pero no mas lejos de 70px del punto. La caja que exporta
+   Unity es la envolvente proyectada, y en cosas como el vano de la puerta mide
+   media pantalla: anclar al borde a secas mandaba el rotulo a 400px del punto
+   que nombra, que es peor que colgarlo del centro, que es lo que esto venia a
+   arreglar. Con objetos pequenos manda el borde; con los grandes, los 70px. */
+.punto { --abajo: min(100%, calc(50% + 70px)); }
 
 .punto:hover:not([disabled]) { border-color: rgba(79,209,224,.55); background: rgba(79,209,224,.07); }
-.punto:hover:not([disabled]) .rotulo { border-color: var(--acento); }
+.punto:hover:not([disabled]) .rotulo { background: rgba(14,22,32,.94); }
 .punto:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
 .punto.con-items .diana { border-width: 3px; background: rgba(79,209,224,.4); }
 .punto.hecho .diana { background: transparent; border-style: dashed; }
@@ -347,11 +367,23 @@ body.en-escena #img-fondo { animation: llegar .5s ease-out both; }
    Es la de VASSIP: un panel pegado al borde inferior, a todo lo ancho. */
 .banda {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 3;
-  padding: 5rem 1.5rem 2rem;
+  padding: 5rem 1.25rem 2rem;
   background: linear-gradient(180deg, rgba(10,14,20,0) 0%, rgba(10,14,20,.86) 32%, rgba(10,14,20,.96) 100%);
   pointer-events: none;
 }
-.banda-caja { max-width: 48rem; margin: 0 auto; }
+/* La banda cruza la pantalla de margen a margen, pero el texto no: a 18px en
+   monoespaciada, una linea de 1440px son 129 caracteres y de 1920px son 173,
+   contra los 55-75 que fija la tipografia en docs/02-direccion-visual.md. Esa
+   regla no es de gusto: si el texto del juego se lee peor que el formulario
+   con el que se compara, parte de la diferencia vendria de la legibilidad y no
+   del formato, que es el confundido que el estudio trata de evitar.
+   Asi que lo que va de margen a margen es la linea de la banda; el texto
+   arranca en el margen izquierdo y mide 46rem, unos 68 caracteres. */
+.banda-caja { max-width: 46rem; margin: 0; }
+.banda-regla {
+  border: 0; border-top: 1px solid rgba(79,209,224,.28);
+  margin: 0 0 1.1rem; padding: 0;
+}
 .banda-etq {
   margin: 0 0 .5rem; color: var(--acento);
   font-family: var(--mono);

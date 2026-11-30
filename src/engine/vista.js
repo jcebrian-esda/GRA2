@@ -155,9 +155,13 @@ export function botones(lista) {
 
 // Nombre accesible de un objeto. Es el mismo se dibuje como lista o sobre el
 // plano, y es lo que oye quien no ve la imagen.
+// El nombre accesible dice lo mismo que el rotulo visible, ni mas ni menos:
+// la etiqueta y el estado. La descripcion salio del rotulo (no ayudaba a
+// decidir) y sale tambien de aqui, porque si no se ve, tampoco se oye: lo
+// contrario daria a quien usa lector de pantalla una informacion que nadie mas
+// tiene, y eso tambien es una asimetria.
 function nombreDe(o) {
   const partes = [o.etiqueta];
-  if (o.descripcion) partes.push(o.descripcion);
   if (o.hecho) partes.push("ya visitado");
   if (o.desactivado) partes.push("disponible al completar la verificación de este módulo");
   return partes.join(". ");
@@ -182,6 +186,55 @@ function colocarPuntos(capa) {
     b.style.top = (y0 + parseFloat(b.dataset.y) * h) + "px";
     b.style.width = Math.max(44, parseFloat(b.dataset.ancho) * w) + "px";
     b.style.height = Math.max(44, parseFloat(b.dataset.alto) * h) + "px";
+    b.classList.remove("arriba");
+    if (parseFloat(b.dataset.y) > 0.66) b.classList.add("arriba");
+  }
+  // Segunda pasada, ya con el tamano real: el rotulo que caeria dentro de la
+  // banda de dialogo se pasa arriba del objeto. La banda ocupa el ultimo
+  // tercio y se traga el texto que entra en su degradado; por posicion
+  // relativa no se puede saber, porque depende de cuanto mide el rotulo.
+  const suelo = vh - Math.max(170, vh * 0.26);
+  for (const b of capa.children) {
+    const r = b.querySelector(".rotulo");
+    if (r && !b.classList.contains("arriba") && r.getBoundingClientRect().bottom > suelo)
+      b.classList.add("arriba");
+  }
+  separarRotulos(capa, suelo);
+}
+
+// Tercera pasada: dos rotulos que se tapan dejan uno ilegible, y la regla es
+// que se vean siempre. Se recorren de arriba abajo y al que choca se le da un
+// empujon en vertical, el minimo para despejarlo. Greedy y suficiente: son
+// cuatro o cinco por sala, no un atlas.
+function separarRotulos(capa, suelo) {
+  const fichas = [...capa.children]
+    .map(b => ({ b, r: b.querySelector(".rotulo") }))
+    .filter(f => f.r);
+  for (const f of fichas) f.r.style.marginTop = f.r.style.marginBottom = "";
+  fichas.sort((a, z) => a.r.getBoundingClientRect().top - z.r.getBoundingClientRect().top);
+
+  const puestos = [];
+  for (const f of fichas) {
+    let caja = f.r.getBoundingClientRect();
+    let empuje = 0;
+    for (let i = 0; i < 6; i++) {
+      const choca = puestos.find(c => !(caja.right < c.left || caja.left > c.right
+                                     || caja.bottom < c.top || caja.top > c.bottom));
+      if (!choca) break;
+      empuje += (choca.bottom - caja.top) + 6;
+      if (empuje > 160) { empuje = 0; break; }   // mejor solapado que a la deriva
+      const arriba = f.b.classList.contains("arriba");
+      f.r.style[arriba ? "marginBottom" : "marginTop"] = empuje + "px";
+      caja = f.r.getBoundingClientRect();
+      // Empujar hacia abajo no puede meterlo en la banda.
+      if (!arriba && caja.bottom > suelo) {
+        f.r.style.marginTop = "";
+        f.b.classList.add("arriba");
+        caja = f.r.getBoundingClientRect();
+        empuje = 0;
+      }
+    }
+    puestos.push(f.r.getBoundingClientRect());
   }
 }
 
@@ -200,8 +253,7 @@ export function puntosDelPlano(objetos, puntos, alElegir) {
     }, [
       el("span", { class: "diana", "aria-hidden": "true" }),
       el("span", { class: "rotulo", "aria-hidden": "true" }, [
-        el("span", { class: "rotulo-txt", texto: o.etiqueta }),
-        o.accion === "items" ? el("span", { class: "rotulo-sub", texto: o.descripcion || "" }) : null
+        el("span", { class: "rotulo-txt", texto: o.etiqueta })
       ])
     ]);
     if (o.desactivado) b.disabled = true;
@@ -217,8 +269,11 @@ export function puntosDelPlano(objetos, puntos, alElegir) {
 
 // La banda de dialogo, anclada abajo sobre la escena. Es la de VASSIP: alli era
 // un DialoguePanel pegado al borde inferior, a todo lo ancho.
+// La regla cruza la pantalla de margen a margen; el texto arranca en el margen
+// izquierdo y se queda en 46rem. El porque, en estilos.css.
 export function banda(lineas, etiqueta = "IA de a bordo", extra = null) {
   return el("div", { class: "banda" }, [
+    el("hr", { class: "banda-regla", "aria-hidden": "true" }),
     el("div", { class: "banda-caja" }, [
       el("p", { class: "banda-etq", "aria-hidden": "true", texto: etiqueta }),
       ...lineas.map(l => el("p", { texto: typeof l === "string" ? l : l.texto })),

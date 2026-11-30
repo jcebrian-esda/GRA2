@@ -63,7 +63,12 @@ ok($$(SEL).length === 4, `4 objetos (hay ${$$(SEL).length})`);
 ok(obj("Puerta").disabled, "la puerta esta bloqueada hasta completar la verificacion");
 ok(obj("Terminal de registro"), "el terminal de registro esta presente");
 const etq = obj("Terminal de registro").getAttribute("aria-label");
-ok(etq.includes("Siete campos"), "la etiqueta accesible dice que contiene: " + etq);
+// El nombre accesible dice lo mismo que el rotulo visible, ni mas ni menos.
+// Antes arrastraba la descripcion ("Siete campos de su expediente"): no
+// ayudaba a decidir, se quito del rotulo, y si no se ve tampoco se oye, o
+// quien usa lector de pantalla tendria una informacion que nadie mas tiene.
+ok(etq.startsWith("Terminal de registro"), "el nombre accesible es la etiqueta: " + etq);
+ok(!etq.includes("Siete campos"), "y no arrastra la descripcion que ya no se ve");
 
 console.log("\n2. Un objeto abre preguntas");
 obj("Terminal de registro").click();

@@ -99,7 +99,12 @@ Las condiciones que la hacen aceptable, y que no se negocian:
 - **Interlineado 1.7**, más que con una proporcional: en monoespaciada las
   líneas pesan más y sin aire se leen peor.
 - **Longitud de línea entre 55 y 75 caracteres.** A 18px en una columna de
-  46rem salen unos 68.
+  46rem salen unos 68. La banda de diálogo cruza la pantalla de margen a
+  margen, pero sólo la cruza su línea: el texto arranca en el margen izquierdo y
+  se queda en esos 46rem. De margen a margen de verdad serían 129 caracteres en
+  una pantalla de 1440 y 173 en una de 1920, y entonces parte de cualquier
+  diferencia entre formatos vendría de la legibilidad, que es justo lo que el
+  párrafo de abajo dice que hay que evitar.
 - **Servida desde el repositorio**, nunca desde Google Fonts: una petición a un
   tercero en un estudio con comité de ética detrás es un problema que no hace
   falta tener.

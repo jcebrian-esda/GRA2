@@ -230,12 +230,29 @@ Las reglas que sostienen eso:
 
 - **Los rótulos se ven siempre**, no al pasar el ratón por encima. Lo que sólo
   aparece con el puntero no existe para quien navega con teclado y obliga a
-  barrer la imagen a quien no.
+  barrer la imagen a quien no. Un rótulo tapado por otro tampoco se ve: por eso
+  hay una pasada que los separa (ver más abajo).
+- **El rótulo dice sólo la etiqueta**, en palabras clave. Antes llevaba una
+  segunda línea con la descripción, y no ayudaba a decidir: "Siete campos de su
+  expediente" no dice nada que no diga ya el nombre, y donde sí decía algo
+  ("Diez preguntas") lo dice mejor el panel al llegar, que ya numera las partes.
+- **El nombre accesible dice lo mismo que el rótulo visible, ni más ni menos.**
+  Cuando la descripción salió del rótulo, salió también del `aria-label`: si no
+  se ve, tampoco se oye. Lo contrario daría a quien usa lector de pantalla una
+  información que nadie más tiene, y eso también es una asimetría.
 - **El área de pulsación se ajusta al objeto**, con un mínimo de 44 píxeles, que
   es lo que exige WCAG 2.2 para objetivos de puntero.
 - **Las coordenadas las calcula la cámara que hizo el render**, proyectando la
   caja del objeto y recortándola contra el cuadro. A ojo serían falsas en cuanto
   se moviese un prop, y un punto mal puesto es un objeto que no se puede pulsar.
+- **Los rótulos no se tapan entre sí.** Van anclados al borde de la caja del
+  objeto, pero nunca a más de 70 px del punto: la caja que exporta Unity es la
+  envolvente proyectada, y en cosas como el vano de la puerta mide media
+  pantalla, así que anclar al borde a secas mandaba el rótulo a 400 px del punto
+  que nombra. Después de colocarlos hay dos pasadas más, ya con el tamaño real
+  en pantalla: la que sube el rótulo que caería dentro de la banda de diálogo, y
+  la que separa en vertical los que chocan entre sí. Comprobado en las cuatro
+  salas y a tres tamaños de ventana: 19 rótulos, cero solapes.
 - **Ningún objeto puede quedarse sin punto.** Si lo hace, aparece en una lista
   debajo del plano, y hay una prueba de cobertura que lo detecta antes. Pasó una
   vez con la ventanilla del camarote, que caía fuera de cuadro.
