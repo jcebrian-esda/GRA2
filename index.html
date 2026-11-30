@@ -6,13 +6,14 @@
 <title>Verificación de tripulante</title>
 <link rel="stylesheet" href="src/engine/estilos.css">
 </head>
-<body>
+<body data-fase="inicio">
 
 <a class="saltar" href="#principal">Saltar al contenido</a>
 
 <div id="escena" class="escena" aria-hidden="true">
   <video id="video-fondo" poster="assets/video/inicio_poster.jpg"
-         muted playsinline preload="metadata"></video>
+         muted loop playsinline preload="auto"></video>
+  <img id="img-fondo" alt="" hidden>
 </div>
 <div class="velo" aria-hidden="true"></div>
 

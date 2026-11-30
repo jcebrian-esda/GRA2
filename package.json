@@ -1,0 +1,12 @@
+{
+  "name": "gra2-accesible",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "sh tools/pruebas.sh",
+    "start": "sh tools/servir.sh"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1"
+  }
+}

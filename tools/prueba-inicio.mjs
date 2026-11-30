@@ -38,12 +38,18 @@ ok($$(".menu .btn").length === 4, `cuatro botones (hay ${$$(".menu .btn").length
 ok($$(".menu .btn").map(b=>b.textContent).join(" | ") === "Jugar | ¿Cómo se juega? | Accesibilidad | Créditos",
    "los acordados: " + $$(".menu .btn").map(b=>b.textContent).join(", "));
 ok($("nav.menu")?.getAttribute("aria-label") === "Menú principal", "el menu tiene etiqueta accesible");
+ok(document.body.dataset.fase === "inicio", "el cuerpo marca la fase de inicio");
+ok($(".inicio .marca h1"), "la marca va en su propio bloque, no suelta sobre el video");
+ok($(".btn-sonido"), "hay un control de sonido visible");
+ok($(".btn-sonido")?.hasAttribute("aria-pressed"), "el control de sonido dice si esta activado");
+ok($(".barra"), "la barra de progreso existe aunque el menu la oculte");
 
 console.log("\n2. Video de fondo");
 const vid = $("#video-fondo");
 ok(vid, "hay elemento de video");
 ok(vid.getAttribute("src") === "assets/video/inicio.mp4", "carga el video de VASSIP: " + vid.getAttribute("src"));
-ok(vid.hasAttribute("muted") || vid.muted, "arranca sin sonido");
+ok(vid.hasAttribute("muted"), "el atributo muted esta puesto: el autoplay nunca falla");
+ok(vid.hasAttribute("loop"), "el video va en bucle, como en VASSIP");
 ok(vid.getAttribute("poster")?.includes("poster"), "tiene poster para movimiento reducido");
 ok($("#escena").getAttribute("aria-hidden") === "true", "el fondo esta oculto a lectores de pantalla");
 ok($(".velo"), "el velo sigue entre el video y la interfaz");

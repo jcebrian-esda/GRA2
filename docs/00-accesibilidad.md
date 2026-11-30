@@ -149,9 +149,31 @@ jugar. Todo lo que es mundo real (consentimiento, ajustes, créditos, contacto)
 vive aquí, para que no se confunda nunca con la narrativa. Esto importa sobre todo
 para el consentimiento informado: tiene que leerse como lo que es.
 
-De fondo, un vídeo en bucle de la nave. Sobre él, cuatro botones.
+De fondo, un vídeo en bucle de la nave, **con su audio**, ocupando la pantalla
+entera. La marca y los botones van en una columna a la izquierda, no centrados
+sobre el vídeo: es la forma que tenía VASSIP y la que hace que esto se lea como
+la puerta de un juego y no como una página con una imagen de fondo.
 
-**Jugar.** Entra en la ficción, después del consentimiento.
+El sonido del inicio tiene sus propias reglas, distintas de las de la narración:
+
+- Arranca activado, porque es la mitad de lo que hace que entrar al juego
+  parezca entrar a un juego, y se apaga con un control visible que está siempre
+  ahí, no escondido en un panel. La elección se recuerda.
+- Los navegadores no dejan reproducir con sonido hasta que la persona toca la
+  página. El vídeo arranca mudo, que nunca falla, y el botón dice "Activar
+  sonido" hasta que suena. Nunca hay un silencio inexplicado.
+- Sólo suena en el menú. Al entrar al juego se desvanece y se para: la música
+  encima de un lector de pantalla leyendo ítems es exactamente el problema que
+  el resto de este documento evita.
+- Con movimiento reducido no hay vídeo, y por tanto tampoco audio: queda el
+  fotograma fijo.
+
+Sobre esa columna, cuatro botones.
+
+**Jugar.** Entra en la ficción, después del consentimiento. Si queda una partida
+a medias en este navegador, aparece además **Continuar**, que vuelve a la sala
+donde se dejó. El menú se ve siempre: nunca se entra al juego sin pasar por la
+puerta, ni siquiera al recuperar una sesión.
 
 **¿Cómo se juega?** Explica el funcionamiento en pocas frases: el juego te lleva
 solo, no hay que moverse ni manejar nada, y lo único que se pide es responder

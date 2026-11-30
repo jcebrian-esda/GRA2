@@ -37,7 +37,12 @@ body {
    fotograma del vídeo de fondo. Ver docs/00-accesibilidad.md. */
 .escena { position: fixed; inset: 0; z-index: -2; background: #000; overflow: hidden; }
 .escena video, .escena img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.velo   { position: fixed; inset: 0; z-index: -1; background: rgba(10,14,20,0.82); }
+.escena [hidden] { display: none; }
+/* El velo general solo quita brillo. El contraste del texto lo garantiza el
+   fondo propio de la columna o del panel donde ese texto vive, que siempre es
+   opaco por encima de 0.90. Ver docs/02-direccion-visual.md. */
+.velo { position: fixed; inset: 0; z-index: -1; background: rgba(10,14,20,0.40); }
+body[data-fase="juego"] .velo { background: rgba(10,14,20,0.30); }
 
 .saltar {
   position: absolute; left: -9999px;
@@ -50,13 +55,21 @@ body {
   display: flex; justify-content: space-between; align-items: center;
   gap: 1rem; padding: .75rem 1.25rem;
   border-bottom: 1px solid var(--borde);
+  background: rgba(10,14,20,0.94);
 }
+body[data-fase="inicio"] .barra { display: none; }
 .progreso { margin: 0; color: var(--texto-2); font-size: .9em; }
 
 .principal {
   max-width: 46rem;           /* 55-75 caracteres por línea */
   margin: 0 auto;
-  padding: 2rem 1.25rem 5rem;
+  padding: 2rem 1.75rem 5rem;
+  background: rgba(10,14,20,0.93);
+  min-height: calc(100vh - 3.6rem);
+}
+/* En el menú la columna la pone .inicio, no el <main> */
+body[data-fase="inicio"] .principal {
+  max-width: none; padding: 0; background: none; min-height: 100vh;
 }
 .principal:focus { outline: none; }
 
@@ -132,23 +145,41 @@ fieldset.item legend {
 }
 .raiz { color: var(--texto-2); font-size: .9em; margin: 0 0 .25rem; }
 
-.opciones { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
-.opcion {
-  flex: 1 1 8rem;
-  position: relative;
+.opciones {
+  display: grid;
+  grid-template-columns: repeat(var(--puntos, 5), 1fr);
+  gap: .5rem; margin-top: .9rem;
 }
+/* Cuando los puntos no caben en una fila legible, se pasa a uno por linea.
+   Es el unico reparto alternativo que sigue siendo un continuo: lo que no vale
+   es media escala arriba y media abajo. */
+@media (max-width: 54rem) {
+  .opciones { grid-template-columns: 1fr; }
+  .opcion > span { flex-direction: row; align-items: center; gap: .6rem;
+                   text-align: left; justify-content: flex-start; min-height: 0;
+                   padding: .7rem .9rem; }
+}
+.opcion { position: relative; }
 .opcion input {
   position: absolute; opacity: 0;
   width: 100%; height: 100%; margin: 0; cursor: pointer;
 }
-.opcion span {
+/* Hijo directo, no descendiente: dentro del recuadro hay mas <span> (el valor,
+   la etiqueta, la aclaracion) y con el selector suelto cada uno se dibujaba su
+   propio recuadro dentro del recuadro. */
+.opcion > span {
   display: flex; flex-direction: column; gap: .15rem;
   min-height: 3.4rem;                /* área amplia y separada */
-  padding: .55rem .6rem;
+  height: 100%;                      /* todos los puntos, la misma altura */
+  padding: .55rem .5rem;
+  overflow-wrap: break-word;         /* partir palabras, nunca con guion: una
+                                        etiqueta de anclaje se lee entera */
   border: 2px solid var(--borde);
   border-radius: var(--radio);
   text-align: center; justify-content: center;
-  font-size: .9em;
+  /* Cuantos mas puntos, menos sitio por punto. El tamano baja con la escala en
+     vez de dejar que las etiquetas se rompan: 5 puntos .90em, 6 .87em, 7 .74em. */
+  font-size: clamp(.72em, calc(5.2em / var(--puntos, 5)), .9em);
 }
 .opcion .valor { font-weight: 700; font-size: 1.1em; }
 .opcion .aclara { color: var(--texto-2); font-size: .78em; }
@@ -184,11 +215,13 @@ fieldset.item legend {
 /* Opciones de ficha: una por línea, porque algunas son largas
    (las diez categorías de ocupación no caben en una fila). */
 .opciones-lista { display: grid; gap: .5rem; margin-top: .9rem; }
-.opciones-lista .opcion span { text-align: left; align-items: flex-start; min-height: 0; padding: .7rem .9rem; }
+.opciones-lista .opcion > span { text-align: left; align-items: flex-start; min-height: 0; padding: .7rem .9rem; }
 
 /* --- Objetos de la sala --- */
 .objetos { list-style: none; display: grid; gap: .9rem; margin: 1.5rem 0 0; padding: 0; }
 .objetos button {
+  width: 100%;                 /* sin esto cada objeto mide lo que mide su texto
+                                  y la lista queda en escalera */
   text-align: left; padding: 1rem 1.2rem;
   border: 2px solid var(--borde); background: var(--superficie);
   color: var(--texto); border-radius: var(--radio);
@@ -239,19 +272,96 @@ fieldset.item legend {
 }
 .destino { font-size: 1.4em; border-bottom: 0; margin-bottom: .75rem; }
 
-/* --- Pantalla de inicio --- */
-.inicio { text-align: center; padding-top: 12vh; }
-.inicio h1 {
-  font-size: clamp(1.9rem, 5vw, 3rem); margin: 0 0 .4rem;
-  letter-spacing: .04em; text-wrap: balance;
+/* --- Pantalla de inicio ---
+   La forma viene de VASSIP: el vídeo ocupa la pantalla entera y el menú es una
+   columna a la izquierda, no un texto centrado encima. La franja oscura que
+   lleva detrás es la que sostiene el contraste (0.92 sobre el velo de 0.40 da
+   un fondo efectivo de 0.95, más de 13:1 con el texto incluso si el fotograma
+   del vídeo es blanco). Por eso la franja es más ancha que la columna: el texto
+   nunca llega a la parte donde se desvanece. */
+.inicio {
+  position: relative;
+  min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: center;
+  gap: 2.5rem;
+  padding: 4rem clamp(2rem, 8vw, 9rem) 4rem;
 }
-.inicio .subtitulo {
-  color: var(--texto-2); margin: 0 0 2.5rem;
+.inicio::before {
+  content: ""; position: absolute; inset: 0 auto 0 0;
+  width: min(62rem, 80vw); z-index: -1;
+  background: linear-gradient(90deg,
+    rgba(10,14,20,0.94) 0%,
+    rgba(10,14,20,0.92) 58%,
+    rgba(10,14,20,0) 100%);
+}
+.inicio > * { position: relative; max-width: 24rem; }
+
+.marca { max-width: 28rem; }
+.inicio .distintivo {
+  margin: 0 0 .9rem; color: var(--acento);
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: .85em; letter-spacing: .18em; text-transform: uppercase;
+  font-size: .72em; letter-spacing: .2em; text-transform: uppercase;
 }
-.menu { display: grid; gap: .8rem; max-width: 22rem; margin: 0 auto; }
-.menu .btn { width: 100%; }
+.inicio h1 {
+  font-size: clamp(2rem, 4.4vw, 3.1rem); margin: 0;
+  letter-spacing: .01em; line-height: 1.1; text-wrap: balance;
+}
+/* La línea bajo el título es la misma marca de esquina que llevan las consolas
+   del juego: el menú y la nave tienen que parecer el mismo objeto. */
+.marca::after {
+  content: ""; display: block; width: 4.5rem; height: 2px;
+  margin-top: 1.1rem; background: var(--acento); opacity: .8;
+}
+
+/* Botones del menú: todos del mismo tamaño y apilados, como en VASSIP */
+.menu { display: grid; gap: .55rem; width: 100%; }
+.menu .btn {
+  width: 100%; text-align: left;
+  padding: .95rem 1.2rem;
+  font-size: 1.02em; letter-spacing: .05em;
+  background: rgba(20,26,35,0.72);
+  border-color: var(--borde); color: var(--texto);
+}
+.menu .btn:hover { background: rgba(79,209,224,0.14); border-color: var(--acento); }
+.menu .btn-primario {
+  background: var(--acento); color: var(--base);
+  border-color: var(--acento); font-weight: 700;
+}
+.menu .btn-primario:hover { background: #6FDCE8; }
+
+/* Sonido: control visible, no una sorpresa ni un ajuste escondido */
+.btn-sonido {
+  display: inline-flex; align-items: center; gap: .55rem;
+  align-self: flex-start;
+  font: inherit; font-size: .85em; cursor: pointer;
+  padding: .45rem .85rem;
+  border: 1px solid var(--borde); border-radius: var(--radio);
+  background: rgba(10,14,20,0.6); color: var(--texto-2);
+}
+.btn-sonido:hover { color: var(--texto); border-color: var(--texto-2); }
+.btn-sonido:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+.btn-sonido .glifo { color: var(--acento); }
+.btn-sonido[aria-pressed="false"] .glifo { color: var(--texto-2); }
+
+/* Cómo se juega y créditos: sustituyen a la columna sin cortar el vídeo */
+.panel-inicio {
+  max-width: 46rem; margin: 0 auto;
+  padding: 2rem 2.25rem 2.5rem;
+  background: rgba(10,14,20,0.94);
+  border: 1px solid var(--borde); border-radius: var(--radio);
+}
+body[data-fase="inicio"] #contenido > .panel-inicio { margin-top: 6vh; margin-bottom: 6vh; }
+
+/* Por debajo de este ancho la columna no cabe a un lado: el velo se vuelve
+   uniforme y el menú se centra, que es peor estéticamente y correcto siempre. */
+@media (max-width: 56rem) {
+  .inicio { padding-inline: 1.5rem; align-items: center; text-align: center; }
+  .inicio::before { width: 100%; background: rgba(10,14,20,0.92); }
+  .inicio > *, .marca { max-width: 26rem; }
+  .menu .btn { text-align: center; }
+  .marca::after { margin-inline: auto; }
+  .btn-sonido { align-self: center; }
+}
 
 .panel-ancho { max-width: 40rem; }
 .panel-ancho h3 { margin: 1.2rem 0 .3rem; font-size: 1em; }

@@ -1,44 +1,88 @@
-// Pantalla de inicio. Está FUERA de la ficción: el juego empieza al pulsar
-// jugar. Todo lo que es mundo real (consentimiento, ajustes, créditos, contacto)
-// vive aquí, para que el consentimiento no se confunda con la narrativa.
+// Pantalla de inicio. Esta FUERA de la ficcion: el juego empieza al pulsar
+// jugar. Todo lo que es mundo real (consentimiento, ajustes, creditos,
+// contacto) vive aqui, para que el consentimiento no se confunda con la
+// narrativa.
+//
+// La forma la hereda de VASSIP: el video en bucle con su audio ocupando la
+// pantalla entera, la marca y la pila de botones en una columna a la izquierda,
+// y los paneles de "como se juega" y "creditos" sustituyendo esa columna sin
+// cortar el video. No es decoracion gratuita: es el unico momento del juego en
+// el que la persona decide si entra, y tiene que parecer la puerta de un juego.
 
 import * as v from "./vista.js";
+import * as esc from "./escena.js";
 
 export function fondo(config, movimientoReducido) {
-  const vid = document.getElementById("video-fondo");
-  if (!vid) return;
-  // Con movimiento reducido el bucle se sustituye por el fotograma fijo del
-  // poster, que ya está puesto como atributo.
-  if (movimientoReducido || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    vid.removeAttribute("src"); vid.load?.(); return;
-  }
-  if (vid.src) return;
-  vid.src = "assets/video/inicio.mp4";
-  vid.loop = true; vid.muted = true;
-  // Los botones ya están dibujados: el vídeo entra cuando pueda y no retrasa nada.
-  vid.play?.().catch(() => {});
+  esc.reducirMovimiento(movimientoReducido);
+  esc.video();
 }
 
-export function pintarInicio({ onJugar, onComoSeJuega, onCreditos, onAjustes }) {
+export function pintarInicio({ onJugar, onContinuar, onComoSeJuega, onCreditos, onAjustes }) {
+  document.body.dataset.fase = "inicio";
+  esc.video();
   v.limpiar();
+
+  const menu = v.el("nav", { class: "menu", "aria-label": "Menú principal" });
+  if (onContinuar) {
+    menu.append(v.el("button", { type: "button", class: "btn btn-primario",
+      texto: "Continuar", onclick: onContinuar }));
+  }
+  menu.append(
+    v.el("button", { type: "button", class: onContinuar ? "btn" : "btn btn-primario",
+      texto: onContinuar ? "Empezar de nuevo" : "Jugar", onclick: onJugar }),
+    v.el("button", { type: "button", class: "btn", texto: "¿Cómo se juega?", onclick: onComoSeJuega }),
+    v.el("button", { type: "button", class: "btn", texto: "Accesibilidad", onclick: onAjustes }),
+    v.el("button", { type: "button", class: "btn", texto: "Créditos", onclick: onCreditos })
+  );
+
   v.contenido().append(
     v.el("div", { class: "inicio" }, [
-      v.el("h1", { texto: "Verificación de tripulante" }),
-      v.el("p", { class: "subtitulo", texto: "Protocolo post-criosueño" }),
-      v.el("nav", { class: "menu", "aria-label": "Menú principal" }, [
-        v.el("button", { type: "button", class: "btn btn-primario", texto: "Jugar", onclick: onJugar }),
-        v.el("button", { type: "button", class: "btn", texto: "¿Cómo se juega?", onclick: onComoSeJuega }),
-        v.el("button", { type: "button", class: "btn", texto: "Accesibilidad", onclick: onAjustes }),
-        v.el("button", { type: "button", class: "btn", texto: "Créditos", onclick: onCreditos })
-      ])
+      v.el("div", { class: "marca" }, [
+        v.el("p", { class: "distintivo", texto: "Nave de colonización · Protocolo post-criosueño" }),
+        v.el("h1", { texto: "Verificación de tripulante" })
+      ]),
+      menu,
+      controlDeSonido()
     ])
   );
   v.foco();
 }
 
+// El sonido es un control visible, nunca una sorpresa. Arranca activado porque
+// es lo que hace que el inicio tenga la calidad que tenia en VASSIP, pero se
+// apaga en un clic y la eleccion se recuerda. Si el navegador bloquea el
+// autoplay con sonido, el boton lo dice y lo arregla al pulsarlo.
+function controlDeSonido() {
+  const btn = v.el("button", { type: "button", class: "btn-sonido" });
+  const glifo = v.el("span", { class: "glifo", "aria-hidden": "true" });
+  const etq = v.el("span", {});
+  btn.append(glifo, etq);
+
+  function pintar() {
+    const on = esc.sonando();
+    const quiere = esc.quiereSonido();
+    glifo.textContent = on ? "♪" : "✕";
+    etq.textContent = on ? "Sonido activado"
+                         : quiere ? "Activar sonido" : "Sonido desactivado";
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+
+  btn.addEventListener("click", async () => {
+    await esc.sonido(!esc.sonando());
+    pintar();
+  });
+
+  pintar();
+  // El autoplay con sonido se resuelve una fraccion de segundo despues del
+  // primer dibujado, asi que el boton se repinta cuando ya se sabe.
+  setTimeout(pintar, 400);
+  setTimeout(pintar, 1200);
+  return btn;
+}
+
 export function pintarComoSeJuega(volver) {
   v.limpiar();
-  v.contenido().append(
+  v.contenido().append(v.el("div", { class: "panel-inicio" }, [
     v.el("h1", { texto: "¿Cómo se juega?" }),
     v.el("div", { class: "consola consola-voz" }, [
       v.el("div", { class: "consola-cuerpo" }, [
@@ -49,8 +93,8 @@ export function pintarComoSeJuega(volver) {
         v.el("p", { texto: "Si cierras la ventana por error, al volver podrás continuar donde lo dejaste. Nada se envía hasta que pulses el botón del final." })
       ])
     ]),
-    v.botones([{ texto: "Volver", primario: true, accion: volver }])
-  );
+    v.botones([{ texto: "Volver al menú", primario: true, accion: volver }])
+  ]));
   v.foco();
 }
 
@@ -58,7 +102,7 @@ export function pintarCreditos(config, volver) {
   const c = config.creditos || {};
   const bloque = (titulo, hijos) => [v.el("h3", { texto: titulo }), ...hijos];
   v.limpiar();
-  v.contenido().append(
+  v.contenido().append(v.el("div", { class: "panel-inicio" }, [
     v.el("h1", { texto: "Créditos" }),
     v.el("div", { class: "creditos" }, [
       ...bloque("Autoría", [
@@ -92,8 +136,8 @@ export function pintarCreditos(config, volver) {
         c.contacto ? v.el("p", { texto: "Contacto: " + c.contacto }) : null
       ])
     ]),
-    v.botones([{ texto: "Volver", primario: true, accion: volver }])
-  );
+    v.botones([{ texto: "Volver al menú", primario: true, accion: volver }])
+  ]));
   v.foco();
 }
 

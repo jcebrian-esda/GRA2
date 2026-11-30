@@ -263,7 +263,8 @@
           7
         ]
       ],
-      "nombre": "Módulo de criogenización"
+      "nombre": "Módulo de criogenización",
+      "fondo": "assets/render/criopod_v2.png"
     },
     "sala2": {
       "numero": 2,
@@ -364,6 +365,7 @@
         ]
       ],
       "nombre": "Sala común",
+      "fondo": null,
       "transito": {
         "voz": "ia_fuerte",
         "origen": "nuevo",
@@ -436,6 +438,7 @@
         ]
       ],
       "nombre": "Laboratorio",
+      "fondo": null,
       "transito": {
         "voz": "ia_fuerte",
         "origen": "nuevo",
@@ -529,6 +532,7 @@
         ]
       ],
       "nombre": "Camarote de tripulación",
+      "fondo": null,
       "transito": {
         "voz": "ia_fuerte",
         "origen": "nuevo",

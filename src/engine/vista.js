@@ -60,6 +60,11 @@ export function itemLikert(item, escala, raiz, valor, alCambiar) {
   if (raiz) fs.prepend(el("p", { class: "raiz", texto: raiz }));
 
   const grupo = el("div", { class: "opciones", role: "presentation" });
+  // El numero de puntos lo fija el instrumento y manda en la rejilla: los
+  // puntos de una escala tienen que verse como un continuo, todos del mismo
+  // tamano y en la misma fila. Si se parten en dos lineas o uno queda mas
+  // ancho que el resto, la escala ya no se presenta igual que en papel.
+  grupo.style.setProperty("--puntos", String(escala.puntos.length));
   for (const pt of escala.puntos) {
     const idr = `${item.id}_${pt.valor}`;
     const input = el("input", {

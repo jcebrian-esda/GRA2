@@ -1,0 +1,83 @@
+// Prueba del arranque con una partida a medias.
+//
+//   node tools/prueba-retomar.mjs
+//
+// Lo que garantiza: que la pantalla de inicio se ve SIEMPRE. Antes, si quedaban
+// respuestas guardadas en el navegador, el juego saltaba directo a la ficcion y
+// el menu no aparecia nunca. Ademas comprueba que "Continuar" devuelve a la
+// sala donde se estaba, y no al principio.
+
+import { JSDOM } from "jsdom";
+import fs from "fs"; import path from "path";
+const RAIZ = process.env.RAIZ || new URL("..", import.meta.url).pathname;
+
+const guion = JSON.parse(fs.readFileSync(path.join(RAIZ, "src/escenas/guion-es.json"), "utf8"));
+const sala1 = guion.salas.sala1;
+const conItems = sala1.objetos.filter(o => o.accion === "items");
+
+// Una partida empezada y sin terminar: el participante abrio el primer objeto
+// con preguntas de la primera sala y cerro la ventana a medias.
+const sesion = {
+  sesion_id: "prueba", participante: null, inicio: new Date().toISOString(),
+  respuestas: { p1: 3 }, tiempos: {}, contenidos_abiertos: [], orden_hub: [],
+  orden_objetos: [], salas_vistas: [1], objetos_hechos: [],
+  objetos_con_items: [conItems[0].id], tramoDeObjeto: { [conItems[0].id]: 0 },
+  tiempo_en_opcionales_ms: 0, ajustes: {}, enviado: false
+};
+
+const dom = new JSDOM(fs.readFileSync(path.join(RAIZ, "index.html"), "utf8"),
+  { url: "http://local/", runScripts: "outside-only", pretendToBeVisual: true });
+const { window } = dom;
+global.window = window; global.document = window.document;
+Object.defineProperty(global, "navigator", { value: window.navigator, configurable: true });
+Object.defineProperty(global, "location", { value: window.location, configurable: true });
+Object.defineProperty(global, "crypto", { value: { randomUUID: () => "t" }, configurable: true });
+global.matchMedia = () => ({ matches: false, addEventListener() {} });
+const store = { gra2_sesion: JSON.stringify(sesion) };
+const almacen = {
+  getItem: k => store[k] ?? null, setItem: (k, v) => store[k] = String(v), removeItem: k => delete store[k]
+};
+global.localStorage = almacen;
+Object.defineProperty(window, "localStorage", { value: almacen, configurable: true });
+window.HTMLDialogElement.prototype.showModal = function () { this.open = true };
+window.HTMLDialogElement.prototype.close = function () { this.open = false };
+window.HTMLMediaElement.prototype.play = function () { return Promise.resolve() };
+window.HTMLMediaElement.prototype.load = function () {};
+global.fetch = async r => {
+  const f = path.join(RAIZ, r.replace(/^\//, ""));
+  return fs.existsSync(f)
+    ? { ok: true, status: 200, json: async () => JSON.parse(fs.readFileSync(f, "utf8")) }
+    : { ok: false, status: 404 };
+};
+
+const fallos = []; const ok = (c, m) => c ? console.log("  ✓ " + m) : (fallos.push(m), console.log("  ✗ " + m));
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const btn = t => $$(".menu .btn").find(b => b.textContent === t);
+
+await import(path.join(RAIZ, "src/engine/motor.js"));
+await new Promise(r => setTimeout(r, 150));
+
+console.log("1. Con una partida a medias");
+ok($(".inicio"), "la pantalla de inicio se ve igualmente");
+ok(document.body.dataset.fase === "inicio", "el cuerpo esta en fase de inicio");
+ok(btn("Continuar"), "ofrece continuar");
+ok(btn("Empezar de nuevo"), "y tambien empezar de nuevo");
+ok(btn("Continuar")?.classList.contains("btn-primario"), "continuar es la accion principal");
+
+console.log("\n2. Continuar vuelve a la sala, no al principio");
+btn("Continuar").click();
+await new Promise(r => setTimeout(r, 50));
+ok(!$(".inicio"), "sale del menu");
+ok(document.body.dataset.fase === "juego", "el cuerpo pasa a fase de juego");
+ok(document.body.textContent.includes(sala1.nombre), `entra en ${sala1.nombre}`);
+ok(!document.body.textContent.includes("Continuar al juego"), "no repite la apertura");
+ok($$(".objetos button").length === sala1.objetos.length,
+   `estan los ${sala1.objetos.length} objetos del modulo`);
+
+console.log("\n3. El render de la sala es el fondo");
+ok($("#img-fondo")?.getAttribute("src") === sala1.fondo,
+   "la escena muestra " + ($("#img-fondo")?.getAttribute("src") || "nada"));
+ok($("#video-fondo")?.hidden, "y el video del menu se ha quitado");
+
+console.log(fallos.length ? `\nFALLOS: ${fallos.length}` : "\nTodo correcto.");
+process.exit(fallos.length ? 1 : 0);

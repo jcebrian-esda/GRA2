@@ -15,6 +15,7 @@ import { cargar, idParticipante } from "./datos.js";
 import * as v from "./vista.js";
 import * as alm from "./almacen.js";
 import * as ini from "./inicio.js";
+import * as esc from "./escena.js";
 
 let CFG, BANCO, GUION, S;
 let tIni = {}, tOpcionales = 0;
@@ -30,6 +31,13 @@ let objetoActivo = null; // objeto cuyas preguntas se están respondiendo
 let pantallaObjeto = 0;  // pantalla dentro de ese objeto
 
 const salaActual = () => GUION.salas[SALAS()[iSala]];
+
+// El fondo de la escena es el render de Unity de la sala en la que se esta.
+// Mientras una sala no tenga render, se queda en negro: mejor nada que la
+// imagen de otro sitio.
+function fondoDeSala() {
+  esc.imagen(salaActual()?.fondo || null);
+}
 
 function responder(id, valor) {
   S.respuestas[id] = valor;
@@ -63,6 +71,7 @@ function objetosCompletados(s) {
 // --- Pantallas ---
 
 function pintarApertura() {
+  fondoDeSala();
   v.limpiar();
   v.contenido().append(
     v.el("h1", { texto: "Verificación de tripulante" }),
@@ -74,6 +83,7 @@ function pintarApertura() {
 
 function pintarSala() {
   const s = salaActual();
+  fondoDeSala();
   const listo = objetosCompletados(s);
   const primeraVez = !S.salas_vistas.includes(s.numero);
   if (primeraVez) { S.salas_vistas.push(s.numero); alm.guardar(S); }
@@ -197,6 +207,7 @@ function avanzarSala() {
   // Tránsito explícito: sin él, cruzar la puerta es saltar de una lista a otra
   // y no se percibe que uno se ha movido de sitio.
   const s = salaActual();
+  fondoDeSala();
   if (!s.transito) return pintar();
   v.limpiar();
   v.contenido().append(
@@ -247,29 +258,64 @@ async function finalizar() {
   v.foco();
 }
 
+// Hay partida a medias cuando quedan respuestas guardadas en este navegador y
+// todavia no se han enviado.
+const hayPartida = () => !S.enviado && Object.keys(S.respuestas || {}).length > 0;
+
+// Retomar no es volver al principio. Se deduce la sala por los objetos que ya
+// estan hechos, y dentro de la sala, cuantos tramos de items se han repartido.
+function retomar() {
+  const claves = SALAS();
+  iSala = 0;
+  while (iSala < claves.length && objetosCompletados(GUION.salas[claves[iSala]])) iSala++;
+  if (iSala >= claves.length) { iSala = claves.length - 1; fase = "cierre"; return; }
+  tramoPendiente = salaActual().objetos
+    .filter(o => o.accion === "items" && S.tramoDeObjeto[o.id] != null)
+    .reduce((n, o) => n + o.pantallas, 0);
+  fase = "sala";
+}
+
+function empezarDeNuevo() {
+  ini.pedirConsentimiento(CFG, () => {
+    alm.limpiar();
+    S = alm.nuevaSesion(S.participante ?? null);
+    S.objetos_hechos = []; S.objetos_con_items = [];
+    S.orden_objetos = []; S.salas_vistas = []; S.tramoDeObjeto = {};
+    iSala = 0; tramoPendiente = 0; objetoActivo = null; pantallaObjeto = 0;
+    fase = "apertura";
+    pintar();
+  });
+}
+
 function menu() {
-  document.getElementById("btn-ajustes").hidden = false;
+  fase = "inicio";
+  document.body.dataset.fase = "inicio";
   ini.pintarInicio({
-    onJugar: () => ini.pedirConsentimiento(CFG, () => { fase = "apertura"; pintar(); }),
+    onJugar: empezarDeNuevo,
+    onContinuar: hayPartida() ? () => { retomar(); pintar(); } : null,
     onComoSeJuega: () => ini.pintarComoSeJuega(menu),
     onCreditos: () => ini.pintarCreditos(CFG, menu),
-    onAjustes: () => document.getElementById("btn-ajustes").click()
+    onAjustes: abrirAjustes
   });
   v.progreso("");
 }
 
 function pintar() {
-  if (fase === "inicio")   return menu();
+  if (fase === "inicio") return menu();
+  document.body.dataset.fase = "juego";
   if (fase === "apertura") return pintarApertura();
-  if (fase === "cierre")   return pintarCierre();
+  if (fase === "cierre")   { esc.imagen(null); return pintarCierre(); }
   return pintarSala();
 }
 
 // --- Ajustes de accesibilidad: alcanzables en cualquier momento ---
+let abrirAjustes = () => {};
+
 function ajustes() {
   const d = document.getElementById("ajustes");
   const btn = document.getElementById("btn-ajustes");
-  btn.onclick = () => { d.showModal(); btn.setAttribute("aria-expanded", "true"); };
+  abrirAjustes = () => { d.showModal(); btn.setAttribute("aria-expanded", "true"); };
+  btn.onclick = abrirAjustes;
   document.getElementById("aj-cerrar").onclick = () => { d.close(); btn.setAttribute("aria-expanded", "false"); };
   const aplica = () => {
     const t = document.getElementById("aj-texto").value;
@@ -301,8 +347,10 @@ function ajustes() {
   S.objetos_hechos ||= []; S.objetos_con_items ||= [];
   S.orden_objetos ||= []; S.salas_vistas ||= []; S.tramoDeObjeto ||= {};
   ajustes();
-  ini.fondo(CFG, document.getElementById("aj-movimiento").checked);
-  // Si había una sesión a medias, se retoma donde estaba y no en el menú.
-  if (S.respuestas && Object.keys(S.respuestas).length) fase = "apertura";
+  esc.reducirMovimiento(document.getElementById("aj-movimiento").checked);
+  // El menu se ve SIEMPRE. Si habia una sesion a medias, se retoma desde ahi
+  // con el boton "Continuar", pero nunca se entra al juego sin pasar por la
+  // puerta: saltarsela fue lo que hizo creer que la pantalla de inicio no
+  // funcionaba.
   pintar();
 })();

@@ -30,7 +30,12 @@ await new Promise(r=>setTimeout(r,120));
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
 console.log("Experiencia laboral: anios y meses");
-$(".btn-primario").click();
+// atravesar menu y consentimiento
+$$(".menu .btn").find(b=>b.textContent==="Jugar").click();
+document.getElementById("cons-acepto").click();
+$(".btn-primario").click();          // continuar tras la apertura
+// la ficha vive dentro de un objeto de la sala, no en una pantalla suelta
+$$(".objetos button").find(b=>b.className.includes("con-items")).click();
 // avanzar hasta el tramo 3 de la ficha, donde esta la duracion
 for (let i=0;i<4 && !$(".campos");i++){
   for (const inp of $$("fieldset.item input")) {
@@ -47,8 +52,9 @@ ok($(".btn-primario").disabled === true, "sigue bloqueado: falta la experiencia"
 const nums = $$(".campo input");
 ok(nums.length === 2, `dos campos numericos (hay ${nums.length})`);
 ok($$(".campo-etq").map(e=>e.textContent).join("/") === "años/meses", "etiquetados: " + $$(".campo-etq").map(e=>e.textContent).join("/"));
-const style = window.getComputedStyle(nums[0]);
-ok(style.opacity !== "0" && style.position !== "absolute", "los campos son visibles (no heredan el ocultado de las opciones Likert)");
+const style = nums[0] ? window.getComputedStyle(nums[0]) : null;
+ok(style && style.opacity !== "0" && style.position !== "absolute",
+   "los campos son visibles (no heredan el ocultado de las opciones Likert)");
 ok($$(".campo label").every(l=>l.getAttribute("for")), "cada etiqueta apunta a su campo");
 
 nums[0].value="12"; nums[0].dispatchEvent(new window.Event("input",{bubbles:true}));

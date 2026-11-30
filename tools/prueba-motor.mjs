@@ -72,27 +72,27 @@ ok(document.body.textContent.includes("sala común"), "la IA comenta el traslado
 $(".btn-primario").click();
 ok($(".sala-titulo")?.textContent === "Sala común", "la sala lleva su nombre visible: " + $(".sala-titulo")?.textContent);
 
-console.log("\n3b. Sala 2: tres figuras, orden de items fijo");
+console.log("\n3b. Sala 2: tres objetos personales, orden de items fijo");
 ok($$(".objetos button").length === 6, `6 objetos en la sala 2 (hay ${$$(".objetos button").length})`);
-const figs = $$(".objetos button").filter(b=>b.getAttribute("aria-label").startsWith("Figura"));
-ok(figs.length === 3, "tres figuras");
+const conPreguntas = $$(".objetos button").filter(b=>b.className.includes("con-items"));
+ok(conPreguntas.length === 3, `tres objetos con preguntas (hay ${conPreguntas.length})`);
 // elegir deliberadamente en orden inverso al publicado
-obj("Figura de planeta").click();
+obj("Arcón").click();
 const primeros = $$("fieldset.item legend").map(l=>l.textContent);
 ok(primeros[0] === "Que tiende a estar callado/a.",
-   "la figura elegida primero entrega el item 1 del instrumento: " + primeros[0]);
+   "el objeto elegido primero entrega el item 1 del instrumento: " + primeros[0]);
 ok(primeros.length === 10, `diez items (hay ${primeros.length})`);
 resolver(); $(".btn-primario").click();
-obj("Figura de astronauta").click();
+obj("Maqueta").click();
 const segundos = $$("fieldset.item legend").map(l=>l.textContent);
-ok(segundos[0] === "Lleno/a de energía.", "la segunda entrega el item 11: " + segundos[0]);
+ok(segundos[0] === "Lleno/a de energía.", "el segundo entrega el item 11: " + segundos[0]);
 resolver(); $(".btn-primario").click();
-ok(obj("Puerta").disabled, "la puerta sigue bloqueada: falta una figura");
-obj("Figura de sonda espacial").click();
+ok(obj("Puerta").disabled, "la puerta sigue bloqueada: falta un objeto");
+obj("Taza").click();
 const terceros = $$("fieldset.item legend").map(l=>l.textContent);
-ok(terceros[0] === "Que prefiere que otros asuman la responsabilidad.", "la tercera entrega el item 21: " + terceros[0]);
+ok(terceros[0] === "Que prefiere que otros asuman la responsabilidad.", "el tercero entrega el item 21: " + terceros[0]);
 resolver(); $(".btn-primario").click();
-ok(!obj("Puerta").disabled, "con las tres hechas, la puerta se abre");
+ok(!obj("Puerta").disabled, "con los tres hechos, la puerta se abre");
 
 console.log("\n4. Contenido opcional conviviendo con objetos de preguntas");
 obj("Ventana de observación").click();

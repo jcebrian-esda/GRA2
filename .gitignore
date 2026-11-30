@@ -15,12 +15,16 @@ config.*.json
 data/respuestas/
 analysis/output/
 
-# Audio y render pesados
+# Audio pesado
 data/audio/*.mp3
 data/audio/*.wav
-assets/render/
+
+# Los kits de Unity no entran: son el material de autoria, pesan y ya estan
+# publicados por Quaternius. Los renders SI entran: son la imagen del juego y
+# sin ellos la web desplegada no ensena nada de lo que se hace en Unity.
 assets/kit/
 !assets/video/
+!assets/render/
 
 # Unity
 [Ll]ibrary/
@@ -41,3 +45,6 @@ package-lock.json
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Dependencia de las pruebas
+node_modules/
