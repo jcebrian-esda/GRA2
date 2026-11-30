@@ -27,8 +27,13 @@ export async function cargar() {
     json(config.instrumentos),
     json("src/escenas/guion-es.json")
   ]);
+  // Los puntos interactuables de cada plano los exporta Unity. Si no estan, el
+  // juego sigue funcionando con la lista de objetos: es una capa de
+  // presentacion, no un requisito.
+  let puntos = null;
+  try { puntos = await json("src/escenas/puntos.json"); } catch { puntos = null; }
   validar(banco, guion);
-  return { config, banco, guion };
+  return { config, banco, guion, puntos };
 }
 
 // Falla pronto y en voz alta: un desajuste entre guion y banco es un error de

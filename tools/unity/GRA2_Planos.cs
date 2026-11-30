@@ -183,7 +183,7 @@ public static class GRA2_Planos
 
     // --- el casco, igual en los cuatro modulos: es la misma nave ---
 
-    static Transform Casco(bool ventanaDerecha, bool ventanaIzquierda)
+    static Transform Casco(string ventanaDerecha, string ventanaIzquierda, int celdaVentana)
     {
         var raiz = new GameObject("Modulo").transform;
         for (int z = 0; z <= 8; z += 4)
@@ -194,8 +194,9 @@ public static class GRA2_Planos
             }
         for (int z = 0; z <= 8; z += 4)
         {
-            Poner(ventanaIzquierda && z == 4 ? VENTANA : M_IZQ, "MuroIzq_" + z, new Vector3(0, 0, z), 180, raiz);
-            Poner(ventanaDerecha && z == 4 ? M_VENT : M_DER, "MuroDer_" + z, new Vector3(4, 0, z), 0, raiz);
+            bool vi = ventanaIzquierda != null && z == celdaVentana, vd = ventanaDerecha != null && z == celdaVentana;
+            Poner(vi ? VENTANA : M_IZQ, vi ? ventanaIzquierda : "MuroIzq_" + z, new Vector3(0, 0, z), 180, raiz);
+            Poner(vd ? M_VENT : M_DER, vd ? ventanaDerecha : "MuroDer_" + z, new Vector3(4, 0, z), 0, raiz);
             Poner(ZOCALO, "ZocIzq_" + z, new Vector3(0, 0, z), 180, raiz);
             Poner(ZOCALO, "ZocDer_" + z, new Vector3(4, 0, z), 0, raiz);
         }
@@ -295,6 +296,15 @@ public static class GRA2_Planos
     // El modulo va de x -2.2 (muro izquierdo) a x 6.25 (muro derecho). Nada
     // interactuable por delante de z = 4.5: mas cerca tapa el resto del cuadro.
 
+    static void Modulo1_Criogenizacion(Transform raiz)
+    {
+        // El terminal de registro: la torre del kit, en el suelo, bien a la vista.
+        Poner(COMPUTER, "terminal", Vector3.zero, 18, raiz).Apoyar2(1.0f, 5.4f);
+        Poner(MESA_M, "mesa1", Vector3.zero, -6, raiz).Apoyar2(3.9f, 6.9f);
+        Poner(ACCESO, "diario1", Vector3.zero, 0, raiz).Apoyar2(5.95f, 8.2f, 1.35f);
+        Poner(BIDON, "Bidon", Vector3.zero, 15, raiz).Apoyar2(-1.3f, 4.4f);
+    }
+
     static void Modulo2_SalaComun(Transform raiz)
     {
         Poner(ESTANTE, "Estanteria", Vector3.zero, 90, raiz).Apoyar2(-1.85f, 7.6f);
@@ -304,48 +314,48 @@ public static class GRA2_Planos
 
         // Los tres efectos personales. Siluetas muy distintas entre si, que es
         // el requisito: el participante elige entre ellos de un vistazo.
-        var taza = Poner(TAZA, "Taza", Vector3.zero, 18, raiz);
+        var taza = Poner(TAZA, "taza", Vector3.zero, 18, raiz);
         Encima(taza, mesa, -1.0f, -0.12f);
 
-        var sonda = Poner(SONDA, "Maqueta_de_sonda", Vector3.zero, -25, raiz);
+        var sonda = Poner(SONDA, "maqueta", Vector3.zero, -25, raiz);
         Escalar(sonda, 0.11f);                  // de antena de verdad a maqueta
         Encima(sonda, mesa, 0.2f, 0f);
 
-        var arcon = Poner(ARCON, "Arcon", Vector3.zero, 14, raiz);
+        var arcon = Poner(ARCON, "arcon", Vector3.zero, 14, raiz);
         Escalar(arcon, 0.62f);
         Apoyar(arcon, 4.3f, 6.6f);              // en el suelo: encima no cabe
 
-        Poner(ACCESO, "Terminal_registro", Vector3.zero, 0, raiz).Apoyar2(5.95f, 8.4f, 1.35f);
+        Poner(ACCESO, "diario2", Vector3.zero, 0, raiz).Apoyar2(5.95f, 8.4f, 1.35f);
     }
 
     static void Modulo3_Laboratorio(Transform raiz)
     {
-        var banco = Poner(MESA_L, "Banco_de_trabajo", Vector3.zero, 0, raiz);
+        var banco = Poner(MESA_L, "banco", Vector3.zero, 0, raiz);
         Apoyar(banco, 1.3f, 6.6f);
         var pieza = Poner(COMPUTER, "Instrumental", Vector3.zero, -12, raiz);
         Escalar(pieza, 0.42f);
         Encima(pieza, banco, 0.35f, 0.25f);
 
-        Poner(BIDON, "Contenedor_de_muestras", Vector3.zero, 22, raiz).Apoyar2(4.2f, 5.9f);
-        Poner(ACCESO, "Terminal_registro", Vector3.zero, 0, raiz).Apoyar2(5.95f, 8.4f, 1.35f);
+        Poner(BIDON, "muestras", Vector3.zero, 22, raiz).Apoyar2(4.2f, 5.9f);
+        Poner(ACCESO, "diario3", Vector3.zero, 0, raiz).Apoyar2(5.95f, 8.4f, 1.35f);
         Poner(ESTANTE, "Estanteria", Vector3.zero, 90, raiz).Apoyar2(-1.85f, 8.2f);
     }
 
     static void Modulo4_Camarote(Transform raiz)
     {
-        Poner(TAQUILLA, "Taquilla_personal", Vector3.zero, 90, raiz).Apoyar2(5.9f, 7.2f);
+        Poner(TAQUILLA, "taquilla", Vector3.zero, 90, raiz).Apoyar2(5.9f, 7.2f);
 
         // El ordenador del kit mide 1.59 de alto: es una torre, no un portatil.
         // Va en el suelo y se lee como terminal, igual que en el modulo 1.
-        Poner(COMPUTER, "Registro_de_turnos", Vector3.zero, 24, raiz).Apoyar2(-0.4f, 6.2f);
+        Poner(COMPUTER, "registro_turnos", Vector3.zero, 24, raiz).Apoyar2(-0.4f, 6.2f);
 
-        var caja = Poner(CAJA, "Pertenencias_sin_reclamar", Vector3.zero, -22, raiz);
+        var caja = Poner(CAJA, "pertenencias", Vector3.zero, -22, raiz);
         Apoyar(caja, 2.6f, 6.8f);
         var caja2 = Poner(CAJA, "Pertenencias_2", Vector3.zero, 8, raiz);
         Escalar(caja2, 0.8f);
         Apoyar(caja2, 3.5f, 7.8f);
 
-        Poner(ACCESO, "Terminal_salida", Vector3.zero, 0, raiz).Apoyar2(5.95f, 9.4f, 1.35f);
+        Poner(ACCESO, "puerta4", Vector3.zero, 0, raiz).Apoyar2(5.95f, 9.4f, 1.35f);  // la salida es un terminal
     }
 
     // --- montaje ---
@@ -354,7 +364,9 @@ public static class GRA2_Planos
     {
         public string escena, png;
         public Vector3 camPos, camGiro, clavePos, claveGiro, atencion;
-        public bool ventanaDer, ventanaIzq, alarma;
+        public string ventanaDer, ventanaIzq, puertaId;
+        public int celdaVentana;
+        public bool alarma;
         public System.Action<Transform> contenido;
     }
 
@@ -363,25 +375,32 @@ public static class GRA2_Planos
         return new[]
         {
             new Plano {
+                escena = "01_criogenizacion", png = "criogenizacion.png",
+                camPos = new Vector3(1.45f, 1.36f, 0.6f), camGiro = new Vector3(2.5f, 5f, 0),
+                clavePos = new Vector3(2.2f, 2.65f, 2.2f), claveGiro = new Vector3(46f, -8f, 0),
+                atencion = new Vector3(1.0f, 1.0f, 5.4f),
+                ventanaDer = null, ventanaIzq = null, alarma = true, puertaId = "puerta1",
+                contenido = Modulo1_Criogenizacion },
+            new Plano {
                 escena = "02_sala_comun", png = "sala_comun.png",
                 camPos = new Vector3(1.45f, 1.62f, 0.6f), camGiro = new Vector3(3f, 6f, 0),
                 clavePos = new Vector3(2.4f, 2.7f, 2.4f), claveGiro = new Vector3(42f, -4f, 0),
                 atencion = new Vector3(2.3f, 1.0f, 5.6f),
-                ventanaDer = true, ventanaIzq = false, alarma = false,
+                ventanaDer = "ventana2", ventanaIzq = null, alarma = false, puertaId = "puerta2",
                 contenido = Modulo2_SalaComun },
             new Plano {
                 escena = "03_laboratorio", png = "laboratorio.png",
                 camPos = new Vector3(1.6f, 1.62f, 0.8f), camGiro = new Vector3(3f, 9f, 0),
                 clavePos = new Vector3(2.0f, 2.7f, 3.2f), claveGiro = new Vector3(45f, 2f, 0),
                 atencion = new Vector3(1.5f, 1.0f, 6.3f),
-                ventanaDer = false, ventanaIzq = false, alarma = false,
+                ventanaDer = null, ventanaIzq = null, alarma = false, puertaId = "puerta3",
                 contenido = Modulo3_Laboratorio },
             new Plano {
                 escena = "04_camarote", png = "camarote.png",
                 camPos = new Vector3(1.5f, 1.6f, 0.7f), camGiro = new Vector3(2.5f, 10f, 0),
                 clavePos = new Vector3(5.6f, 2.7f, 3.0f), claveGiro = new Vector3(44f, 14f, 0),
                 atencion = new Vector3(5.6f, 1.4f, 7.0f),
-                ventanaDer = false, ventanaIzq = true, alarma = false,
+                ventanaDer = null, ventanaIzq = "capsulas4", celdaVentana = 8, alarma = false, puertaId = null,
                 contenido = Modulo4_Camarote },
         };
     }
@@ -393,7 +412,7 @@ public static class GRA2_Planos
         foreach (var p in Planos())
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var raiz = Casco(p.ventanaDer, p.ventanaIzq);
+            var raiz = Casco(p.ventanaDer, p.ventanaIzq, p.celdaVentana == 0 ? 4 : p.celdaVentana);
             p.contenido(raiz);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.05f, 0.062f, 0.085f);
@@ -443,6 +462,87 @@ public static class GRA2_Planos
         Debug.Log("Render en " + ruta);
     }
 
+    // Donde cae cada objeto dentro del plano, en coordenadas de 0 a 1.
+    //
+    // Esto es lo que permite que el participante pulse sobre el objeto en la
+    // imagen en vez de sobre una lista. Lo calcula la camara que ha hecho el
+    // render, asi que el punto cae exactamente donde esta la cosa; a ojo seria
+    // falso en cuanto se moviese un prop.
+    [MenuItem("GRA2/Exportar los puntos interactuables")]
+    public static void ExportarPuntos()
+    {
+        var texto = new System.Text.StringBuilder();
+        texto.Append("{\n  \"nota\": \"Generado por GRA2_Planos.ExportarPuntos. No editar a mano.\",\n  \"salas\": {\n");
+        var planos = Planos();
+        for (int i = 0; i < planos.Length; i++)
+        {
+            var p = planos[i];
+            EditorSceneManager.OpenScene(ESC + p.escena + ".unity");
+            var cam = Camera.main;
+            texto.Append("    \"" + p.escena + "\": {\n");
+            var raiz = GameObject.Find("Modulo").transform;
+            var lineas = new System.Collections.Generic.List<string>();
+            foreach (Transform h in raiz)
+            {
+                // Solo los que llevan por nombre un id del guion: los del casco
+                // empiezan por mayuscula y no son interactuables.
+                if (h.name.Length == 0 || char.IsUpper(h.name[0])) continue;
+                var l = Punto(cam, h.gameObject, h.name);
+                if (l != null) lineas.Add(l);
+            }
+            var vano = raiz.Find("VanoFondo");
+            if (vano != null && p.puertaId != null) {
+                var lp = Punto(cam, vano.gameObject, p.puertaId);
+                if (lp != null) lineas.Add(lp);
+            }
+            texto.Append(string.Join(",\n", lineas));
+            texto.Append("\n    }" + (i < planos.Length - 1 ? "," : "") + "\n");
+        }
+        texto.Append("  }\n}\n");
+        var ruta = Path.Combine(CarpetaSalida(), "..", "..", "src", "escenas", "puntos.json");
+        ruta = Path.GetFullPath(ruta);
+        File.WriteAllText(ruta, texto.ToString());
+        Debug.Log("Puntos en " + ruta);
+    }
+
+    // Punto de un objeto dentro del plano, en coordenadas de 0 a 1.
+    //
+    // No vale con proyectar el centro: un muro con ventana tiene el centro
+    // fuera de cuadro y el punto acababa pegado al borde, con el rotulo medio
+    // cortado. Se proyectan las ocho esquinas de la caja, se recorta contra el
+    // cuadro y el punto es el centro de lo que queda dentro.
+    static string Punto(Camera cam, GameObject go, string id)
+    {
+        var b = Caja(go);
+        float x0 = 1f, x1 = 0f, y0 = 1f, y1 = 0f;
+        bool alguno = false;
+        for (int i = 0; i < 8; i++)
+        {
+            var esquina = new Vector3(
+                (i & 1) == 0 ? b.min.x : b.max.x,
+                (i & 2) == 0 ? b.min.y : b.max.y,
+                (i & 4) == 0 ? b.min.z : b.max.z);
+            var v = cam.WorldToViewportPoint(esquina);
+            if (v.z <= 0) continue;                       // detras de la camara
+            alguno = true;
+            x0 = Mathf.Min(x0, v.x); x1 = Mathf.Max(x1, v.x);
+            y0 = Mathf.Min(y0, 1f - v.y); y1 = Mathf.Max(y1, 1f - v.y);
+        }
+        if (!alguno) { Debug.LogWarning("Fuera de cuadro: " + id); return null; }
+
+        float vx0 = Mathf.Max(0f, x0), vx1 = Mathf.Min(1f, x1);
+        float vy0 = Mathf.Max(0f, y0), vy1 = Mathf.Min(1f, y1);
+        if (vx1 <= vx0 || vy1 <= vy0) { Debug.LogWarning("No se ve en el plano: " + id); return null; }
+
+        float cx = (vx0 + vx1) / 2f, cy = (vy0 + vy1) / 2f;
+        float ancho = Mathf.Clamp(vx1 - vx0, 0.04f, 0.5f);
+        float alto = Mathf.Clamp(vy1 - vy0, 0.04f, 0.5f);
+        // Margen para que el rotulo no nazca pegado al borde del marco
+        cx = Mathf.Clamp(cx, 0.07f, 0.93f);
+        cy = Mathf.Clamp(cy, 0.08f, 0.90f);
+        return $"      \"{id}\": {{ \"x\": {cx:F4}, \"y\": {cy:F4}, \"ancho\": {ancho:F4}, \"alto\": {alto:F4} }}";
+    }
+
     [MenuItem("GRA2/Renderizar los planos")]
     public static void Renderizar()
     {
@@ -454,5 +554,5 @@ public static class GRA2_Planos
     }
 
     [MenuItem("GRA2/Montar y renderizar")]
-    public static void Todo() { Montar(); Renderizar(); }
+    public static void Todo() { Montar(); Renderizar(); ExportarPuntos(); }
 }

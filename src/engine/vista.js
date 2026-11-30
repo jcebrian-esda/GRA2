@@ -144,20 +144,80 @@ export function botones(lista) {
     })));
 }
 
-// Los objetos de una sala. Son botones reales: el tabulador los recorre y el
-// nombre accesible dice qué son, qué contienen y si ya se han visitado. Eso es
-// lo que permite que alguien que no ve recorra la sala igual que quien la ve.
+// Nombre accesible de un objeto. Es el mismo se dibuje como lista o sobre el
+// plano, y es lo que oye quien no ve la imagen.
+function nombreDe(o) {
+  const partes = [o.etiqueta];
+  if (o.descripcion) partes.push(o.descripcion);
+  if (o.hecho) partes.push("ya visitado");
+  if (o.desactivado) partes.push("disponible al completar la verificación de este módulo");
+  return partes.join(". ");
+}
+
+// La sala dibujada como lo que es: un sitio. El plano de Unity al fondo y los
+// objetos encima, cada uno donde está de verdad, porque sus coordenadas las
+// calcula la misma cámara que hizo el render.
+//
+// Lo que se pulsa siguen siendo <button> reales, en el orden del guion, con el
+// mismo nombre accesible que tenían en la lista. Para quien usa el tabulador o
+// un lector de pantalla no cambia nada; para quien ve, deja de ser un menú y
+// pasa a ser una sala. Las etiquetas están siempre visibles, no al pasar por
+// encima: lo que solo aparece con el ratón no existe para medio mundo.
+export function planoDeSala(sala, objetos, puntos, alElegir) {
+  const marco = el("div", { class: "plano" }, [
+    el("img", { src: sala.fondo, alt: "", class: "plano-img" })
+  ]);
+  const capa = el("div", { class: "plano-puntos" });
+  const sinSitio = [];
+  for (const o of objetos) {
+    const p = puntos[o.id];
+    if (!p) { sinSitio.push(o); continue; }
+    const b = el("button", {
+      type: "button",
+      // El rotulo cuelga debajo de la diana salvo que la diana este abajo del
+      // todo, y se alinea al borde cuando el punto esta pegado a un lado.
+      class: "punto" + (o.hecho ? " hecho" : "") + (o.accion === "items" ? " con-items" : "")
+             + (p.y > 0.66 ? " arriba" : "")
+             + (p.x < 0.22 ? " izquierda" : p.x > 0.78 ? " derecha" : ""),
+      "aria-label": nombreDe(o),
+      onclick: () => alElegir(o)
+    }, [
+      el("span", { class: "diana", "aria-hidden": "true" }),
+      el("span", { class: "rotulo", "aria-hidden": "true" }, [
+        el("span", { class: "rotulo-txt", texto: o.etiqueta }),
+        o.accion === "items" ? el("span", { class: "rotulo-sub", texto: o.descripcion || "" }) : null
+      ])
+    ]);
+    if (o.desactivado) b.disabled = true;
+    b.style.left = (p.x * 100).toFixed(2) + "%";
+    b.style.top = (p.y * 100).toFixed(2) + "%";
+    b.style.width = "max(2.75rem, " + (p.ancho * 100).toFixed(2) + "%)";
+    b.style.height = "max(2.75rem, " + (p.alto * 100).toFixed(2) + "%)";
+    capa.append(b);
+  }
+  marco.append(capa);
+  // Red de seguridad: un objeto sin punto en el plano no puede quedar
+  // inalcanzable. La prueba de cobertura deberia evitar que llegue aqui.
+  if (sinSitio.length) {
+    const caja = el("div", { class: "fuera-de-plano" }, [
+      el("p", { class: "nota", texto: "También en este módulo:" }),
+      objetosDeSala(sinSitio, alElegir)
+    ]);
+    return el("div", {}, [marco, caja]);
+  }
+  return marco;
+}
+
+// Los objetos de una sala, en lista. Es el respaldo cuando una sala todavía no
+// tiene plano. Son botones reales: el tabulador los recorre y el nombre
+// accesible dice qué son, qué contienen y si ya se han visitado. Eso es lo que
+// permite que alguien que no ve recorra la sala igual que quien la ve.
 export function objetosDeSala(objetos, alElegir) {
   return el("ul", { class: "objetos" }, objetos.map(o => {
-    const partes = [o.etiqueta];
-    if (o.descripcion) partes.push(o.descripcion);
-    if (o.hecho) partes.push("ya visitado");
-    if (o.desactivado) partes.push("disponible al completar la verificación de este módulo");
-
     const b = el("button", {
       type: "button",
       class: (o.hecho ? "hecho " : "") + (o.accion === "items" ? "con-items" : ""),
-      "aria-label": partes.join(". "),
+      "aria-label": nombreDe(o),
       onclick: () => alElegir(o)
     }, [
       el("span", { class: "etiqueta", "aria-hidden": "true", texto: o.etiqueta }),

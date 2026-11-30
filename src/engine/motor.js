@@ -17,7 +17,7 @@ import * as alm from "./almacen.js";
 import * as ini from "./inicio.js";
 import * as esc from "./escena.js";
 
-let CFG, BANCO, GUION, S;
+let CFG, BANCO, GUION, PUNTOS, S;
 let tIni = {}, tOpcionales = 0;
 
 const SALAS = () => Object.keys(GUION.salas);
@@ -36,8 +36,17 @@ const salaActual = () => GUION.salas[SALAS()[iSala]];
 // El fondo de la escena es el render de Unity de la sala en la que se esta.
 // Mientras una sala no tenga render, se queda en negro: mejor nada que la
 // imagen de otro sitio.
+// Los puntos interactuables del plano de esta sala, si los hay.
+function puntosDeSala() {
+  const s = salaActual();
+  return (PUNTOS?.salas && s?.plano) ? PUNTOS.salas[s.plano] : null;
+}
+
+// Con plano, el render va dentro de la sala y no de fondo: si estuviera en los
+// dos sitios se veria la misma imagen dos veces y los puntos no cuadrarian,
+// porque el fondo recorta y el plano no.
 function fondoDeSala() {
-  esc.imagen(salaActual()?.fondo || null);
+  esc.imagen(puntosDeSala() ? null : (salaActual()?.fondo || null));
 }
 
 function responder(id, valor) {
@@ -137,8 +146,8 @@ function pintarSala() {
   v.limpiar();
   const c = v.contenido();
   c.append(v.el("h1", { class: "sala-titulo", texto: s.nombre }));
-  if (primeraVez) c.append(v.dialogoIA(s.entrada));
-  else if (listo) c.append(v.dialogoIA([{ texto: "Verificación de este módulo completada." }]));
+  const dicho = primeraVez ? s.entrada
+              : listo ? [{ texto: "Verificación de este módulo completada." }] : null;
 
   const objetos = s.objetos.map(o => ({
     ...o,
@@ -146,7 +155,15 @@ function pintarSala() {
     desactivado: o.accion === "avanzar" && !listo,
     hecho: S.objetos_hechos.includes(o.id) || S.contenidos_abiertos.includes(o.contenido)
   }));
-  c.append(v.objetosDeSala(objetos, elegir));
+  const puntos = puntosDeSala();
+  document.body.classList.toggle("con-plano", !!puntos);
+  if (puntos) {
+    c.append(v.planoDeSala(s, objetos, puntos, elegir));
+    if (dicho) c.append(v.dialogoIA(dicho));
+  } else {
+    if (dicho) c.append(v.dialogoIA(dicho));
+    c.append(v.objetosDeSala(objetos, elegir));
+  }
   v.progreso(`Módulo ${s.numero} de ${SALAS().length}`);
   v.foco();
 
@@ -174,6 +191,7 @@ function abrirItems(o) {
 }
 
 function pintarPantallaItems() {
+  document.body.classList.remove("con-plano");
   const s = salaActual();
   const o = objetoActivo;
   const b = bloque(s.bloque);
@@ -402,7 +420,7 @@ function ajustes() {
 
 (async function inicio() {
   try {
-    ({ config: CFG, banco: BANCO, guion: GUION } = await cargar());
+    ({ config: CFG, banco: BANCO, guion: GUION, puntos: PUNTOS } = await cargar());
   } catch (e) {
     v.contenido().append(v.el("h1", { texto: "No se ha podido iniciar" }),
                          v.el("pre", { class: "error", texto: e.message }));

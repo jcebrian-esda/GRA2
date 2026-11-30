@@ -75,12 +75,14 @@ ok(!$(".inicio"), "sale del menu");
 ok(document.body.dataset.fase === "juego", "el cuerpo pasa a fase de juego");
 ok(document.body.textContent.includes(sala1.nombre), `entra en ${sala1.nombre}`);
 ok(!document.body.textContent.includes("Continuar al juego"), "no repite la apertura");
-ok($$(".objetos button").length === sala1.objetos.length,
+ok($$(".objetos button, .punto").length === sala1.objetos.length,
    `estan los ${sala1.objetos.length} objetos del modulo`);
 
-console.log("\n3. El render de la sala es el fondo");
-ok($("#img-fondo")?.getAttribute("src") === sala1.fondo,
-   "la escena muestra " + ($("#img-fondo")?.getAttribute("src") || "nada"));
+console.log("\n3. El render de la sala se ve y los objetos van encima");
+ok($(".plano img")?.getAttribute("src") === sala1.fondo,
+   "el plano muestra " + ($(".plano img")?.getAttribute("src") || "nada"));
+ok($$(".punto").every(b => b.style.left && b.style.top), "cada objeto esta colocado en su sitio");
+ok($$(".punto").every(b => b.getAttribute("aria-label")), "y cada uno conserva su nombre accesible");
 ok($("#video-fondo")?.hidden, "y el video del menu se ha quitado");
 
 console.log(fallos.length ? `\nFALLOS: ${fallos.length}` : "\nTodo correcto.");

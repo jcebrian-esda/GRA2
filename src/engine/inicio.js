@@ -31,7 +31,7 @@ export function fondo(config, movimientoReducido) {
 // un ajuste, nunca una pregunta de entrada. Ver docs/00-accesibilidad.md.
 export function pintarAviso({ onEntrar }) {
   document.body.dataset.fase = "aviso";
-  esc.video();                                   // el bucle ya corre, en mudo
+  esc.video({ armar: false });                   // el bucle ya corre, en mudo
   v.limpiar();
   v.contenido().append(
     v.el("div", { class: "panel-inicio aviso" }, [

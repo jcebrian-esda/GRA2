@@ -62,6 +62,7 @@ body[data-fase="inicio"] .barra { display: none; }
 
 .principal {
   max-width: 46rem;           /* 55-75 caracteres por línea */
+  container-type: inline-size;
   margin: 0 auto;
   padding: 2rem 1.75rem 5rem;
   background: rgba(10,14,20,0.93);
@@ -71,6 +72,9 @@ body[data-fase="inicio"] .barra { display: none; }
 body[data-fase="inicio"] .principal {
   max-width: none; padding: 0; background: none; min-height: 100vh;
 }
+/* Con plano la columna se ensancha: el texto de los items sigue dentro de su
+   consola, que mantiene su propio ancho de lectura. */
+body[data-fase="juego"].con-plano .principal { max-width: 62rem; }
 .principal:focus { outline: none; }
 
 h1, h2 { line-height: 1.25; text-wrap: balance; }
@@ -217,7 +221,88 @@ fieldset.item legend {
 .opciones-lista { display: grid; gap: .5rem; margin-top: .9rem; }
 .opciones-lista .opcion > span { text-align: left; align-items: flex-start; min-height: 0; padding: .7rem .9rem; }
 
-/* --- Objetos de la sala --- */
+/* --- La sala como plano ---
+   El render ocupa su propio marco en 16:9, no el fondo, porque el fondo recorta
+   con object-fit y entonces los puntos dejarian de caer donde cae el objeto. */
+.plano {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  margin: 0 0 1.25rem;
+  background: #05070a;
+}
+.plano-img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  border: 1px solid var(--borde); border-radius: var(--radio);
+}
+.plano-puntos { position: absolute; inset: 0; }
+
+/* Cada punto es un boton de verdad, colocado donde esta el objeto. El area de
+   pulsacion se ajusta al tamano aparente del objeto, con un minimo de 44px,
+   que es el que exige WCAG 2.2 para objetivos de puntero. */
+.punto {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: block; padding: 0; margin: 0;
+  background: transparent; cursor: pointer;
+  border: 2px solid transparent; border-radius: var(--radio);
+  color: var(--texto); font: inherit;
+}
+.punto .diana {
+  position: absolute; left: 50%; top: 50%;
+  width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+  border: 2px solid var(--acento);
+  background: rgba(79,209,224,.22);
+  box-shadow: 0 0 0 4px rgba(10,14,20,.55);
+}
+/* El rotulo se ve siempre. Lo que solo aparece al pasar el raton no existe
+   para quien navega con teclado, y obliga a barrer la imagen a quien no. */
+/* Colgado de la diana, no del borde del area: el area se ajusta al tamano del
+   objeto y un objeto grande dejaria el rotulo lejos de lo que nombra. Y debajo,
+   no al lado, porque al lado tapa el objeto de al lado. */
+.punto .rotulo {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, 1rem);
+  display: flex; flex-direction: column; gap: .05rem;
+  padding: .3rem .6rem;
+  background: rgba(10,14,20,.88);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  text-align: left;
+  /* max-content para que el rotulo no herede el ancho del area del objeto, que
+     puede ser de 44px, y acabe partiendo cada palabra en una linea. */
+  width: max-content; max-width: 12rem;
+}
+.punto .rotulo-txt { font-size: .82rem; font-weight: 600; }
+.punto .rotulo-sub { font-size: .72rem; color: var(--texto-2); }
+/* Abajo del plano el rotulo sube, o se saldria del marco */
+.punto.arriba .rotulo { transform: translate(-50%, calc(-100% - 1rem)); }
+/* Pegado al borde el rotulo se alinea a ese borde en vez de centrarse */
+.punto.izquierda .rotulo { left: auto; right: 50%; transform: translate(.6rem, 1rem); }
+.punto.izquierda.arriba .rotulo { transform: translate(.6rem, calc(-100% - 1rem)); }
+.punto.derecha .rotulo { left: 50%; right: auto; transform: translate(calc(-100% + .6rem), 1rem); }
+.punto.derecha.arriba .rotulo { transform: translate(calc(-100% + .6rem), calc(-100% - 1rem)); }
+
+.punto:hover:not([disabled]) { border-color: rgba(79,209,224,.55); background: rgba(79,209,224,.07); }
+.punto:hover:not([disabled]) .rotulo { border-color: var(--acento); }
+.punto:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
+/* Los que abren preguntas llevan marca propia, no solo color */
+.punto.con-items .diana { border-width: 3px; background: rgba(79,209,224,.4); }
+.punto.hecho .diana { background: transparent; border-style: dashed; }
+.punto.hecho .rotulo-txt::after { content: " ✓"; color: var(--acento); }
+.punto[disabled] { cursor: not-allowed; }
+.punto[disabled] .diana { border-color: var(--texto-2); background: transparent; }
+.punto[disabled] .rotulo { opacity: .6; }
+
+@media (max-width: 46rem) {
+  .punto .rotulo-sub { display: none; }
+  .punto .rotulo-txt { font-size: .74rem; }
+}
+
+.fuera-de-plano { margin: -.5rem 0 1.25rem; }
+.fuera-de-plano .nota { margin: 0; }
+
+/* --- Objetos de la sala (lista de respaldo) --- */
 .objetos { list-style: none; display: grid; gap: .9rem; margin: 1.5rem 0 0; padding: 0; }
 .objetos button {
   width: 100%;                 /* sin esto cada objeto mide lo que mide su texto

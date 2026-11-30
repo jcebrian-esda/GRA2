@@ -168,6 +168,32 @@ La elección se registra (`ajustes.sonidoInicial`). Si acaba habiendo diferencia
 entre quien entra con sonido y quien entra sin él, es una variable que está
 medida y no una que se nos ha escapado.
 
+## La sala es una imagen, no una lista
+
+Decidido el 2026-11-30. La sala se dibuja como lo que es, un sitio: el plano de
+Unity y los objetos encima, cada uno donde está de verdad. Se pulsa sobre la
+mesa, sobre la taquilla, sobre la puerta.
+
+**Esto no rebaja la accesibilidad, y conviene entender por qué.** Lo que se
+pulsa siguen siendo elementos `<button>` reales, en el orden del guion, con el
+mismo nombre accesible que tenían cuando eran una lista. Quien navega con
+tabulador los recorre igual y oye lo mismo. Lo único que cambia es dónde están
+dibujados. El DOM no ha cambiado; ha cambiado el CSS.
+
+Las reglas que sostienen eso:
+
+- **Los rótulos se ven siempre**, no al pasar el ratón por encima. Lo que sólo
+  aparece con el puntero no existe para quien navega con teclado y obliga a
+  barrer la imagen a quien no.
+- **El área de pulsación se ajusta al objeto**, con un mínimo de 44 píxeles, que
+  es lo que exige WCAG 2.2 para objetivos de puntero.
+- **Las coordenadas las calcula la cámara que hizo el render**, proyectando la
+  caja del objeto y recortándola contra el cuadro. A ojo serían falsas en cuanto
+  se moviese un prop, y un punto mal puesto es un objeto que no se puede pulsar.
+- **Ningún objeto puede quedarse sin punto.** Si lo hace, aparece en una lista
+  debajo del plano, y hay una prueba de cobertura que lo detecta antes. Pasó una
+  vez con la ventanilla del camarote, que caía fuera de cuadro.
+
 ## Pantalla de inicio
 
 La pantalla de inicio está **fuera de la ficción**. El juego empieza al pulsar

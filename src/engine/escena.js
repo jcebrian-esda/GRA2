@@ -112,7 +112,11 @@ function bajar(v, luegoParar = false) {
 
 // --- Lo que se ve ---
 
-export function video() {
+// armar: si se queda a la escucha del primer gesto para meter el sonido. En el
+// aviso NO se arma, porque el oyente se dispara en la fase de captura y llegaria
+// antes que el boton: quien pulsa "entrar sin sonido" oiria un golpe de audio
+// justo antes de que se lo quiten.
+export function video({ armar = true } = {}) {
   const v = $("video-fondo"), img = $("img-fondo");
   if (img) { img.hidden = true; img.removeAttribute("src"); }
   if (!v) return;
@@ -133,7 +137,7 @@ export function video() {
   // Nada de intentar el sonido aqui: pedirlo en el mismo instante cancela la
   // reproduccion muda y el video se queda en el poster. Se espera al gesto. Si
   // ya ha habido uno antes (volver al menu desde el juego), entra directo.
-  if (quiereSonido()) { if (huboGesto) sonido(true); else alPrimerGesto(); }
+  if (quiereSonido()) { if (huboGesto) sonido(true); else if (armar) alPrimerGesto(); }
 }
 
 // Negro: ni video ni render. Es el estado de la mitad de la introduccion, el

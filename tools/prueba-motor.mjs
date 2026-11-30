@@ -32,7 +32,8 @@ global.fetch = async r => { const f = path.join(RAIZ, r.replace(/^\//,"")); retu
   ? { ok:true, status:200, json: async()=>JSON.parse(fs.readFileSync(f,"utf8")) } : { ok:false, status:404 }; };
 const fallos=[]; const ok=(c,m)=>c?console.log("  ✓ "+m):(fallos.push(m),console.log("  ✗ "+m));
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const obj = t => $$(".objetos button").find(b=>b.getAttribute("aria-label").startsWith(t));
+const SEL = ".objetos button, .punto";   // lista o plano: el contrato es el mismo
+const obj = t => $$(SEL).find(b=>b.getAttribute("aria-label").startsWith(t));
 const resolver = () => { for (const i of $$("fieldset.item input")) {
     if (i.type==="radio") { if(!document.querySelector(`input[name="${i.name}"]:checked`)) i.click(); }
     else { i.value="12"; i.dispatchEvent(new window.Event("input",{bubbles:true})); } } };
@@ -54,8 +55,8 @@ for (let i=0;i<10 && document.querySelector(".intro");i++) document.querySelecto
 
 console.log("1. La sala es una lista de objetos");
 $(".btn-primario").click();
-ok($(".objetos"), "la sala 1 muestra objetos");
-ok($$(".objetos button").length === 4, `4 objetos (hay ${$$(".objetos button").length})`);
+ok($(SEL), "la sala 1 muestra sus objetos");
+ok($$(SEL).length === 4, `4 objetos (hay ${$$(SEL).length})`);
 ok(obj("Puerta").disabled, "la puerta esta bloqueada hasta completar la verificacion");
 ok(obj("Terminal de registro"), "el terminal de registro esta presente");
 const etq = obj("Terminal de registro").getAttribute("aria-label");
@@ -65,8 +66,8 @@ console.log("\n2. Un objeto abre preguntas");
 obj("Terminal de registro").click();
 ok($(".consola-panel")?.getAttribute("aria-label") === "Terminal de registro",
    "los items salen en el panel del objeto: " + $(".consola-panel")?.getAttribute("aria-label"));
-for (let i=0;i<4 && !$(".objetos");i++){ resolver(); const b=$(".btn-primario"); if(b&&!b.disabled) b.click(); }
-ok($(".objetos"), "al terminar vuelve a la sala");
+for (let i=0;i<4 && !$(SEL);i++){ resolver(); const b=$(".btn-primario"); if(b&&!b.disabled) b.click(); }
+ok($(SEL), "al terminar vuelve a la sala");
 ok(obj("Terminal de registro").classList.contains("hecho"), "el objeto queda marcado como hecho");
 ok(!obj("Puerta").disabled, "la puerta ya esta habilitada");
 
@@ -79,8 +80,8 @@ $(".btn-primario").click();
 ok($(".sala-titulo")?.textContent === "Sala común", "la sala lleva su nombre visible: " + $(".sala-titulo")?.textContent);
 
 console.log("\n3b. Sala 2: tres objetos personales, orden de items fijo");
-ok($$(".objetos button").length === 6, `6 objetos en la sala 2 (hay ${$$(".objetos button").length})`);
-const conPreguntas = $$(".objetos button").filter(b=>b.className.includes("con-items"));
+ok($$(SEL).length === 6, `6 objetos en la sala 2 (hay ${$$(SEL).length})`);
+const conPreguntas = $$(SEL).filter(b=>b.className.includes("con-items"));
 ok(conPreguntas.length === 3, `tres objetos con preguntas (hay ${conPreguntas.length})`);
 // elegir deliberadamente en orden inverso al publicado
 obj("Arcón").click();
@@ -104,15 +105,15 @@ console.log("\n4. Contenido opcional conviviendo con objetos de preguntas");
 obj("Ventana de observación").click();
 ok($("h2")?.textContent === "Ventana de observación", "abre el contenido opcional");
 $(".btn-primario").click();
-ok($(".objetos"), "vuelve a la sala");
+ok($(SEL), "vuelve a la sala");
 
 console.log("\n5. Recorrido hasta el final");
 let g=0, esc6=false, esc7=false;
 while (g++ < 300) {
-  if ($(".objetos")) {
-    const pend = $$(".objetos button").find(b=>b.classList.contains("con-items") && !b.classList.contains("hecho") && !b.disabled);
+  if ($(SEL)) {
+    const pend = $$(SEL).find(b=>b.classList.contains("con-items") && !b.classList.contains("hecho") && !b.disabled);
     if (pend) { pend.click(); continue; }
-    const pu = $$(".objetos button").find(b=>/Puerta|Terminal de salida/.test(b.getAttribute("aria-label")));
+    const pu = $$(SEL).find(b=>/Puerta|Terminal de salida/.test(b.getAttribute("aria-label")));
     if (pu && !pu.disabled) { pu.click(); if ($(".destino")) $(".btn-primario").click(); continue; }
     break;
   }
