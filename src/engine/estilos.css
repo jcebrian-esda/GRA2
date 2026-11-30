@@ -314,15 +314,18 @@ body.en-escena #img-fondo { animation: llegar .5s ease-out both; }
   box-shadow: 0 0 0 4px rgba(10,14,20,.55);
 }
 /* Colgado de la diana y debajo, no al lado: al lado tapa el objeto vecino. */
-/* El rotulo se ancla al BORDE de la caja del objeto, no a su centro: en cosas
-   anchas o altas, colgarlo del centro lo dejaba flotando lejos de lo que
-   nombra. Se queda el fondo oscuro, sin borde ni esquinas redondeadas, y la
-   marca es un corchete de esquina: lenguaje de nave, no globo del navegador.
-   El fondo no es adorno. Sin el, el texto cae sobre lo que haya en el render y
+/* El rotulo cuelga del centro del punto, como siempre. Se probo anclarlo al
+   borde de la caja del objeto y salio peor: la caja que exporta Unity es la
+   envolvente proyectada y en el vano de la puerta mide media pantalla, asi que
+   el rotulo acababa a 400px de lo que nombra, caia dentro de la banda de
+   dialogo y tapaba al de al lado. Tres parches para no quedar peor que esto.
+   Lo que si cambia es el aspecto: fondo oscuro sin borde ni esquinas
+   redondeadas y corchete de esquina, lenguaje de nave y no globo del navegador.
+   El fondo no es adorno: sin el, el texto cae sobre lo que haya en el render y
    el contraste deja de estar garantizado. */
 .punto .rotulo {
-  position: absolute; left: 50%; top: var(--abajo);
-  transform: translate(-50%, .55rem);
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, 1rem);
   display: block;
   padding: .26rem .55rem .26rem .7rem;
   background: rgba(10,14,20,.86);
@@ -342,16 +345,11 @@ body.en-escena #img-fondo { animation: llegar .5s ease-out both; }
   font-size: .74rem; font-weight: 700;
   letter-spacing: .09em; text-transform: uppercase;
 }
-.punto.arriba .rotulo { top: auto; bottom: var(--abajo); transform: translate(-50%, -.55rem); }
-.punto.izquierda .rotulo { left: var(--abajo); top: 50%; bottom: auto; transform: translate(.55rem, -50%); }
-.punto.derecha .rotulo { left: auto; right: var(--abajo); top: 50%; bottom: auto; transform: translate(-.55rem, -50%); }
-
-/* El borde de la caja, pero no mas lejos de 70px del punto. La caja que exporta
-   Unity es la envolvente proyectada, y en cosas como el vano de la puerta mide
-   media pantalla: anclar al borde a secas mandaba el rotulo a 400px del punto
-   que nombra, que es peor que colgarlo del centro, que es lo que esto venia a
-   arreglar. Con objetos pequenos manda el borde; con los grandes, los 70px. */
-.punto { --abajo: min(100%, calc(50% + 70px)); }
+.punto.arriba .rotulo { transform: translate(-50%, calc(-100% - 1rem)); }
+.punto.izquierda .rotulo { left: auto; right: 50%; transform: translate(.6rem, 1rem); }
+.punto.izquierda.arriba .rotulo { transform: translate(.6rem, calc(-100% - 1rem)); }
+.punto.derecha .rotulo { left: 50%; right: auto; transform: translate(calc(-100% + .6rem), 1rem); }
+.punto.derecha.arriba .rotulo { transform: translate(calc(-100% + .6rem), calc(-100% - 1rem)); }
 
 .punto:hover:not([disabled]) { border-color: rgba(79,209,224,.55); background: rgba(79,209,224,.07); }
 .punto:hover:not([disabled]) .rotulo { background: rgba(14,22,32,.94); }

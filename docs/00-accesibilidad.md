@@ -230,8 +230,9 @@ Las reglas que sostienen eso:
 
 - **Los rótulos se ven siempre**, no al pasar el ratón por encima. Lo que sólo
   aparece con el puntero no existe para quien navega con teclado y obliga a
-  barrer la imagen a quien no. Un rótulo tapado por otro tampoco se ve: por eso
-  hay una pasada que los separa (ver más abajo).
+  barrer la imagen a quien no. Un rótulo tapado por otro tampoco se ve, así que
+  si alguna sala llega a tener dos que se pisen, se mueve el punto o se acorta
+  la etiqueta antes que montar una maquinaria para separarlos.
 - **El rótulo dice sólo la etiqueta**, en palabras clave. Antes llevaba una
   segunda línea con la descripción, y no ayudaba a decidir: "Siete campos de su
   expediente" no dice nada que no diga ya el nombre, y donde sí decía algo
@@ -245,14 +246,13 @@ Las reglas que sostienen eso:
 - **Las coordenadas las calcula la cámara que hizo el render**, proyectando la
   caja del objeto y recortándola contra el cuadro. A ojo serían falsas en cuanto
   se moviese un prop, y un punto mal puesto es un objeto que no se puede pulsar.
-- **Los rótulos no se tapan entre sí.** Van anclados al borde de la caja del
-  objeto, pero nunca a más de 70 px del punto: la caja que exporta Unity es la
-  envolvente proyectada, y en cosas como el vano de la puerta mide media
-  pantalla, así que anclar al borde a secas mandaba el rótulo a 400 px del punto
-  que nombra. Después de colocarlos hay dos pasadas más, ya con el tamaño real
-  en pantalla: la que sube el rótulo que caería dentro de la banda de diálogo, y
-  la que separa en vertical los que chocan entre sí. Comprobado en las cuatro
-  salas y a tres tamaños de ventana: 19 rótulos, cero solapes.
+- **El rótulo cuelga del centro del punto.** Se probó anclarlo al borde de la
+  caja del objeto y salió peor: la caja que exporta Unity es la envolvente
+  proyectada y en el vano de la puerta mide media pantalla, así que el rótulo
+  acababa a 400 px de lo que nombra, caía dentro de la banda de diálogo y
+  tapaba al de al lado. Hicieron falta tres parches para que no quedara peor
+  que colgarlo del centro, que es señal de que el cambio no hacía falta. Queda
+  anotado para no repetirlo.
 - **Ningún objeto puede quedarse sin punto.** Si lo hace, aparece en una lista
   debajo del plano, y hay una prueba de cobertura que lo detecta antes. Pasó una
   vez con la ventanilla del camarote, que caía fuera de cuadro.

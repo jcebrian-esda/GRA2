@@ -186,55 +186,6 @@ function colocarPuntos(capa) {
     b.style.top = (y0 + parseFloat(b.dataset.y) * h) + "px";
     b.style.width = Math.max(44, parseFloat(b.dataset.ancho) * w) + "px";
     b.style.height = Math.max(44, parseFloat(b.dataset.alto) * h) + "px";
-    b.classList.remove("arriba");
-    if (parseFloat(b.dataset.y) > 0.66) b.classList.add("arriba");
-  }
-  // Segunda pasada, ya con el tamano real: el rotulo que caeria dentro de la
-  // banda de dialogo se pasa arriba del objeto. La banda ocupa el ultimo
-  // tercio y se traga el texto que entra en su degradado; por posicion
-  // relativa no se puede saber, porque depende de cuanto mide el rotulo.
-  const suelo = vh - Math.max(170, vh * 0.26);
-  for (const b of capa.children) {
-    const r = b.querySelector(".rotulo");
-    if (r && !b.classList.contains("arriba") && r.getBoundingClientRect().bottom > suelo)
-      b.classList.add("arriba");
-  }
-  separarRotulos(capa, suelo);
-}
-
-// Tercera pasada: dos rotulos que se tapan dejan uno ilegible, y la regla es
-// que se vean siempre. Se recorren de arriba abajo y al que choca se le da un
-// empujon en vertical, el minimo para despejarlo. Greedy y suficiente: son
-// cuatro o cinco por sala, no un atlas.
-function separarRotulos(capa, suelo) {
-  const fichas = [...capa.children]
-    .map(b => ({ b, r: b.querySelector(".rotulo") }))
-    .filter(f => f.r);
-  for (const f of fichas) f.r.style.marginTop = f.r.style.marginBottom = "";
-  fichas.sort((a, z) => a.r.getBoundingClientRect().top - z.r.getBoundingClientRect().top);
-
-  const puestos = [];
-  for (const f of fichas) {
-    let caja = f.r.getBoundingClientRect();
-    let empuje = 0;
-    for (let i = 0; i < 6; i++) {
-      const choca = puestos.find(c => !(caja.right < c.left || caja.left > c.right
-                                     || caja.bottom < c.top || caja.top > c.bottom));
-      if (!choca) break;
-      empuje += (choca.bottom - caja.top) + 6;
-      if (empuje > 160) { empuje = 0; break; }   // mejor solapado que a la deriva
-      const arriba = f.b.classList.contains("arriba");
-      f.r.style[arriba ? "marginBottom" : "marginTop"] = empuje + "px";
-      caja = f.r.getBoundingClientRect();
-      // Empujar hacia abajo no puede meterlo en la banda.
-      if (!arriba && caja.bottom > suelo) {
-        f.r.style.marginTop = "";
-        f.b.classList.add("arriba");
-        caja = f.r.getBoundingClientRect();
-        empuje = 0;
-      }
-    }
-    puestos.push(f.r.getBoundingClientRect());
   }
 }
 
