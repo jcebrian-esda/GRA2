@@ -33,6 +33,8 @@ console.log("Experiencia laboral: anios y meses");
 // atravesar menu y consentimiento
 $$(".menu .btn").find(b=>b.textContent==="Jugar").click();
 document.getElementById("cons-acepto").click();
+// atravesar la introduccion narrativa
+for (let i=0;i<10 && document.querySelector(".intro");i++) document.querySelector("#contenido .btn-primario").click();
 $(".btn-primario").click();          // continuar tras la apertura
 // la ficha vive dentro de un objeto de la sala, no en una pantalla suelta
 $$(".objetos button").find(b=>b.className.includes("con-items")).click();

@@ -98,6 +98,14 @@ export function video() {
   if (quiereSonido()) sonido(true);           // y si el navegador deja, suena
 }
 
+// Negro: ni video ni render. Es el estado de la mitad de la introduccion, el
+// mismo fundido a negro que hacia VASSIP entre bloques de slides.
+export function negro() {
+  const v = $("video-fondo"), img = $("img-fondo");
+  if (v) { bajar(v, true); v.hidden = true; }
+  if (img) { img.hidden = true; img.removeAttribute("src"); }
+}
+
 export function imagen(src) {
   const v = $("video-fondo"), img = $("img-fondo");
   if (v) { bajar(v, true); v.hidden = true; }

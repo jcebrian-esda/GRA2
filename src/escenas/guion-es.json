@@ -18,6 +18,47 @@
     "nuevo": "escrita para esta versión"
   },
   "secuencias": {
+    "introduccion": {
+      "nota": "Entre pulsar jugar y la primera sala. En VASSIP habia una introduccion y sin ella el arranque es brusco: se pasa del menu a la IA hablando. Situa, no explica: el porque del viaje se reparte en los registros opcionales, como dice trasfondo.nota, y contarlo aqui dejaria esos registros sin razon de ser.",
+      "escapable": true,
+      "slides": [
+        {
+          "id": "in01",
+          "fondo": "video",
+          "origen": "nuevo",
+          "lineas": [
+            "Este viaje empezó hace mucho más tiempo del que cabe en una vida.",
+            "Por eso la tripulación duerme."
+          ]
+        },
+        {
+          "id": "in02",
+          "fondo": "video",
+          "origen": "nuevo",
+          "lineas": [
+            "Usted lleva dormido desde entonces.",
+            "Su cápsula acaba de abrirse."
+          ]
+        },
+        {
+          "id": "in03",
+          "fondo": "negro",
+          "origen": "nuevo",
+          "lineas": [
+            "La nave ha seguido su curso todo este tiempo.",
+            "Nadie ha tenido que gobernarla."
+          ]
+        },
+        {
+          "id": "in04",
+          "fondo": "negro",
+          "origen": "nuevo",
+          "lineas": [
+            "Algo ha cambiado mientras dormía."
+          ]
+        }
+      ]
+    },
     "apertura": {
       "sala": 0,
       "lineas": [

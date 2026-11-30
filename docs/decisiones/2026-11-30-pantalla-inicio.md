@@ -77,3 +77,53 @@ Revisar esto destapó tres cosas que no tenían que ver con el menú:
    cambiado por efectos personales, y `prueba-duracion` entraba a los ítems como
    si estuvieran en una pantalla suelta y no dentro de un objeto de la sala. Por
    eso ahora hay un `tools/pruebas.sh` que las lanza las cuatro.
+
+---
+
+# Addendum: la introducción narrativa
+
+Jorge, el mismo día, después de ver la pantalla nueva:
+
+> *"me refiero a que el inicio del juego es muy brusco: un video y un texto de
+> la IA de abordo. Antes, en VASSIP, es un video con los botones. Y una vez le
+> das a JUGAR te introducen la narrativa del juego."*
+
+El problema no era el menú sino lo que venía después: del menú se caía
+directamente en la IA hablando, sin nada en medio.
+
+VASSIP tenía un `IntroController` con cuatro diapositivas, efecto de máquina de
+escribir, fundido a negro en la mitad y fundido final antes de cargar la escena
+de juego. Esa estructura es la que faltaba.
+
+## Lo que se ha montado
+
+Cuatro diapositivas entre el consentimiento y la primera sala:
+
+| # | Fondo | Qué dice |
+|---|---|---|
+| 1 | el vídeo del menú | el viaje dura más que una vida, por eso se duerme |
+| 2 | el vídeo del menú | usted lleva dormido desde entonces, su cápsula acaba de abrirse |
+| 3 | negro | la nave ha seguido su curso, nadie ha tenido que gobernarla |
+| 4 | negro | algo ha cambiado mientras dormía |
+
+Y de ahí se entra al render del módulo de criogenización, donde ya habla la IA.
+El arco completo es: nave en el espacio, negro, despertar dentro.
+
+## Dos diferencias con VASSIP, las dos por accesibilidad
+
+**El texto aparece entero**, no letra a letra. El efecto de máquina de escribir
+impide que un lector de pantalla lea el texto, porque el nodo cambia mientras lo
+está leyendo.
+
+**Avanza el participante, no un temporizador.** Ninguna pantalla de este juego
+tiene límite de tiempo, y esta no iba a ser la excepción. El ritmo lo dan los
+fundidos. Siempre hay un botón de saltar la introducción.
+
+## Lo que la introducción no cuenta
+
+No dice por qué salió la nave. El guion ya decía, en `trasfondo.nota`, que el
+contexto del mundo *"no se cuenta de golpe: se reparte en los registros
+opcionales"*. Contarlo aquí dejaría esos registros sin razón de ser, y cuántos
+registros abre cada participante es una de las variables que se recogen. La
+introducción sitúa; el porqué sigue estando en los diarios de a bordo. Hay una
+prueba que lo comprueba.

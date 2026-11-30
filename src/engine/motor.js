@@ -24,7 +24,8 @@ const SALAS = () => Object.keys(GUION.salas);
 const bloque = id => BANCO.bloques.find(b => b.id === id);
 const sec = k => GUION.secuencias[k];
 
-let fase = "inicio";     // inicio | apertura | sala | cierre
+let fase = "inicio";     // inicio | intro | apertura | sala | cierre
+let slide = 0;           // diapositiva de la introduccion
 let iSala = 0;           // índice en SALAS()
 let tramoPendiente = 0;  // siguiente tramo sin consumir de la sala
 let objetoActivo = null; // objeto cuyas preguntas se están respondiendo
@@ -43,7 +44,10 @@ function responder(id, valor) {
   S.respuestas[id] = valor;
   S.tiempos[id] = Date.now() - (tIni[id] || Date.now());
   alm.guardar(S);
-  const btn = document.querySelector(".btn-primario");
+  // Acotado al contenido: fuera de el hay otro .btn-primario, el de aceptar el
+  // consentimiento, y un querySelector suelto lo alcanza cuando la pantalla de
+  // turno no tiene boton propio.
+  const btn = document.querySelector("#contenido .btn-primario");
   if (btn) btn.disabled = !pantallaCompleta();
 }
 
@@ -69,6 +73,46 @@ function objetosCompletados(s) {
 }
 
 // --- Pantallas ---
+
+// --- Introduccion ---
+//
+// Entre pulsar jugar y la primera sala. Sin esto se pasa del menu a la IA
+// hablando, que es brusco: VASSIP metia aqui una introduccion con fundidos.
+//
+// Dos diferencias con aquella, las dos por accesibilidad: el texto aparece
+// entero en vez de escribirse letra a letra, porque el efecto de maquina de
+// escribir impide que un lector de pantalla lo lea; y avanza el participante,
+// no un temporizador, porque ninguna pantalla de este juego tiene limite de
+// tiempo. El ritmo lo dan los fundidos, no el reloj.
+function pintarIntro() {
+  const seq = sec("introduccion");
+  const s = seq.slides[slide];
+
+  if (s.fondo === "negro") esc.negro(); else esc.video();
+
+  v.limpiar();
+  const banda = v.el("div", { class: "intro-banda" },
+    s.lineas.map(l => v.el("p", { texto: l })));
+  const acciones = [{
+    texto: slide + 1 < seq.slides.length ? "Continuar" : "Entrar en la nave",
+    primario: true,
+    accion: () => { slide++; if (slide < seq.slides.length) pintarIntro(); else entrarEnLaNave(); }
+  }];
+  if (seq.escapable !== false && slide + 1 < seq.slides.length)
+    acciones.push({ texto: "Saltar la introducción", accion: entrarEnLaNave });
+
+  v.contenido().append(v.el("div", { class: "intro" }, [
+    v.el("div", { class: "intro-pie" }, [banda, v.botones(acciones)])
+  ]));
+  v.progreso("");
+  v.foco();
+}
+
+function entrarEnLaNave() {
+  slide = 0;
+  fase = "apertura";
+  pintar();
+}
 
 function pintarApertura() {
   fondoDeSala();
@@ -237,7 +281,7 @@ function pintarCierre() {
 }
 
 async function finalizar() {
-  const btn = document.querySelector(".btn-primario");
+  const btn = document.querySelector("#contenido .btn-primario");
   btn.disabled = true; btn.textContent = "Enviando...";
   const r = await alm.enviar(S, CFG);
   v.limpiar();
@@ -282,7 +326,8 @@ function empezarDeNuevo() {
     S.objetos_hechos = []; S.objetos_con_items = [];
     S.orden_objetos = []; S.salas_vistas = []; S.tramoDeObjeto = {};
     iSala = 0; tramoPendiente = 0; objetoActivo = null; pantallaObjeto = 0;
-    fase = "apertura";
+    slide = 0;
+    fase = "intro";
     pintar();
   });
 }
@@ -302,6 +347,7 @@ function menu() {
 
 function pintar() {
   if (fase === "inicio") return menu();
+  if (fase === "intro") { document.body.dataset.fase = "intro"; return pintarIntro(); }
   document.body.dataset.fase = "juego";
   if (fase === "apertura") return pintarApertura();
   if (fase === "cierre")   { esc.imagen(null); return pintarCierre(); }

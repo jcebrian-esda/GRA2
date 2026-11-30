@@ -343,6 +343,40 @@ fieldset.item legend {
 .btn-sonido .glifo { color: var(--acento); }
 .btn-sonido[aria-pressed="false"] .glifo { color: var(--texto-2); }
 
+/* --- Introducción ---
+   La banda de texto abajo es la de VASSIP: ocupa el tercio inferior, a todo lo
+   ancho, sobre el vídeo o sobre negro. El fundido entre diapositivas es lo que
+   da el ritmo, porque aquí no hay temporizador: avanza el participante. */
+body[data-fase="intro"] .barra { display: none; }
+body[data-fase="intro"] .principal {
+  max-width: none; padding: 0; background: none; min-height: 100vh;
+}
+body[data-fase="intro"] .velo { background: rgba(10,14,20,0.55); }
+
+.intro {
+  min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: flex-end;
+}
+/* El degradado llega hasta el borde inferior y se lleva dentro los botones: si
+   se corta antes, asoma una franja de vídeo por debajo. */
+.intro-pie {
+  background: linear-gradient(180deg, rgba(10,14,20,0) 0%, rgba(10,14,20,0.90) 26%, rgba(10,14,20,0.97) 55%, rgba(10,14,20,0.97) 100%);
+  padding: 6rem 1.5rem 3rem;
+}
+.intro-banda { padding: 0; }
+.intro-banda p {
+  max-width: 42rem; margin: 0 auto .6rem;
+  font-size: clamp(1.15rem, 2.1vw, 1.5rem);
+  line-height: 1.5; text-align: center; text-wrap: balance;
+}
+.intro-banda p:last-child { margin-bottom: 0; }
+.intro .acciones { justify-content: center; margin-top: 1.75rem; }
+
+/* El fundido es decoración y se apaga con movimiento reducido, como todo lo
+   demás: la regla general de más abajo ya anula las animaciones. */
+.intro-pie { animation: entrar .5s ease-out both; }
+@keyframes entrar { from { opacity: 0; } to { opacity: 1; } }
+
 /* Cómo se juega y créditos: sustituyen a la columna sin cortar el vídeo */
 .panel-inicio {
   max-width: 46rem; margin: 0 auto;

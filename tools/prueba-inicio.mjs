@@ -77,6 +77,7 @@ const ct = $("#cons-texto").textContent;
 ok(ct.includes("quince y veinte minutos"), "dice cuanto dura");
 ok(ct.includes("seudonimizada"), "explica el tratamiento de datos");
 ok(ct.includes("PI23/559"), "cita la aprobacion etica");
+ok(!/\bnull\b|\bundefined\b/.test(ct), "no imprime null ni undefined en el consentimiento");
 $("#cons-no").click();
 ok(document.body.textContent.includes("No se ha guardado"), "rechazar no guarda nada");
 console.log(fallos.length?`\nFALLOS: ${fallos.length}`:"\nTodo correcto.");

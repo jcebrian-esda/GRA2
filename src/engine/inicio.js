@@ -145,7 +145,10 @@ export function pedirConsentimiento(config, onAcepta) {
   const d = document.getElementById("consentimiento");
   const c = config.creditos || {};
   const cuerpo = document.getElementById("cons-texto");
-  cuerpo.replaceChildren(
+  // replaceChildren convierte null en el texto "null". En el consentimiento
+  // informado eso salia impreso en pantalla, debajo de la referencia del CEICA.
+  const sinVacios = (...hijos) => cuerpo.replaceChildren(...hijos.filter(Boolean));
+  sinVacios(
     v.el("p", { texto: "Vas a participar en un estudio de investigación sobre instrumentos de evaluación presentados en formato de juego." }),
     v.el("p", { texto: "Se te pedirá información sobre tu situación laboral y responderás a tres cuestionarios. Dura entre quince y veinte minutos." }),
     v.el("p", { texto: "Tus respuestas se tratan de forma seudonimizada: se guardan junto a tu identificador de participante, nunca junto a tu nombre." }),

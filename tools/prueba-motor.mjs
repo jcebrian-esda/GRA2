@@ -45,6 +45,8 @@ await new Promise(r=>setTimeout(r,150));
 // atravesar menu y consentimiento
 $$(".menu .btn").find(b=>b.textContent==="Jugar").click();
 document.getElementById("cons-acepto").click();
+// atravesar la introduccion narrativa
+for (let i=0;i<10 && document.querySelector(".intro");i++) document.querySelector("#contenido .btn-primario").click();
 
 console.log("1. La sala es una lista de objetos");
 $(".btn-primario").click();
