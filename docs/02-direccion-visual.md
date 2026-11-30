@@ -201,6 +201,32 @@ Dos reglas duras:
 Ningún ciclo baja de 4 s, muy lejos del umbral de tres destellos por segundo de
 la 2.3.1.
 
+### El peso de la página es una variable del estudio (2026-11-30)
+
+El conjunto de renders pesaba **42,8 MB** en PNG. Eso es lo que se descarga
+entero quien juegue entero, y no se había medido nunca.
+
+No es una cuestión de pulcritud. Quien juega con datos móviles o con mala
+conexión no abandona al azar, y el abandono sesga la muestra justo en la
+comparación que el estudio quiere hacer. El peso de la página es, por tanto,
+una variable del diseño experimental y no sólo de la experiencia.
+
+En **WebP de calidad 92** el mismo conjunto pesa **2,4 MB**: dieciocho veces
+menos. Comprobado que no introduce bandas en las zonas oscuras, que es donde un
+formato con pérdida suele romperse, ampliando el brillo por cinco y comparando
+recortes. WebP lo entienden todos los navegadores actuales.
+
+El circuito: Unity renderiza PNG, porque es lo que sabe escribir;
+`tools/comprimir.py` los pasa a WebP; el repositorio versiona sólo los WebP y
+los PNG quedan ignorados como intermedios regenerables. **El exportador de Unity
+escribe en el JSON la ruta servida (`.webp`), no la que renderiza.**
+
+Había dos sitios más donde la extensión estaba escrita a mano y que habrían
+dejado los pasillos en negro sin dar ningún error: la derivación del tránsito en
+`motor.js` y la misma derivación en `prueba-planos`. De ahí `prueba-imagenes`,
+que comprueba que toda imagen referenciada existe en el disco y que ninguna ruta
+sigue apuntando a PNG.
+
 ### Trampa del flujo de trabajo con Unity
 
 Editar `GRA2_Planos.cs` y lanzar el menú **en el mismo momento** renderiza con
