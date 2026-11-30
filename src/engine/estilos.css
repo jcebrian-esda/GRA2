@@ -598,3 +598,28 @@ body[data-fase="inicio"] #contenido > .panel-inicio { margin-top: 6vh; margin-bo
 .creditos ul { margin: 0 0 .5rem; padding-left: 1.2rem; }
 .creditos li { margin-bottom: .35rem; }
 .creditos .cita { color: var(--texto-2); font-size: .9em; }
+
+
+/* --- luz en movimiento ---
+   Va por encima del render y en modo screen, asi que suma luz en vez de tapar:
+   no baja el contraste de nada que haya debajo. Ningun ciclo baja de 4 s, muy
+   lejos del umbral de tres destellos por segundo de la 2.3.1. */
+
+.escena .luz {
+  position: absolute; inset: 0; z-index: 1;
+  pointer-events: none; opacity: 0;
+  mix-blend-mode: screen;
+  background: radial-gradient(circle at var(--luz-x, 50%) var(--luz-y, 50%),
+              rgba(150, 215, 240, .50), rgba(120, 190, 225, .16) 38%, transparent 68%);
+}
+.escena .luz.viaje    { animation: luz-viaje .62s ease-in forwards; }
+.escena .luz.llegada  { animation: luz-llegada .75s ease-out forwards; }
+.escena .luz.ambiente { animation: luz-ambiente 9s ease-in-out infinite; }
+
+@keyframes luz-viaje    { from { opacity: 0; } to { opacity: .85; } }
+@keyframes luz-llegada  { from { opacity: .8; } to { opacity: 0; } }
+@keyframes luz-ambiente { 0%, 100% { opacity: .05; } 50% { opacity: .17; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .escena .luz { animation: none !important; opacity: 0 !important; }
+}

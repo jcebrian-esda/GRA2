@@ -161,9 +161,46 @@ function encender() {
 // menu y de la introduccion, no de la nave.
 // El viaje hacia un objeto: la escena entera se acerca al punto pulsado. Lo
 // hace la escena porque la escena ES la pantalla.
+// --- luz ---
+//
+// La luz de las salas esta cocida en el render: Unity ya la puso. Esto es solo
+// la luz que se mueve, que un PNG no puede tener. Son tres y ninguna es
+// decoracion suelta:
+//   viaje     la lampara barre hacia donde vas, mientras te acercas
+//   llegada   se asienta al llegar, como un foco que termina de encender
+//   ambiente  deriva lentisima, para que la nave no parezca una foto
+//
+// Dos reglas duras. Con movimiento reducido no se enciende ninguna. Y ninguna
+// puede estar viva detras de un item: si la luz cambia mientras alguien lee un
+// enunciado y elige una opcion, las condiciones de lectura dejan de ser las
+// mismas para todos, y esa es justo la diferencia que el estudio mide. Ver
+// docs/02-direccion-visual.md.
+
+function capaLuz() {
+  const e = $("escena");
+  if (!e) return null;
+  let l = e.querySelector(".luz");
+  if (!l) { l = document.createElement("div"); l.className = "luz"; l.setAttribute("aria-hidden", "true"); e.appendChild(l); }
+  return l;
+}
+
+export function luz(modo, x, y) {
+  const l = capaLuz();
+  if (!l) return;
+  l.classList.remove("viaje", "llegada", "ambiente");
+  if (!modo || sinMovimiento()) return;
+  if (x != null) l.style.setProperty("--luz-x", (x * 100).toFixed(2) + "%");
+  if (y != null) l.style.setProperty("--luz-y", (y * 100).toFixed(2) + "%");
+  void l.offsetWidth;
+  l.classList.add(modo);
+}
+
+export function apagarLuz() { luz(null); }
+
 export function viajar(x, y) {
   const e = $("escena");
   if (!e) return;
+  luz("viaje", x, y);
   e.style.setProperty("--hacia-x", (x * 100).toFixed(2) + "%");
   e.style.setProperty("--hacia-y", (y * 100).toFixed(2) + "%");
   e.classList.remove("viajando");
@@ -179,6 +216,7 @@ export function imagen(src) {
   if (v) { v.hidden = true; v.pause?.(); }
   if (m && !m.paused) bajar(m, true);
   if (!img) return;
+  apagarLuz();            // cada pantalla enciende la suya, si le toca
   if (!src) { img.hidden = true; img.removeAttribute("src"); return; }
   img.src = src;
   img.hidden = false;

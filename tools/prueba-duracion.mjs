@@ -44,7 +44,11 @@ document.getElementById("cons-acepto").click();
 for (let i=0;i<10 && document.querySelector(".intro");i++) document.querySelector("#contenido .btn-primario").click();
 $(".btn-primario").click();          // continuar tras la apertura
 // la ficha vive dentro de un objeto de la sala, no en una pantalla suelta
-$$(".objetos button").find(b=>b.className.includes("con-items")).click();
+// Los objetos son puntos sobre el plano desde que el juego va a pantalla
+// completa; .objetos es el reparto de respaldo, que esta sala ya no usa.
+const obj = $$(".punto, .objetos button").find(b=>b.className.includes("con-items"));
+ok(obj, "hay un objeto con preguntas en la sala");
+obj.click();
 // avanzar hasta el tramo 3 de la ficha, donde esta la duracion
 for (let i=0;i<4 && !$(".campos");i++){
   for (const inp of $$("fieldset.item input")) {

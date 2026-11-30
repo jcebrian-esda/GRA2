@@ -165,6 +165,7 @@ function pintarSala() {
   const puntos = puntosDeSala();
   document.body.classList.toggle("en-escena", !!puntos);
   if (puntos) {
+    esc.luz("ambiente", 0.5, 0.42);
     c.append(v.puntosDelPlano(objetos, puntos, elegir));
     if (dicho) c.append(v.banda(dicho));
   } else {
@@ -229,6 +230,7 @@ function pintarPantallaItems() {
 
   const cerca = cercaDe(o);
   esc.imagen(cerca || s.fondo || null);
+  if (pantallaObjeto === 0 && cerca) esc.luz("llegada", 0.5, 0.5); else esc.apagarLuz();
   document.body.classList.toggle("en-escena", !!cerca);
   v.limpiar();
   const c = v.contenido();
@@ -287,6 +289,7 @@ function abrirContenido(o) {
   alm.guardar(S);
   const cerca = cercaDe(o);
   esc.imagen(cerca || salaActual().fondo || null);
+  if (cerca) esc.luz("llegada", 0.5, 0.5); else esc.apagarLuz();
   document.body.classList.toggle("en-escena", !!cerca);
   v.limpiar();
   v.contenido().append(

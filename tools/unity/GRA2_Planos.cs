@@ -145,7 +145,7 @@ public static class GRA2_Planos
         tm.mode.Override(TonemappingMode.ACES);
 
         var ca = perfil.Add<ColorAdjustments>(true);
-        ca.postExposure.Override(0.05f);    // +0.25 salia plano, -0.65 con niebla salia negro
+        ca.postExposure.Override(0.32f);    // sube el conjunto; el suelo lo sube el ambiente, no esto
         ca.contrast.Override(16f);
         ca.saturation.Override(-6f);
 
@@ -155,7 +155,7 @@ public static class GRA2_Planos
         bl.scatter.Override(0.68f);
 
         var vi = perfil.Add<Vignette>(true);
-        vi.intensity.Override(0.38f);
+        vi.intensity.Override(0.20f);   // 0.38 hundia justo las esquinas donde van los rotulos
         vi.smoothness.Override(0.45f);
 
         var fg = perfil.Add<FilmGrain>(true);
@@ -231,18 +231,27 @@ public static class GRA2_Planos
         Luz("Luz_Vano", LightType.Spot, new Vector3(4, 2.2f, 13), new Vector3(14, 180, 0),
             new Color(0.60f, 0.80f, 0.95f), 20f, 16f, 95f, true, raiz);
         Luz("Relleno", LightType.Directional, Vector3.zero, new Vector3(50, -160, 0),
-            new Color(0.20f, 0.26f, 0.38f), 0.06f, 10f, 30f, false, raiz);
+            new Color(0.20f, 0.26f, 0.38f), 1.10f, 10f, 30f, false, raiz);
+        Luz("Contra", LightType.Directional, Vector3.zero, new Vector3(35, 25, 0),
+            new Color(0.16f, 0.21f, 0.33f), 0.50f, 10f, 30f, false, raiz);
         Luz("Luz_Umbral", LightType.Point, new Vector3(4, 1.5f, 10.9f), Vector3.zero,
             new Color(0.58f, 0.80f, 0.96f), 5f, 6.5f, 30f, false, raiz);
         if (alarma)
             Luz("Alarma_Ambar", LightType.Point, new Vector3(-1.2f, 2.35f, 6), Vector3.zero,
                 new Color(0.96f, 0.60f, 0.14f), 1.1f, 4.2f, 30f, false, raiz);
+
+        // Plafones. El tercio de arriba del cuadro salia negro: el techo esta
+        // construido, pero ninguna luz le daba. Y un pasillo sin ninguna luz a
+        // la vista no se lee como un pasillo, se lee como un error.
+        foreach (int z in new[] { 0, 4, 8, 12, 16 })
+            Luz("Plafon_" + z, LightType.Point, new Vector3(z > 8 ? 4f : 2f, 2.86f, z),
+                Vector3.zero, new Color(0.62f, 0.78f, 0.94f), 1.6f, 5.2f, 30f, false, raiz);
     }
 
     // Lo mas brillante del cuadro tiene que ser aquello a lo que quieres que
     // mire el participante. Esto es esa luz: estrecha, sobre el objeto que
     // abre las preguntas.
-    static void Atencion(Vector3 sobre, float intensidad = 9f)
+    static void Atencion(Vector3 sobre, float intensidad = 14f)
     {
         var raiz = GameObject.Find("Luces").transform;
         var go = new GameObject("Atencion");
@@ -415,10 +424,10 @@ public static class GRA2_Planos
             var raiz = Casco(p.ventanaDer, p.ventanaIzq, p.celdaVentana == 0 ? 4 : p.celdaVentana);
             p.contenido(raiz);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.05f, 0.062f, 0.085f);
+            RenderSettings.ambientLight = new Color(0.225f, 0.265f, 0.335f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Exponential;
-            RenderSettings.fogDensity = 0.010f;   // 0.028 se comia el plano entero
+            RenderSettings.fogDensity = 0.008f;   // 0.028 se comia el plano entero
             RenderSettings.fogColor = new Color(0.04f, 0.055f, 0.08f);
             Luces(p.clavePos, p.claveGiro, p.alarma);
             Atencion(p.atencion);
@@ -578,7 +587,19 @@ public static class GRA2_Planos
         pos.y = Mathf.Clamp(destino.y + 0.35f, 1.1f, 2.0f);
         cam.transform.position = pos;
         cam.transform.LookAt(destino);
+
+        var foco = new GameObject("Luz_Inspeccion");
+        foco.transform.position = pos + Vector3.up * 0.9f
+                                + cam.transform.right * 0.7f - dir * 0.2f;
+        foco.transform.LookAt(destino);
+        var li = foco.AddComponent<Light>();
+        li.type = LightType.Spot; li.color = new Color(0.72f, 0.88f, 0.98f);
+        li.intensity = 13f; li.range = d + 3f;
+        li.spotAngle = 58f; li.innerSpotAngle = 16f;
+        li.shadows = LightShadows.Soft;
+
         Render(NombreCerca(p.png, id));
+        Object.DestroyImmediate(foco);
     }
 
     // El plano de transito: lo que se ve al cruzar la puerta, desde dentro del

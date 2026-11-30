@@ -145,6 +145,70 @@ juzgar la iluminación, no el acabado que se pone al final.
 en el plano del criopod: con la clave apuntada al suelo, la zona más luminosa era
 el centro vacío de la sala. La jerarquía de luz es jerarquía de atención.
 
+### El suelo de luz, medido (2026-11-30)
+
+"Oscuro" y "sin luz" no son lo mismo y la diferencia se mide. En los primeros
+planos el 90 % de los píxeles estaba por debajo de 26 sobre 255 y la mediana del
+camarote era **3**: eso no era ambiente, era una sala sin iluminar. Ahora la
+mediana global ronda 36 y el porcentaje bajo 26 ha pasado del 85 % al 43 %.
+
+Lo que lo arregló no fue subir la exposición, que aplana lo que ya estaba claro,
+sino subir el suelo:
+
+- Ambiente de (0.05, 0.062, 0.085) a **(0.225, 0.265, 0.335)**.
+- El relleno direccional estaba a **0.06**, que es decorativo, no ilumina nada:
+  a 1.10. Y un contra por el lado opuesto a 0.50, porque la mitad del plano que
+  no toca la clave se quedaba negra.
+- Plafones de techo en z = 0, 4, 8, 12, 16. El tercio superior salía negro con
+  un techo construido pero sin ninguna luz que le diera; y un pasillo sin
+  ninguna luz a la vista no se lee como un pasillo, se lee como un error.
+- Viñeta de 0.38 a **0.20**: hundía justo las esquinas donde se apoyan los
+  rótulos de los objetos.
+- La luz de atención sube de 9 a 14. Si sube el suelo y ella no, deja de ser lo
+  más brillante del cuadro, que es su única razón de existir.
+
+**Luz de inspección.** El primer plano de un objeto heredaba la luz de la sala,
+pensada para otro objeto, así que el que importaba salía a oscuras: la taza
+tenía el 93 % de píxeles bajo 26. Ahora cada primer plano se renderiza con un
+foco propio sobre lo que se está mirando, creado y destruido para ese render.
+
+Se mide con Pillow sobre `assets/render/*.png`: media, mediana y proporción de
+píxeles bajo 26. Así la discusión es sobre números y no sobre gustos.
+
+### Luz en movimiento, y dónde no puede haberla
+
+La luz de las salas está cocida en el PNG. Encima va una capa (`.escena .luz`,
+en modo `screen`, así que suma luz y no baja el contraste de nada) con tres
+estados y ninguno es decoración suelta:
+
+| estado | cuándo | qué hace |
+|---|---|---|
+| `viaje` | mientras el jugador se acerca a un objeto | la lámpara barre hacia donde va |
+| `llegada` | al abrir un contenido | se asienta, como un foco que termina de encender |
+| `ambiente` | en la sala, sin nada abierto | deriva lentísima, para que la nave no parezca una foto |
+
+Dos reglas duras:
+
+1. **Con movimiento reducido no se enciende ninguna.** Ni por ajuste del juego
+   ni por `prefers-reduced-motion`.
+2. **Detrás de un ítem no hay luz viva.** Si la luz cambia mientras alguien lee
+   un enunciado y elige una opción, las condiciones de lectura dejan de ser las
+   mismas para todos, y esa es justo la diferencia que el estudio mide. Por eso
+   `llegada` solo se lanza si la pantalla a la que se llega **no** trae ítems;
+   cuando los trae, el primer plano ya viene con su foco puesto desde Unity y la
+   llegada se lee igual, solo que quieta.
+
+Ningún ciclo baja de 4 s, muy lejos del umbral de tres destellos por segundo de
+la 2.3.1.
+
+### Trampa del flujo de trabajo con Unity
+
+Editar `GRA2_Planos.cs` y lanzar el menú **en el mismo momento** renderiza con
+el código anterior, y como los PNG salen idénticos parece que el cambio no hizo
+nada. Hay que esperar a que Unity recompile: mirar que `codeLoadCount` haya
+subido en el estado del editor. Con el tic automático activado, el editor
+recompila sin tener que ponerlo en primer plano.
+
 ## Restricción nueva: los objetos tienen que verse
 
 Decidido el 2026-11-29. Los ítems se abren al interactuar con objetos de la sala,
