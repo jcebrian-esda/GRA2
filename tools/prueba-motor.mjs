@@ -24,7 +24,10 @@ global.window = window; global.document = window.document;
 Object.defineProperty(global,"navigator",{value:window.navigator,configurable:true});
 Object.defineProperty(global,"location",{value:window.location,configurable:true});
 Object.defineProperty(global,"crypto",{value:{randomUUID:()=>"t"},configurable:true});
-global.matchMedia = () => ({ matches:false, addEventListener(){} });
+// Movimiento reducido: sin el, cada objeto tarda medio segundo en abrirse por
+// el desplazamiento, y esta prueba recorre el juego entero. El camino que se
+// comprueba aqui es el mismo; lo que no se comprueba es la animacion.
+global.matchMedia = () => ({ matches:true, addEventListener(){} });
 const store = {};
 global.localStorage = { getItem:k=>store[k]??null, setItem:(k,v)=>store[k]=v, removeItem:k=>delete store[k] };
 window.HTMLDialogElement.prototype.showModal=function(){this.open=true}; window.HTMLDialogElement.prototype.close=function(){this.open=false};

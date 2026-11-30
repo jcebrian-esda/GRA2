@@ -25,6 +25,8 @@ for (const [clave, sala] of Object.entries(guion.salas)) {
     const q = p[o.id]; if (!q) continue;
     ok(q.x > 0.02 && q.x < 0.98 && q.y > 0.02 && q.y < 0.98,
        `${clave}/${o.id} cae dentro del cuadro (${q.x.toFixed(2)}, ${q.y.toFixed(2)})`);
+    ok(!!q.cerca && fs.existsSync(path.join(RAIZ, q.cerca)),
+       `${clave}/${o.id} tiene a donde llegar al acercarse`);
   }
 }
 console.log(fallos.length ? `\nFALLOS: ${fallos.length}` : "\nTodo correcto.");

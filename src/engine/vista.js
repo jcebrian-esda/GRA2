@@ -208,6 +208,14 @@ export function planoDeSala(sala, objetos, puntos, alElegir) {
   return marco;
 }
 
+// A donde se llega despues de acercarse a un objeto. Es el mismo sitio visto
+// desde delante: la camara ha viajado hasta ahi.
+export function planoCerca(src) {
+  return el("div", { class: "plano plano-cerca" }, [
+    el("img", { src, alt: "", class: "plano-img" })
+  ]);
+}
+
 // Los objetos de una sala, en lista. Es el respaldo cuando una sala todavía no
 // tiene plano. Son botones reales: el tabulador los recorre y el nombre
 // accesible dice qué son, qué contienen y si ya se han visitado. Eso es lo que

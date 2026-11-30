@@ -1,4 +1,4 @@
-// Prueba del video de inicio y su sonido.
+// Prueba del video de inicio y su musica.
 //
 //   node tools/prueba-sonido.mjs
 //
@@ -7,9 +7,10 @@
 //
 // Fija dos fallos reales:
 //   1. Se pedia el sonido en el mismo instante que arrancaba el bucle mudo, y
-//      eso cancelaba la reproduccion: el video se quedaba parado en el poster,
-//      sin movimiento y sin sonido. Es lo que se veia al abrir la pagina.
-//   2. No habia forma de que el sonido entrase solo. Habia que pulsar el boton.
+//      eso cancelaba la reproduccion: el video se quedaba parado en el poster.
+//   2. Se buscaba el sonido en el video, y el video de VASSIP trae la pista de
+//      audio vacia: -91 dB, silencio. La musica es un archivo aparte, como lo
+//      era en VASSIP, donde la ponia un AudioSource y no el VideoPlayer.
 
 import { JSDOM } from "jsdom";
 import fs from "fs"; import path from "path";
@@ -44,6 +45,7 @@ global.fetch = async r => { const f = path.join(RAIZ, r.replace(/^\//, ""));
 
 const fallos = []; const ok = (c, m) => c ? console.log("  ✓ " + m) : (fallos.push(m), console.log("  ✗ " + m));
 const vid = () => document.getElementById("video-fondo");
+const mus = () => document.getElementById("musica");
 
 await import(path.join(RAIZ, "src/engine/motor.js"));
 await new Promise(r => setTimeout(r, 200));
@@ -51,7 +53,11 @@ await new Promise(r => setTimeout(r, 200));
 console.log("1. Al abrir la pagina");
 ok(vid().getAttribute("src") === "assets/video/inicio.mp4", "el video de VASSIP esta cargado");
 ok(vid().paused === false, "el bucle corre desde el primer momento");
-ok(vid().muted === true, "y corre mudo, que es lo unico que permite un navegador");
+ok(vid().muted === true, "y corre mudo: el video nunca tuvo sonido que dar");
+ok(mus(), "la musica es un elemento propio");
+ok(mus().getAttribute("src") === "assets/audio/inicio.mp3", "y carga la del menu de VASSIP");
+ok(mus().hasAttribute("loop"), "en bucle");
+ok(mus().paused, "todavia callada, que el navegador aun no ha visto un gesto");
 const avisos = [...document.querySelectorAll("#contenido .acciones .btn")].map(b => b.textContent);
 ok(avisos.join(" | ") === "Entrar con sonido | Entrar sin sonido",
    "el aviso ofrece las dos entradas: " + avisos.join(", "));
@@ -62,7 +68,7 @@ console.log("\n2. Entrar con sonido");
 huboGesto = true;   // el boton del aviso ES el gesto que pide el navegador
 [...document.querySelectorAll("#contenido .acciones .btn")].find(b => b.textContent === "Entrar con sonido").click();
 await new Promise(r => setTimeout(r, 200));
-ok(vid().muted === false, "el sonido entra con ese mismo clic");
+ok(mus().paused === false, "la musica arranca con ese mismo clic");
 ok(vid().paused === false, "y el video sigue corriendo");
 ok(document.querySelector(".btn-sonido"), "en el menu queda el control para quitarlo");
 

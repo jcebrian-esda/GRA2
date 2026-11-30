@@ -15,9 +15,11 @@ config.*.json
 data/respuestas/
 analysis/output/
 
-# Audio pesado
+# Audio de narracion generado, que se puede rehacer. La musica del menu NO:
+# es un asset del juego y sin ella el inicio no suena.
 data/audio/*.mp3
 data/audio/*.wav
+!assets/audio/
 
 # Los kits de Unity no entran: son el material de autoria, pesan y ya estan
 # publicados por Quaternius. Los renders SI entran: son la imagen del juego y

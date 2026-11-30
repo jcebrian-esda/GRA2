@@ -85,5 +85,14 @@ ok($$(".punto").every(b => b.style.left && b.style.top), "cada objeto esta coloc
 ok($$(".punto").every(b => b.getAttribute("aria-label")), "y cada uno conserva su nombre accesible");
 ok($("#video-fondo")?.hidden, "y el video del menu se ha quitado");
 
+console.log("\n4. Al pulsar un objeto, se viaja hasta el");
+const antes = $(".plano");
+$$(".punto").find(b => b.getAttribute("aria-label").startsWith("Terminal de registro")).click();
+ok(antes.classList.contains("viajando"), "el plano arranca el desplazamiento");
+ok(antes.style.getPropertyValue("--hacia-x"), "y lo dirige al punto pulsado: " + antes.style.getPropertyValue("--hacia-x"));
+await new Promise(r => setTimeout(r, 750));
+ok($(".plano-cerca img"), "al llegar se ve el objeto de cerca");
+ok($(".plano-cerca img")?.getAttribute("src")?.includes("__"), "que es otro render, no un zoom: " + $(".plano-cerca img")?.getAttribute("src"));
+
 console.log(fallos.length ? `\nFALLOS: ${fallos.length}` : "\nTodo correcto.");
 process.exit(fallos.length ? 1 : 0);

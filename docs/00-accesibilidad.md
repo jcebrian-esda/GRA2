@@ -168,6 +168,27 @@ La elección se registra (`ajustes.sonidoInicial`). Si acaba habiendo diferencia
 entre quien entra con sonido y quien entra sin él, es una variable que está
 medida y no una que se nos ha escapado.
 
+## El desplazamiento
+
+Se pulsa un objeto y la cámara va hasta él. Al llegar, se interactúa. Esto no es
+un adorno: es lo que hace que la nave se perciba como un sitio por el que uno se
+mueve y no como un menú con una imagen de fondo.
+
+Cómo está hecho: cada objeto tiene **dos** renders, el general de la sala y uno
+corto tomado desde delante del objeto. Al pulsar, el plano general se acerca al
+punto pulsado y, al llegar, entra el plano corto. No es un zoom sobre una imagen
+pixelada: son dos encuadres reales, los dos calculados y renderizados por la
+misma cámara de Unity.
+
+Las reglas que lo mantienen accesible:
+
+- **Con movimiento reducido no hay desplazamiento.** Se llega y ya. El requisito
+  vestibular manda sobre el efecto, siempre.
+- **Dura poco más de medio segundo.** Un participante repite esto quince veces;
+  lo que la primera vez parece cinematográfico, a la décima es espera.
+- **No se pide nada durante el movimiento.** No hay nada que pulsar ni que leer
+  mientras dura, así que no penaliza a quien necesite más tiempo.
+
 ## La sala es una imagen, no una lista
 
 Decidido el 2026-11-30. La sala se dibuja como lo que es, un sitio: el plano de
@@ -211,6 +232,11 @@ El sonido del inicio tiene sus propias reglas, distintas de las de la narración
 - Arranca activado, porque es la mitad de lo que hace que entrar al juego
   parezca entrar a un juego, y se apaga con un control visible que está siempre
   ahí, no escondido en un panel. La elección se recuerda.
+- **La música es un archivo aparte, no la pista del vídeo.** El `mainmenu.mp4`
+  de VASSIP trae una pista de audio vacía, de -91 dB, es decir silencio: el
+  sonido de aquel menú lo ponía un AudioSource con `Audio/music.mp3`. Dimos dos
+  vueltas a esto comprobando que la pista existía, sin comprobar que sonaba.
+  Comprobar que algo está no es comprobar que funciona.
 - Los navegadores no dejan reproducir con sonido hasta que la persona toca la
   página. El vídeo arranca **mudo pero en marcha**, que es lo único que un
   navegador permite sin gesto, y el sonido entra solo en cuanto se toca

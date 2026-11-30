@@ -487,12 +487,12 @@ public static class GRA2_Planos
                 // Solo los que llevan por nombre un id del guion: los del casco
                 // empiezan por mayuscula y no son interactuables.
                 if (h.name.Length == 0 || char.IsUpper(h.name[0])) continue;
-                var l = Punto(cam, h.gameObject, h.name);
+                var l = Punto(cam, h.gameObject, h.name, NombreCerca(p.png, h.name));
                 if (l != null) lineas.Add(l);
             }
             var vano = raiz.Find("VanoFondo");
             if (vano != null && p.puertaId != null) {
-                var lp = Punto(cam, vano.gameObject, p.puertaId);
+                var lp = Punto(cam, vano.gameObject, p.puertaId, NombreCerca(p.png, p.puertaId));
                 if (lp != null) lineas.Add(lp);
             }
             texto.Append(string.Join(",\n", lineas));
@@ -511,7 +511,7 @@ public static class GRA2_Planos
     // fuera de cuadro y el punto acababa pegado al borde, con el rotulo medio
     // cortado. Se proyectan las ocho esquinas de la caja, se recorta contra el
     // cuadro y el punto es el centro de lo que queda dentro.
-    static string Punto(Camera cam, GameObject go, string id)
+    static string Punto(Camera cam, GameObject go, string id, string cerca)
     {
         var b = Caja(go);
         float x0 = 1f, x1 = 0f, y0 = 1f, y1 = 0f;
@@ -540,7 +540,50 @@ public static class GRA2_Planos
         // Margen para que el rotulo no nazca pegado al borde del marco
         cx = Mathf.Clamp(cx, 0.07f, 0.93f);
         cy = Mathf.Clamp(cy, 0.08f, 0.90f);
-        return $"      \"{id}\": {{ \"x\": {cx:F4}, \"y\": {cy:F4}, \"ancho\": {ancho:F4}, \"alto\": {alto:F4} }}";
+        return $"      \"{id}\": {{ \"x\": {cx:F4}, \"y\": {cy:F4}, \"ancho\": {ancho:F4}, \"alto\": {alto:F4}, \"cerca\": \"assets/render/{cerca}\" }}";
+    }
+
+    // --- Planos cortos: a donde se llega al acercarse a un objeto ---
+    //
+    // El participante pulsa un objeto y se desplaza hasta el. Para que haya a
+    // donde ir hace falta una segunda imagen de cada objeto, tomada desde
+    // cerca. La camara viaja en linea recta desde donde estaba, a la altura de
+    // los ojos, y se detiene a la distancia que encuadra el objeto.
+    static void RenderCerca(Plano p, Camera cam, Transform raiz)
+    {
+        var origen = cam.transform.position;
+        foreach (Transform h in raiz)
+        {
+            if (h.name.Length == 0 || char.IsUpper(h.name[0])) continue;
+            Acercar(p, cam, origen, h.gameObject, h.name);
+        }
+        var vano = raiz.Find("VanoFondo");
+        if (vano != null && p.puertaId != null) Acercar(p, cam, origen, vano.gameObject, p.puertaId);
+        cam.transform.position = origen;
+        cam.transform.rotation = Quaternion.Euler(p.camGiro);
+    }
+
+    static void Acercar(Plano p, Camera cam, Vector3 origen, GameObject go, string id)
+    {
+        var b = Caja(go);
+        var destino = b.center;
+        // Distancia a la que el objeto ocupa algo mas de la mitad del alto del
+        // cuadro. Con un minimo, para no meter la camara dentro de la cosa.
+        float tam = Mathf.Max(b.size.x, b.size.y, b.size.z);
+        float d = Mathf.Max(1.35f, (tam * 0.5f) / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * 1.9f);
+        var dir = destino - origen; dir.y = 0;
+        if (dir.sqrMagnitude < 0.01f) dir = Vector3.forward;
+        dir.Normalize();
+        var pos = destino - dir * d;
+        pos.y = Mathf.Clamp(destino.y + 0.35f, 1.1f, 2.0f);
+        cam.transform.position = pos;
+        cam.transform.LookAt(destino);
+        Render(NombreCerca(p.png, id));
+    }
+
+    static string NombreCerca(string png, string id)
+    {
+        return Path.GetFileNameWithoutExtension(png) + "__" + id + ".png";
     }
 
     [MenuItem("GRA2/Renderizar los planos")]
@@ -550,6 +593,7 @@ public static class GRA2_Planos
         {
             EditorSceneManager.OpenScene(ESC + p.escena + ".unity");
             Render(p.png);
+            RenderCerca(p, Camera.main, GameObject.Find("Modulo").transform);
         }
     }
 

@@ -170,10 +170,34 @@ function pintarSala() {
   function elegir(o) {
     S.orden_objetos.push({ sala: s.numero, objeto: o.id, t: Date.now() });
     alm.guardar(S);
-    if (o.accion === "avanzar") return avanzarSala();
-    if (o.accion === "items")  return abrirItems(o);
-    return abrirContenido(o);
+    // Primero se va hasta el objeto, y despues se interactua. El desplazamiento
+    // es lo que convierte esto en un sitio por el que uno se mueve y no en un
+    // menu con fondo.
+    viajarA(o, () => {
+      if (o.accion === "avanzar") return avanzarSala();
+      if (o.accion === "items")  return abrirItems(o);
+      return abrirContenido(o);
+    });
   }
+}
+
+// El viaje: el plano se acerca al punto pulsado y, al llegar, se cambia de
+// pantalla. Con movimiento reducido no hay viaje, se llega y ya: el requisito
+// vestibular manda sobre el efecto.
+function viajarA(o, alLlegar) {
+  const marco = document.querySelector("#contenido .plano");
+  const p = puntosDeSala()?.[o.id];
+  if (!marco || !p || esc.sinMovimiento()) return alLlegar();
+  marco.style.setProperty("--hacia-x", (p.x * 100).toFixed(2) + "%");
+  marco.style.setProperty("--hacia-y", (p.y * 100).toFixed(2) + "%");
+  marco.classList.add("viajando");
+  setTimeout(alLlegar, 620);
+}
+
+// El plano corto del objeto en el que se esta, si lo hay.
+function cercaDe(o) {
+  const p = puntosDeSala()?.[o?.id];
+  return p?.cerca || null;
 }
 
 function abrirItems(o) {
@@ -200,6 +224,8 @@ function pintarPantallaItems() {
 
   v.limpiar();
   const c = v.contenido();
+  const cerca = cercaDe(o);
+  if (cerca) c.append(v.planoCerca(cerca));
   if (pantallaObjeto === 0) {
     const previas = [];
     if (o.intro) previas.push(o.intro);
@@ -242,7 +268,9 @@ function abrirContenido(o) {
   if (!S.contenidos_abiertos.includes(o.contenido)) S.contenidos_abiertos.push(o.contenido);
   alm.guardar(S);
   v.limpiar();
+  const cerca = cercaDe(o);
   v.contenido().append(
+    cerca ? v.planoCerca(cerca) : null,
     v.el("h2", { texto: cont.titulo }),
     v.el("p", { texto: cont.texto }),
     v.botones([{ texto: "Volver al módulo", primario: true, accion: () => {

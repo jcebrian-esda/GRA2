@@ -15,6 +15,10 @@
          muted loop playsinline preload="auto"></video>
   <img id="img-fondo" alt="" hidden>
 </div>
+<!-- La musica va aparte del video, como en VASSIP: su mainmenu.mp4 tiene la
+     pista de audio vacia (-91 dB) y el sonido lo ponia un AudioSource con
+     Audio/music.mp3. Por eso el video nunca iba a sonar. -->
+<audio id="musica" src="assets/audio/inicio.mp3" loop preload="auto"></audio>
 <div class="velo" aria-hidden="true"></div>
 
 <header class="barra">

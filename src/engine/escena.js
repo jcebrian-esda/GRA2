@@ -8,6 +8,9 @@
 // Nada de lo que se mide depende de ella.
 
 const VIDEO   = "assets/video/inicio.mp4";
+// El sonido NO sale del video. El mainmenu.mp4 de VASSIP trae una pista de
+// audio vacia, de -91 dB, y la musica la ponia un AudioSource aparte con
+// Audio/music.mp3. Aqui igual: un elemento de audio propio.
 const CLAVE   = "gra2.sonido";
 const VOLUMEN = 0.55;
 
@@ -17,7 +20,7 @@ let fundido = null;
 
 export function reducirMovimiento(si) { reducido = !!si; }
 
-function sinMovimiento() {
+export function sinMovimiento() {
   return reducido || (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
 }
 
@@ -34,31 +37,29 @@ function reproducir(v) {
   try { return Promise.resolve(v.play?.()); } catch (e) { return Promise.reject(e); }
 }
 
+const musica = () => $("musica");
+
 export function sonando() {
-  const v = $("video-fondo");
-  return !!v && !!v.src && !v.muted && !v.paused;
+  const m = musica();
+  return !!m && !m.paused && !m.muted && m.volume > 0.01;
 }
 
 // Los navegadores solo dejan sonar un video despues de que la persona haya
 // tocado la pagina. Asi que esto falla la primera vez y no pasa nada: el boton
 // de sonido del menu vuelve a pedirlo, y entonces ya hay gesto y suena.
 export async function sonido(si) {
-  const v = $("video-fondo");
+  const m = musica();
   recordar(si);
-  if (!v || !v.src) return false;
-  if (!si) { bajar(v); return false; }
-  v.muted = false;
-  v.volume = 0;
-  try { await reproducir(v); } catch { /* lo resuelve la comprobacion de abajo */ }
+  if (!m) return false;
+  if (!si) { bajar(m); avisar(); return false; }
+  if (sinMovimiento()) { avisar(); return false; }
+  m.muted = false;
+  m.volume = 0;
+  try { await reproducir(m); } catch { /* lo resuelve la comprobacion de abajo */ }
   // No basta con mirar si play() ha fallado: hay navegadores que resuelven la
-  // promesa y acto seguido pausan el video. Lo que decide es si esta sonando.
-  if (v.paused) {
-    v.muted = true; v.volume = 0;
-    reproducir(v).catch(() => {});
-    avisar();
-    return false;
-  }
-  subir(v);
+  // promesa y acto seguido pausan. Lo que decide es si esta sonando.
+  if (m.paused) { avisar(); return false; }
+  subir(m);
   avisar();
   return true;
 }
@@ -118,6 +119,7 @@ function bajar(v, luegoParar = false) {
 // justo antes de que se lo quiten.
 export function video({ armar = true } = {}) {
   const v = $("video-fondo"), img = $("img-fondo");
+  encender();
   if (img) { img.hidden = true; img.removeAttribute("src"); }
   if (!v) return;
   v.hidden = false;
@@ -128,9 +130,8 @@ export function video({ armar = true } = {}) {
     return;
   }
   if (!v.src) { v.src = VIDEO; v.loop = true; }
-  // Primero el bucle mudo, que es lo unico que un navegador permite sin gesto.
-  // Tocar muted antes de que esa reproduccion arranque la cancela, y entonces
-  // el video se queda parado en el poster: sin movimiento y sin sonido.
+  // El video va siempre mudo, que ademas es lo unico que un navegador permite
+  // reproducir sin gesto. La musica es otro elemento y entra por su cuenta.
   v.muted = true;
   v.volume = 0;
   reproducir(v).catch(() => {});
@@ -142,15 +143,27 @@ export function video({ armar = true } = {}) {
 
 // Negro: ni video ni render. Es el estado de la mitad de la introduccion, el
 // mismo fundido a negro que hacia VASSIP entre bloques de slides.
+// Negro solo de imagen. La musica no se toca: en la introduccion el fundido a
+// negro es parte de la narrativa y cortar el sonido ahi se lee como un fallo.
+// El paso a negro es un fundido, no un corte. Cortarlo en seco se lee como un
+// fallo del video, y en la introduccion es parte de la narrativa.
 export function negro() {
-  const v = $("video-fondo"), img = $("img-fondo");
-  if (v) { bajar(v, true); v.hidden = true; }
-  if (img) { img.hidden = true; img.removeAttribute("src"); }
+  const esc = $("escena");
+  if (esc) esc.classList.add("apagada");
 }
 
+function encender() {
+  const esc = $("escena");
+  if (esc) esc.classList.remove("apagada");
+}
+
+// Entrar al juego: se va la imagen del menu y con ella la musica, que es del
+// menu y de la introduccion, no de la nave.
 export function imagen(src) {
-  const v = $("video-fondo"), img = $("img-fondo");
-  if (v) { bajar(v, true); v.hidden = true; }
+  const v = $("video-fondo"), img = $("img-fondo"), m = musica();
+  encender();
+  if (v) { v.hidden = true; v.pause?.(); }
+  if (m && !m.paused) bajar(m, true);
   if (!img) return;
   if (!src) { img.hidden = true; img.removeAttribute("src"); return; }
   img.src = src;
