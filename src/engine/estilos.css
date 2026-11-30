@@ -303,8 +303,17 @@ fieldset.item legend {
   font-size: .72em; letter-spacing: .2em; text-transform: uppercase;
 }
 .inicio h1 {
-  font-size: clamp(2rem, 4.4vw, 3.1rem); margin: 0;
-  letter-spacing: .01em; line-height: 1.1; text-wrap: balance;
+  font-size: clamp(2.4rem, 5.4vw, 3.8rem); margin: 0;
+  letter-spacing: .06em; line-height: 1; text-wrap: balance;
+}
+.inicio .subtitulo {
+  margin: .5rem 0 0; color: var(--texto-2);
+  font-size: 1.02em; letter-spacing: .02em;
+}
+.nombre-juego {
+  margin: -.4rem 0 1rem; color: var(--acento);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  letter-spacing: .18em;
 }
 /* La línea bajo el título es la misma marca de esquina que llevan las consolas
    del juego: el menú y la nave tienen que parecer el mismo objeto. */

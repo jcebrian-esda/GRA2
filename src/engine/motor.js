@@ -118,6 +118,8 @@ function pintarApertura() {
   fondoDeSala();
   v.limpiar();
   v.contenido().append(
+    // Dentro de la ficcion el encabezado es el procedimiento, no el nombre del
+    // juego: la IA de a bordo no sabe que esto se llama VASSIP.
     v.el("h1", { texto: "Verificación de tripulante" }),
     v.dialogoIA(sec("apertura").lineas),
     v.botones([{ texto: "Continuar", primario: true, accion: () => { fase = "sala"; pintar(); } }])

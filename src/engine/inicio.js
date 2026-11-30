@@ -71,8 +71,9 @@ export function pintarInicio({ onJugar, onContinuar, onComoSeJuega, onCreditos, 
   v.contenido().append(
     v.el("div", { class: "inicio" }, [
       v.el("div", { class: "marca" }, [
-        v.el("p", { class: "distintivo", texto: "Nave de colonización · Protocolo post-criosueño" }),
-        v.el("h1", { texto: "Verificación de tripulante" })
+        v.el("p", { class: "distintivo", texto: "Protocolo post-criosueño" }),
+        v.el("h1", { texto: "VASSIP" }),
+        v.el("p", { class: "subtitulo", texto: "Verificación de tripulante" })
       ]),
       menu,
       controlDeSonido()
@@ -137,6 +138,7 @@ export function pintarCreditos(config, volver) {
   v.limpiar();
   v.contenido().append(v.el("div", { class: "panel-inicio" }, [
     v.el("h1", { texto: "Créditos" }),
+    v.el("p", { class: "nombre-juego", texto: "VASSIP" }),
     v.el("div", { class: "creditos" }, [
       ...bloque("Autoría", [
         v.el("p", { texto: c.investigadorResponsable || "Jorge Cebrián Ventura" }),
