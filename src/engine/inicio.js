@@ -141,7 +141,7 @@ export function pintarCreditos(config, volver) {
     v.el("p", { class: "nombre-juego", texto: "VASSIP" }),
     v.el("div", { class: "creditos" }, [
       ...bloque("Autoría", [
-        v.el("p", { texto: c.investigadorResponsable || "Jorge Cebrián Ventura" }),
+        v.el("p", { texto: (c.autores || ["Pedro J. Ramos Villagrasa", "Jorge Cebrián Ventura"]).join(" y ") }),
         c.grupo ? v.el("p", { texto: c.grupo }) : null,
         c.institucion ? v.el("p", { texto: c.institucion }) : null
       ]),
@@ -180,7 +180,13 @@ export function pintarCreditos(config, volver) {
       ]),
       ...bloque("Financiación", [
         v.el("p", { texto: c.proyecto ||
-          "Proyecto PID2024-158009NB-I00, financiado por el Ministerio de Ciencia, Innovación y Universidades y la Agencia Estatal de Investigación, y cofinanciado por la Unión Europea." }),
+          "Proyecto PID2024-158009NB-I00 financiado por el Ministerio de Ciencia, Innovación y Universidades." }),
+        // El logotipo lleva dentro los tres financiadores y su texto, asi que
+        // el alt los nombra en el mismo orden en que se leen en la imagen. No
+        // es decorativo: es la unica forma de que quien no lo ve sepa que esta.
+        v.el("img", { class: "logo-financiacion",
+          src: "assets/img/financiacion.png",
+          alt: "Ministerio de Ciencia, Innovación y Universidades. Cofinanciado por la Unión Europea. Agencia Estatal de Investigación." }),
         v.el("p", { texto: c.apoyo ||
           "Esta investigación ha contado con el apoyo del Gobierno de Aragón (Departamento de Educación, Ciencia y Universidades), a través del grupo de investigación S31_26R." })
       ]),
