@@ -161,12 +161,18 @@ export function pintarCreditos(config, volver) {
           v.el("li", {}, [
             v.el("span", { texto: "Personalidad. Big Five Inventory-2-Short (BFI-2-S) de Soto y John (2017), adaptado al español por Gallardo-Pujol et al. (2021)." }),
             v.el("span", { class: "cita", texto:
-              "Soto, C. J., y John, O. P. (2017). The next Big Five Inventory (BFI-2). Journal of Personality and Social Psychology, 113(1), 117-143." })
+              "Soto, C. J., y John, O. P. (2017). The next Big Five Inventory (BFI-2). Journal of Personality and Social Psychology, 113(1), 117-143." }),
+            v.el("span", { class: "cita", texto:
+              "Gallardo-Pujol, D., Rouco, V., Cortijos-Bernabeu, A., Oceja, L., Soto, C. J., y John, O. P. (2021). Factor structure, gender invariance, measurement properties, and short forms of the Spanish adaptation of the Big Five Inventory-2. Psychological Test Adaptation and Development, 3(1), 44-69. https://doi.org/10.1027/2698-1866/a000020" })
           ]),
           v.el("li", {}, [
-            // Sin adaptador propio: Jorge no ha pasado una referencia para la
-            // version española del UWES, y no se inventa una cita.
-            v.el("span", { texto: "Engagement laboral. Utrecht Work Engagement Scale (UWES) de Schaufeli y Bakker (2003), en su versión española." })
+            v.el("span", { texto: "Engagement laboral. Utrecht Work Engagement Scale (UWES) de Schaufeli y Bakker (2003), en su versión española." }),
+            // La referencia es el manual preliminar, que es la obra que se
+            // cita de 2003. Lo que venia escrito antes aqui era la nota de
+            // licencia impresa en la escala ("free for use for non-commercial
+            // scientific research"), que no es un titulo.
+            v.el("span", { class: "cita", texto:
+              "Schaufeli, W. B., y Bakker, A. B. (2003). UWES - Utrecht Work Engagement Scale: Preliminary Manual. Occupational Health Psychology Unit, Universidad de Utrecht." })
           ])
         ])
       ]),

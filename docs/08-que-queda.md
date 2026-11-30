@@ -81,7 +81,9 @@ Lo que se puede hacer, de menos a más trabajo:
    problema es ese, lo demás sobra.
 2. **Fundido entre fotogramas.** Encadenar en vez de cortar disimula los
    huecos sin añadir ni una imagen. Barato, parcial.
-3. **Un clip de vídeo corto por objeto, en lugar de los tres pasos.** Es la
+3. **Un clip de vídeo corto por objeto, en lugar de los tres pasos.**
+   **Decidido el 2026-11-30: esta es la vía.** Se prueban antes la 1 y la 2
+   porque son baratas y pueden bastar, pero el objetivo es el clip. Es la
    respuesta técnicamente correcta y además la más ligera: un códec de vídeo
    comprime la redundancia entre fotogramas, que es justo lo que tienen estas
    secuencias, mientras que las imágenes sueltas no comparten nada. Llegar a
