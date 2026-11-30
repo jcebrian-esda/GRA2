@@ -134,7 +134,7 @@ export function pintarComoSeJuega(volver) {
 
 export function pintarCreditos(config, volver) {
   const c = config.creditos || {};
-  const bloque = (titulo, hijos) => [v.el("h3", { texto: titulo }), ...hijos];
+  const bloque = (titulo, hijos) => [v.el("h2", { texto: titulo }), ...hijos];
   v.limpiar();
   v.contenido().append(v.el("div", { class: "panel-inicio" }, [
     v.el("h1", { texto: "Créditos" }),
@@ -191,7 +191,13 @@ export function pedirConsentimiento(config, onAcepta) {
   sinVacios(
     v.el("p", { texto: "Vas a participar en un estudio de investigación sobre instrumentos de evaluación presentados en formato de juego." }),
     v.el("p", { texto: "Se te pedirá información sobre tu situación laboral y responderás a tres cuestionarios. Dura entre quince y veinte minutos." }),
-    v.el("p", { texto: "Tus respuestas se tratan de forma seudonimizada: se guardan junto a tu identificador de participante, nunca junto a tu nombre." }),
+    // Dos momentos distintos y conviene no mezclarlos. Al recoger, el
+    // identificador esta junto a las respuestas: eso es seudonimizado, no
+    // anonimo, y decir "anonimo" aqui seria falso mientras exista esa union.
+    // Anonimo es lo que queda despues, cuando se separa. El texto dice las dos
+    // cosas en ese orden porque es lo que de verdad ocurre.
+    v.el("p", { texto: "Tus respuestas se guardan junto al identificador que escribas, y ese identificador sirve solo para poder encontrar tus datos si más adelante pides que se borren." }),
+    v.el("p", { texto: "Antes de analizar nada, el identificador se separa de las respuestas. No se publicará ningún dato que permita identificarte, ni solo ni combinado con los demás." }),
     v.el("p", { texto: "Nada se envía hasta que pulses el botón del final. Puedes abandonar en cualquier momento cerrando la ventana, y en ese caso no se enviará nada." }),
     v.el("p", { texto: c.referenciaEtica
       ? `Estudio aprobado por el CEICA con referencia ${c.referenciaEtica.replace(/^CEICA\s*/, "")}.`

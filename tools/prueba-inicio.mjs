@@ -84,7 +84,12 @@ btn("Jugar").click();
 ok($("#consentimiento").open, "pide consentimiento y no entra directo");
 const ct = $("#cons-texto").textContent;
 ok(ct.includes("quince y veinte minutos"), "dice cuanto dura");
-ok(ct.includes("seudonimizada"), "explica el tratamiento de datos");
+// El consentimiento ya no dice "seudonimizada" a secas: dice los dos momentos.
+// Al recoger, el identificador esta junto a las respuestas; antes de analizar
+// se separa. Decir "anonimo" del primer momento seria falso.
+ok(ct.includes("identificador que escribas"), "dice que el identificador se guarda con las respuestas");
+ok(/se separa de las respuestas/.test(ct), "y que se separa antes de analizar");
+ok(/No se publicará ningún dato que permita identificarte/.test(ct), "y que no se publica nada identificable");
 ok(ct.includes("PI23/559"), "cita la aprobacion etica");
 ok(!/\bnull\b|\bundefined\b/.test(ct), "no imprime null ni undefined en el consentimiento");
 $("#cons-no").click();

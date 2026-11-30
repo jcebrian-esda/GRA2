@@ -491,3 +491,50 @@ vídeo se trata como contenido decorativo con alternativa textual equivalente.
 Verificación mínima antes de recoger datos: recorrido completo del instrumento
 solo con teclado, recorrido completo con un lector de pantalla real, y
 comprobación de contraste de toda la paleta.
+
+
+## La auditoría automática (30 de noviembre de 2026)
+
+`tools/auditoria.mjs` recorre el juego entero en un navegador de verdad y
+comprueba lo que sólo existe una vez maquetado. Las pruebas de `prueba-*.mjs`
+corren en jsdom, que no tiene maquetación: sirven para la lógica, no para saber
+si algo se ve.
+
+```sh
+npx playwright install chromium      # una vez
+sh tools/servir.sh &                 # o cualquier servidor estático
+node tools/auditoria.mjs
+```
+
+Comprueba contraste (1.4.3) midiendo el píxel real que hay debajo de cada texto,
+tamaño de objetivo de puntero (2.5.8), nombre accesible de cada elemento
+interactivo (4.1.2), etiqueta de cada campo (3.3.2), estructura de encabezados
+(1.3.1) y que el foco no entre en nada invisible (2.4.3).
+
+**Lo que encontró en la primera pasada, y está corregido:**
+
+- El campo de texto y el de número **no tenían nombre accesible**. La `<legend>`
+  nombra al grupo, no al campo, así que un lector de pantalla anunciaba "cuadro
+  de edición" y nada más. Pasaba justo en el campo del identificador, que
+  rellena todo el mundo. Ahora llevan `aria-labelledby` a la leyenda.
+- Tres objetivos por debajo de 44 px: el deslizador del volumen (129×16), el
+  desplegable del tamaño de texto (130×27) y el botón de sonido (185×42).
+- `.btn` tenía `background: transparent`, así que un botón sobre el render tenía
+  el contraste que le tocase en suerte: "Volver al módulo" daba 2,69:1 sobre una
+  zona clara. Ahora lleva fondo propio y la razón no depende de dónde caiga.
+- Créditos saltaba de `h1` a `h3`.
+
+**Lo que la herramienta NO garantiza.** La comprobación de "el tabulador llega a
+todo" da falsos positivos que no he sabido quitar: el recorrido simulado se
+corta antes de tiempo en pantallas donde el foco entra en un contenedor
+intermedio. Sale como aviso, no como incumplimiento, porque un aviso que grita
+en falso enseña a no mirar los avisos.
+
+Comprobado a mano, que es lo que vale mientras tanto: en el consentimiento el
+foco queda atrapado en el diálogo y pasa por los dos botones; en la sala, al
+botón de Accesibilidad se llega a la sexta pulsación hacia delante y a la
+tercera hacia atrás.
+
+**Y lo que ninguna herramienta puede decir.** Que los nombres existan no
+significa que se entiendan. Eso sólo lo dice recorrer el juego con el lector de
+pantalla encendido y los ojos cerrados.

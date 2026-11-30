@@ -108,8 +108,7 @@
           "id": "SD1",
           "clave": "prolific_id",
           "tipo": "texto",
-          "enunciado": "Identificador de participante",
-          "ayuda": "Su ID de Prolific, o los cuatro últimos dígitos de su DNI."
+          "enunciado": "ID participante"
         },
         {
           "id": "SD2",

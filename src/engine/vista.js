@@ -86,7 +86,12 @@ export function itemLikert(item, escala, raiz, valor, alCambiar) {
 // --- Ítems de ficha: texto, número, opción, duración ---
 export function itemFicha(item, valor, alCambiar) {
   const fs = el("fieldset", { class: "item" });
-  fs.append(el("legend", { texto: item.enunciado }));
+  // La leyenda nombra al grupo, no al campo. Para los campos sueltos de texto
+  // o numero hay que apuntar el nombre accesible a ella: si no, un lector de
+  // pantalla anuncia "cuadro de edicion" y nada mas, y eso pasaba justo en el
+  // campo del identificador, que rellena todo el mundo.
+  const idLeyenda = `${item.id}_leyenda`;
+  fs.append(el("legend", { id: idLeyenda, texto: item.enunciado }));
 
   if (item.tipo === "opcion") {
     const grupo = el("div", { class: "opciones-lista", role: "presentation" });
@@ -126,6 +131,7 @@ export function itemFicha(item, valor, alCambiar) {
     const idc = `${item.id}_v`;
     const input = el("input", {
       type: item.tipo === "numero" ? "number" : "text", id: idc,
+      "aria-labelledby": idLeyenda,
       ...(item.ayuda ? { "aria-describedby": idc + "_a" } : {}),
       ...(item.min != null ? { min: String(item.min) } : {}),
       ...(item.max != null ? { max: String(item.max) } : {}),

@@ -229,12 +229,17 @@ fieldset.item legend {
 .opcion input:checked + span .valor::after { content: " ✓"; }
 
 /* --- Botones --- */
+/* El fondo del boton es opaco a proposito. Con background: transparent, un
+   boton sobre el render tenia el contraste que le tocase en suerte: "Volver al
+   modulo" daba 2,69:1 sobre una zona clara del plano. Con fondo propio, la
+   razon es la misma en toda la pantalla y no depende de donde caiga. */
 .btn, .btn-icono {
   font: inherit; cursor: pointer;
   border-radius: var(--radio);
   padding: .7rem 1.3rem;
+  min-height: 44px;
   border: 2px solid var(--acento);
-  background: transparent; color: var(--acento);
+  background: rgba(10,14,20,.88); color: var(--acento);
 }
 .btn:hover, .btn-icono:hover { background: rgba(79,209,224,0.12); }
 .btn:focus-visible, .btn-icono:focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
@@ -543,6 +548,7 @@ body.en-escena .flotante .acciones { margin-bottom: .25rem; }
   align-self: flex-start;
   font: inherit; font-size: .85em; cursor: pointer;
   padding: .45rem .85rem;
+  min-height: 44px;
   border: 1px solid var(--borde); border-radius: var(--radio);
   background: rgba(10,14,20,0.6); color: var(--texto-2);
 }
@@ -653,3 +659,16 @@ body[data-fase="inicio"] #contenido > .panel-inicio { margin-top: 6vh; margin-bo
 @media (prefers-reduced-motion: reduce) {
   .escena .luz { animation: none !important; opacity: 0 !important; }
 }
+
+
+/* Objetivos de puntero: 44x44 minimo (WCAG 2.2, 2.5.8). El deslizador del
+   volumen median 129x16 y el desplegable del tamano de texto 130x27. El
+   recorrido visible del deslizador sigue siendo fino; lo que crece es el area
+   que hay que acertar con el dedo o el raton. */
+#ajustes input[type="range"],
+#ajustes select {
+  min-height: 44px;
+  box-sizing: border-box;
+}
+#ajustes input[type="range"] { width: 100%; max-width: 16rem; }
+#ajustes select { padding: .5rem .6rem; }

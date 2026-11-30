@@ -51,6 +51,12 @@ const campo = banco.bloques.flatMap(b => b.items).find(i => i.clave === "prolifi
 ok(!!campo, "el campo existe en la ficha");
 ok(!campo.patron, "y no lleva patron que rechace correos");
 ok(!/^Identificador de Prolific$/.test(campo.enunciado), "ni se llama solo de Prolific: " + campo.enunciado);
-ok(/Prolific/.test(campo.ayuda) && /DNI/.test(campo.ayuda), "la ayuda dice las dos formas: " + campo.ayuda);
+// Decision de Jorge: el campo se llama "ID participante" y no sugiere formato.
+// Quien llega sabe por su via de reclutamiento que tiene que poner, y de paso
+// desaparece la sugerencia del DNI, que era el cuasi-identificador anotado en
+// 07-endpoint.md.
+ok(campo.enunciado === "ID participante", "se llama ID participante: " + campo.enunciado);
+ok(!campo.ayuda, "y no sugiere formato");
+ok(!/DNI/.test(JSON.stringify(campo)), "ya no se pide el DNI en ninguna parte del campo");
 console.log(fallos.length ? `\nFALLOS: ${fallos.length}` : "\nTodo correcto.");
 process.exit(fallos.length ? 1 : 0);
