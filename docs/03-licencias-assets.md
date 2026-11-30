@@ -170,3 +170,8 @@ tienen sus propias reglas de uso: proporciones, zona de respeto, versiones en
 color y en blanco y negro. Hacen falta los archivos oficiales. Recortarlos de
 una captura daría un logotipo borroso en la única pantalla del juego donde hay
 que quedar bien.
+
+**Dónde están:** en el sitio del grupo, `sites.google.com/unizar.es/gaepis/inicio`.
+Pendiente de bajarlos de ahí y comprobar que la resolución sirve; si lo que hay
+colgado son versiones de pantalla, habrá que pedir los originales a la
+convocatoria.
