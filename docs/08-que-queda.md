@@ -65,6 +65,43 @@ En cuanto haya voz elegida (1.1).
 
 ---
 
+### 2.3 La fluidez del desplazamiento
+
+Jorge lo nota a ojo y tiene razón: salta. No es un defecto, es aritmética. El
+viaje son cinco imágenes (el plano general, tres pasos y el primer plano) en
+unos 620 ms, o sea **unas ocho imágenes por segundo**. El cine va a 24. A ocho
+se percibe el movimiento, pero a saltos.
+
+Lo que se puede hacer, de menos a más trabajo:
+
+1. **Decodificar antes de pintar.** Parte del tirón puede no ser el número de
+   fotogramas sino el momento del repintado: cambiar `img.src` por una imagen
+   que todavía no está decodificada produce un parón. Ya se precargan, pero no
+   se espera a `decode()`. Es barato y hay que probarlo primero, porque si el
+   problema es ese, lo demás sobra.
+2. **Fundido entre fotogramas.** Encadenar en vez de cortar disimula los
+   huecos sin añadir ni una imagen. Barato, parcial.
+3. **Un clip de vídeo corto por objeto, en lugar de los tres pasos.** Es la
+   respuesta técnicamente correcta y además la más ligera: un códec de vídeo
+   comprime la redundancia entre fotogramas, que es justo lo que tienen estas
+   secuencias, mientras que las imágenes sueltas no comparten nada. Llegar a
+   24 fps con imágenes sueltas serían unos 285 archivos y entre 8 y 26 MB;
+   diecinueve clips de medio segundo caben en unos 3 MB.
+
+**Ojo con el 3, porque contradice una regla escrita.** En la dirección visual
+pone que las escenas se renderizan a imágenes y no a vídeo, y eso se decidió
+por la accesibilidad: lo que se ve tiene que estar en el DOM. Pero esa regla
+es sobre **las salas**, que son contenido. El tránsito hacia un objeto es una
+transición, no contenido: no se mide nada en él, y con movimiento reducido ya
+se salta entero. Si se hace, hay que escribirlo ahí para que la regla no quede
+diciendo algo que ya no es cierto.
+
+Lo que NO es la respuesta es compilar el juego en Unity WebGL. Eso sacaría el
+contenido del DOM y se llevaría por delante toda la accesibilidad, que es el
+fundamento del proyecto.
+
+---
+
 ## 3. Lo que no se puede automatizar
 
 **La prueba con VoiceOver, de principio a fin, escuchando.** Recorrer el juego
