@@ -106,3 +106,24 @@ que es reproducción de un documento ajeno y no texto citado.
 cada uno está en el banco porque también es información publicada. Pero el motor
 no la necesita: la puntuación se calcula en el análisis, sobre la hoja de cálculo.
 Que el navegador no cargue lo que no usa es higiene, no secretismo.
+
+
+## Tipografía
+
+| Obra | Autoría | Licencia | Uso |
+|---|---|---|---|
+| JetBrains Mono | JetBrains Mono Project Authors | SIL Open Font License 1.1 | Tipografía de toda la interfaz |
+
+La OFL permite uso comercial, modificación y redistribución, y obliga a
+conservar el aviso de copyright. La fuente se sirve desde `assets/fuentes/`,
+no desde Google Fonts: una petición a un tercero en un estudio con comité de
+ética detrás es un problema que no hace falta tener.
+
+## Audio
+
+| Obra | Procedencia | Uso |
+|---|---|---|
+| `assets/audio/inicio.mp3` | `Assets/Audio/music.mp3` del proyecto VASSIP anterior | Música del menú y la introducción |
+
+Pendiente: confirmar la procedencia y la licencia de este archivo antes de
+publicar el repositorio. Viene del proyecto anterior y no consta de dónde salió.

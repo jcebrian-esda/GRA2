@@ -157,6 +157,10 @@ export function pintarCreditos(config, volver) {
         v.el("p", { class: "cita", texto:
           "Los tres instrumentos se utilizan con permiso de sus titulares para investigación no comercial." })
       ]),
+      ...bloque("Tipografía", [
+        v.el("p", { class: "cita", texto:
+          "JetBrains Mono, de JetBrains Mono Project Authors. SIL Open Font License 1.1." })
+      ]),
       ...bloque("Recursos con licencia abierta", [
         v.el("ul", {}, (c.assets || [
           { obra: "Modular Sci-Fi MegaKit", autor: "Quaternius", licencia: "CC0 1.0 Universal" },

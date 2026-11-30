@@ -1,3 +1,21 @@
+/* --- Tipografía ---
+   Monoespaciada en todo el juego. JetBrains Mono, SIL OFL 1.1, servida desde el
+   propio repositorio: nada de Google Fonts, que mete una petición a un tercero
+   en un estudio con comité de ética detrás.
+   Elegida por lo que pedía el encargo: la I lleva remates, la l lleva cola y el
+   1 lleva base y bandera. Tres formas distintas y no tres palos verticales, que
+   es lo que pasa con la tipografía de sistema. */
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../../assets/fuentes/jetbrains-mono-400.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../../assets/fuentes/jetbrains-mono-700.woff2") format("woff2");
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+
 /* Paleta verificada contra WCAG 2.2. Ratios en docs/02-direccion-visual.md.
    Todos los pares de texto superan 7:1 sobre el fondo base. */
 :root {
@@ -8,11 +26,14 @@
   --texto-2:    #9AA7B4;   /*  7.88:1 */
   --acento:     #4FD1E0;   /* 10.62:1 */
   --alerta:     #F0A830;   /*  9.53:1 */
-  --escala:     1rem;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* 18px de base. Es el mínimo que fija docs/00-accesibilidad.md para los
+     enunciados, y con una monoespaciada no hay margen para quedarse corto. */
+  --escala:     1.125rem;
   --radio:      6px;
 }
-html[data-texto="grande"] { --escala: 1.2rem; }
-html[data-texto="enorme"] { --escala: 1.45rem; }
+html[data-texto="grande"] { --escala: 1.35rem; }
+html[data-texto="enorme"] { --escala: 1.6rem; }
 html[data-contraste="alto"] {
   --superficie: #000;
   --base: #000;
@@ -28,9 +49,12 @@ body {
   min-height: 100vh;
   background: var(--base);
   color: var(--texto);
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--mono);
   font-size: var(--escala);
-  line-height: 1.6;
+  /* Interlineado más generoso que con una proporcional: en monoespaciada las
+     líneas pesan más y sin aire se leen peor. */
+  line-height: 1.7;
+  letter-spacing: -0.01em;
 }
 
 /* El velo es obligatorio: sin él, el contraste del texto cambia con cada
@@ -65,7 +89,9 @@ body[data-fase="inicio"] .barra { display: none; }
 .progreso { margin: 0; color: var(--texto-2); font-size: .9em; }
 
 .principal {
-  max-width: 46rem;           /* 55-75 caracteres por línea */
+  /* 46rem con monoespaciada a 18px son unos 68 caracteres por línea, dentro
+     del rango de 55-75 que fija la dirección visual. */
+  max-width: 46rem;
   container-type: inline-size;
   margin: 0 auto;
   padding: 2rem 1.75rem 5rem;
@@ -102,7 +128,7 @@ h2 { font-size: 1.25em; }
 .consola-etq {
   margin: 0; padding: .45rem 1rem;
   border-bottom: 1px solid var(--borde);
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-family: var(--mono);
   font-size: .72em; letter-spacing: .14em; text-transform: uppercase;
   color: var(--acento);
 }
@@ -326,7 +352,7 @@ body.en-escena #img-fondo { animation: llegar .5s ease-out both; }
 .banda-caja { max-width: 48rem; margin: 0 auto; }
 .banda-etq {
   margin: 0 0 .5rem; color: var(--acento);
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-family: var(--mono);
   font-size: .7em; letter-spacing: .16em; text-transform: uppercase;
 }
 .banda p + p { margin-top: .5rem; }
@@ -393,7 +419,7 @@ body.en-escena .flotante .acciones { margin-bottom: .25rem; }
 /* Título de módulo y pantalla de tránsito. Lo que comunica que uno se ha
    movido de sitio mientras no existan los renders de cada sala. */
 .sala-titulo, .destino {
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-family: var(--mono);
   font-size: 1.15em; letter-spacing: .12em; text-transform: uppercase;
   color: var(--acento); margin: 0 0 1.25rem;
   padding-bottom: .6rem; border-bottom: 1px solid var(--borde);
@@ -427,7 +453,7 @@ body.en-escena .flotante .acciones { margin-bottom: .25rem; }
 .marca { max-width: 28rem; }
 .inicio .distintivo {
   margin: 0 0 .9rem; color: var(--acento);
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-family: var(--mono);
   font-size: .72em; letter-spacing: .2em; text-transform: uppercase;
 }
 .inicio h1 {
@@ -440,7 +466,7 @@ body.en-escena .flotante .acciones { margin-bottom: .25rem; }
 }
 .nombre-juego {
   margin: -.4rem 0 1rem; color: var(--acento);
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-family: var(--mono);
   letter-spacing: .18em;
 }
 /* La línea bajo el título es la misma marca de esquina que llevan las consolas
@@ -529,7 +555,7 @@ body[data-fase="aviso"] #contenido { width: 100%; }
 .aviso h1 { font-size: clamp(1.5rem, 3vw, 2.1rem); margin: 0 0 1.2rem; }
 .aviso .distintivo {
   margin: 0 0 .5rem; color: var(--acento);
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-family: var(--mono);
   font-size: .72em; letter-spacing: .2em; text-transform: uppercase;
 }
 

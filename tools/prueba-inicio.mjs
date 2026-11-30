@@ -74,6 +74,7 @@ btn("Créditos").click();
 const txt = document.body.textContent;
 ok(txt.includes("Soto") && txt.includes("Schaufeli") && txt.includes("Carmeli"), "cita los tres instrumentos");
 ok(txt.includes("Quaternius") && txt.includes("CC0"), "atribuye los assets con su licencia");
+ok(txt.includes("JetBrains Mono") && txt.includes("Open Font License"), "y la tipografia con la suya");
 ok(txt.includes("PI23/559"), "incluye la referencia del CEICA");
 ok(txt.includes("no comercial"), "deja constancia del uso permitido");
 $(".btn-primario").click(); ok($(".inicio"), "vuelve al menu");

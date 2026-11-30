@@ -74,13 +74,43 @@ Notas:
 
 ## Tipografía
 
-- Una sola familia, dos pesos. Sans serif, humanista, con buena altura de x y
-  formas claramente diferenciadas entre `l`, `I` y `1`.
-- La estética de terminal es tentadora pero las monoespaciadas de aspecto técnico
-  suelen tener legibilidad peor. Si se usa una, solo para datos cortos y nunca
-  para los enunciados de los ítems.
-- Tamaño base mínimo 18px en los ítems, con interlineado amplio.
-- Longitud de línea entre 55 y 75 caracteres.
+Revisado el 2026-11-30. **Monoespaciada en todo el juego**: JetBrains Mono, en
+dos pesos, servida desde el propio repositorio.
+
+La versión anterior de este apartado decía lo contrario, que la estética de
+terminal era tentadora pero se leía peor, y que una monoespaciada solo valía
+para datos cortos. Se cambia por dos razones. La primera es de identidad: esto
+es una nave y su interfaz, y una tipografía de sistema la delata como página
+web. La segunda es que el argumento contra las monoespaciadas se escribió
+pensando en las de aspecto técnico mal dibujadas, no en una diseñada para leer
+código durante horas, con altura de x grande y formas diferenciadas.
+
+El requisito que la decide: **`l`, `I` y `1` tienen que distinguirse.** En
+JetBrains Mono la I lleva remates, la l lleva cola y el 1 lleva base y bandera.
+En la tipografía de sistema que había antes, las tres son el mismo palo
+vertical, lo que importa en un juego donde se escribe un identificador de
+participante de 24 caracteres.
+
+Las condiciones que la hacen aceptable, y que no se negocian:
+
+- **18px de base**, no 16. Con una monoespaciada no hay margen para quedarse
+  corto, y 18 es el mínimo que fija `docs/00-accesibilidad.md` para los
+  enunciados.
+- **Interlineado 1.7**, más que con una proporcional: en monoespaciada las
+  líneas pesan más y sin aire se leen peor.
+- **Longitud de línea entre 55 y 75 caracteres.** A 18px en una columna de
+  46rem salen unos 68.
+- **Servida desde el repositorio**, nunca desde Google Fonts: una petición a un
+  tercero en un estudio con comité de ética detrás es un problema que no hace
+  falta tener.
+
+Riesgo que conviene tener anotado: la condición tradicional con la que se
+compara este juego se respondió en un formulario con tipografía normal. Si la
+del juego se leyera peor, parte de cualquier diferencia vendría de la
+legibilidad y no del formato, que es justo el confundido que el estudio trata de
+evitar. Las condiciones de arriba existen para eso. Si la prueba con lector de
+pantalla o un piloto detectan lentitud de lectura, el tamaño sube antes que
+volver a una proporcional.
 
 ## Lenguaje de cámara
 
