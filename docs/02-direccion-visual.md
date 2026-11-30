@@ -212,8 +212,18 @@ en los bordes.
 | 7 | Camarote de tripulación | `Prop_Locker`, `Prop_Computer`, `Prop_Crate_Tarp`, muro `WallWindow_Straight` |
 | 8 | Veredicto | Cierre aleatorio |
 
-Nueve planos. Los tres de tránsito **siguen pendientes**: hoy son texto sobre
-negro. Su función es que se perciba el desplazamiento físico entre módulos.
+Nueve planos. Los tres de tránsito **ya están**: se ve el pasillo por el que se
+sale del módulo, no el destino. El destino se enseña al llegar; si se enseñara
+antes, cruzar la puerta no sería llegar a ningún sitio.
+
+Llevan luz propia, creada y destruida solo para ese render: la luz del vano
+apunta hacia la sala, así que desde el pasillo se le ve la espalda y el fondo
+salía negro.
+
+**Pendiente de decidir:** los tres pasillos son el mismo trozo de nave, así que
+los tres planos se parecen mucho. Se pueden diferenciar con luz distinta y algún
+elemento en cada uno, o se puede defender que es la misma nave y tiene que
+parecerlo. No está resuelto.
 
 A esos nueve se suman los **quince planos cortos**, uno por objeto
 interactuable, que son a donde se llega cuando el participante se acerca a algo.

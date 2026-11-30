@@ -581,6 +581,43 @@ public static class GRA2_Planos
         Render(NombreCerca(p.png, id));
     }
 
+    // El plano de transito: lo que se ve al cruzar la puerta, desde dentro del
+    // pasillo. Su unica funcion es que se perciba que uno se ha movido de sitio;
+    // sin el, cambiar de modulo es cambiar de imagen y no se siente como andar.
+    static void RenderTransito(Plano p, Camera cam)
+    {
+        if (p.puertaId == null) return;
+        var antes = cam.transform.position;
+        var giro = cam.transform.rotation;
+
+        // Luz propia del pasillo, solo para este plano: la del vano apunta hacia
+        // la sala, asi que desde aqui se le ve la espalda y el fondo queda negro.
+        var foco = new GameObject("Luz_Pasillo_Transito");
+        foco.transform.position = new Vector3(4f, 2.75f, 15.2f);
+        foco.transform.rotation = Quaternion.Euler(70f, 0f, 0f);
+        var l = foco.AddComponent<Light>();
+        l.type = LightType.Spot; l.color = new Color(0.58f, 0.82f, 0.96f);
+        l.intensity = 9f; l.range = 9f; l.spotAngle = 80f; l.innerSpotAngle = 20f;
+        l.shadows = LightShadows.Soft;
+
+        var relleno = new GameObject("Relleno_Pasillo_Transito");
+        relleno.transform.position = new Vector3(4f, 2.4f, 12f);
+        var l2 = relleno.AddComponent<Light>();
+        l2.type = LightType.Point; l2.color = new Color(0.42f, 0.6f, 0.78f);
+        l2.intensity = 2.2f; l2.range = 6f;
+
+        // Desde justo antes del vano: el marco entra en cuadro y encuadra el
+        // pasillo, que es lo que hace que se lea como cruzar una puerta.
+        cam.transform.position = new Vector3(4f, 1.62f, 9.1f);
+        cam.transform.rotation = Quaternion.Euler(1.5f, 0f, 0f);
+        Render(Path.GetFileNameWithoutExtension(p.png) + "__transito.png");
+
+        Object.DestroyImmediate(foco);
+        Object.DestroyImmediate(relleno);
+        cam.transform.position = antes;
+        cam.transform.rotation = giro;
+    }
+
     static string NombreCerca(string png, string id)
     {
         return Path.GetFileNameWithoutExtension(png) + "__" + id + ".png";
@@ -593,6 +630,7 @@ public static class GRA2_Planos
         {
             EditorSceneManager.OpenScene(ESC + p.escena + ".unity");
             Render(p.png);
+            RenderTransito(p, Camera.main);
             RenderCerca(p, Camera.main, GameObject.Find("Modulo").transform);
         }
     }

@@ -36,6 +36,13 @@ const salaActual = () => GUION.salas[SALAS()[iSala]];
 // El fondo de la escena es el render de Unity de la sala en la que se esta.
 // Mientras una sala no tenga render, se queda en negro: mejor nada que la
 // imagen de otro sitio.
+// El pasillo por el que se sale de un modulo. Mismo render, otro encuadre:
+// assets/render/criogenizacion.png -> assets/render/criogenizacion__transito.png
+function transitoDe(sala) {
+  const f = sala?.fondo;
+  return f ? f.replace(/\.png$/, "__transito.png") : null;
+}
+
 // Los puntos interactuables del plano de esta sala, si los hay.
 function puntosDeSala() {
   const s = salaActual();
@@ -307,19 +314,23 @@ function anunciarHito(bloqueId) {
 }
 
 function avanzarSala() {
+  const dejando = salaActual();
   iSala++;
   tramoPendiente = 0;
   if (iSala >= SALAS().length) { fase = "cierre"; return pintar(); }
-  // Tránsito explícito: sin él, cruzar la puerta es saltar de una lista a otra
-  // y no se percibe que uno se ha movido de sitio.
+  // Tránsito explícito: sin él, cruzar la puerta es saltar de una imagen a otra
+  // y no se percibe que uno se ha movido de sitio. Lo que se ve es el pasillo
+  // del módulo del que se sale, no el destino: el destino se enseña al llegar.
   const s = salaActual();
-  fondoDeSala();
-  if (!s.transito) return pintar();
+  if (!s.transito) { fondoDeSala(); return pintar(); }
+  const pasillo = transitoDe(dejando);
+  esc.imagen(pasillo || s.fondo || null);
+  document.body.classList.toggle("en-escena", !!pasillo);
   v.limpiar();
   v.contenido().append(
     v.el("h1", { class: "destino", texto: s.nombre }),
-    v.dialogoIA([s.transito]),
-    v.botones([{ texto: "Entrar", primario: true, accion: pintar }])
+    v.banda([s.transito], "IA de a bordo",
+      v.botones([{ texto: "Entrar", primario: true, accion: pintar }]))
   );
   v.progreso(`Módulo ${s.numero} de 4`);
   v.anunciar(`Entrando en: ${s.nombre}`);

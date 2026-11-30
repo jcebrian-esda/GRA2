@@ -217,11 +217,12 @@ export function puntosDelPlano(objetos, puntos, alElegir) {
 
 // La banda de dialogo, anclada abajo sobre la escena. Es la de VASSIP: alli era
 // un DialoguePanel pegado al borde inferior, a todo lo ancho.
-export function banda(lineas, etiqueta = "IA de a bordo") {
+export function banda(lineas, etiqueta = "IA de a bordo", extra = null) {
   return el("div", { class: "banda" }, [
     el("div", { class: "banda-caja" }, [
       el("p", { class: "banda-etq", "aria-hidden": "true", texto: etiqueta }),
-      ...lineas.map(l => el("p", { texto: typeof l === "string" ? l : l.texto }))
+      ...lineas.map(l => el("p", { texto: typeof l === "string" ? l : l.texto })),
+      extra
     ])
   ]);
 }

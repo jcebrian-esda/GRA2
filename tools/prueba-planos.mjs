@@ -18,6 +18,10 @@ console.log("Cada objeto de cada modulo tiene su sitio en el plano");
 for (const [clave, sala] of Object.entries(guion.salas)) {
   ok(!!sala.plano, `${clave} declara su plano`);
   ok(fs.existsSync(path.join(RAIZ, sala.fondo)), `${clave}: el render existe (${sala.fondo})`);
+  const pasillo = sala.fondo.replace(/\.png$/, "__transito.png");
+  const ultimo = clave === Object.keys(guion.salas).slice(-1)[0];
+  ok(ultimo || fs.existsSync(path.join(RAIZ, pasillo)),
+     `${clave}: el pasillo de salida existe${ultimo ? " (el ultimo modulo no tiene)" : ` (${pasillo})`}`);
   const p = puntos.salas[sala.plano] || {};
   const faltan = sala.objetos.filter(o => !p[o.id]).map(o => o.id);
   ok(faltan.length === 0, `${clave}: ${sala.objetos.length} objetos colocados${faltan.length ? " — faltan " + faltan.join(", ") : ""}`);
