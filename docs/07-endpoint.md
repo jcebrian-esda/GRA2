@@ -67,6 +67,27 @@ se ve lo que se va a guardar, pero no se vuelve a escribir. Escribir 24
 caracteres a mano es una fuente de erratas justo en el campo que une cada
 respuesta con su participante.
 
+## Qué se pide en el juego
+
+Decidido el 2026-11-30: el campo dice **"Su ID de Prolific, o los cuatro
+últimos dígitos de su DNI"**. El tipo se clasifica como `prolific`, `dni4`,
+`correo` o `otro`.
+
+**Riesgo anotado, decisión de Jorge.** Cuatro dígitos del DNI son 10.000
+combinaciones, así que por sí solos identifican poco. El problema es que no van
+solos: en la misma fila se guardan edad, género, nivel de formación, ocupación y
+años de experiencia. Con una muestra pequeña, esa combinación puede señalar a
+una persona concreta, y además son un fragmento de un identificador oficial, que
+es algo que un comité de ética mira con más lupa que un código cualquiera.
+
+La alternativa que da lo mismo sin ese riesgo es un **código autogenerado**: dos
+letras del nombre de la madre, el día de nacimiento y dos letras del pueblo de
+nacimiento, por ejemplo. El participante lo reconstruye solo cuando hace falta,
+no hay que repartirlo, y no es un dato oficial de nadie. Es lo que se usa en
+estudios longitudinales por este mismo motivo.
+
+Cambiar de una cosa a la otra es una línea en `data/items/es-v1.json`.
+
 ## Una advertencia sobre los correos
 
 El consentimiento dice que las respuestas se tratan **de forma seudonimizada**:
@@ -88,3 +109,11 @@ Hay tres salidas y la decisión es de Jorge, no mía:
    que de verdad se hace.
 
 Lo que no se puede es dejar el consentimiento diciendo una cosa y recoger otra.
+
+**Lo decidido el 2026-11-30:** pueden entrar correos y el investigador los
+anonimiza al recibirlos. Eso es un flujo legítimo, pero tiene una consecuencia
+que conviene tener presente: **hasta que se limpia, la hoja es una base de datos
+identificada**. No un fichero seudonimizado. Eso afecta a quién tiene acceso a
+ese Drive, a cuánto tiempo se conserva sin limpiar, y a lo que el consentimiento
+tiene que decir. El texto actual del consentimiento dice "seudonimizada" y habrá
+que ajustarlo si de verdad pueden entrar correos.

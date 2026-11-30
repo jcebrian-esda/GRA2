@@ -25,6 +25,7 @@ function conUrl(busqueda) {
 console.log("1. Reconoce de que tipo es, pero no rechaza ninguno");
 ok(tipoDeId("abcdefghij0123456789ABCD") === "prolific", "un codigo de 24 caracteres es de Prolific");
 ok(tipoDeId("jcebrian@esda.es") === "correo", "un correo es un correo");
+ok(tipoDeId("4417") === "dni4", "cuatro digitos se marcan como los del DNI");
 ok(tipoDeId("PILOTO-07") === "otro", "cualquier otra cosa es otro, no un error");
 ok(tipoDeId("raro@sinpunto") === "correo-dudoso", "y lo que lleva arroba pero no cuadra se marca, no se tira");
 
@@ -49,6 +50,7 @@ const banco = JSON.parse(fs.readFileSync(path.join(RAIZ, "data/items/es-v1.json"
 const campo = banco.bloques.flatMap(b => b.items).find(i => i.clave === "prolific_id");
 ok(!!campo, "el campo existe en la ficha");
 ok(!campo.patron, "y no lleva patron que rechace correos");
-ok(!/Prolific/i.test(campo.enunciado), "ni se llama solo de Prolific: " + campo.enunciado);
+ok(!/^Identificador de Prolific$/.test(campo.enunciado), "ni se llama solo de Prolific: " + campo.enunciado);
+ok(/Prolific/.test(campo.ayuda) && /DNI/.test(campo.ayuda), "la ayuda dice las dos formas: " + campo.ayuda);
 console.log(fallos.length ? `\nFALLOS: ${fallos.length}` : "\nTodo correcto.");
 process.exit(fallos.length ? 1 : 0);

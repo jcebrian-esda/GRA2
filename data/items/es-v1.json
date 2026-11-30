@@ -109,7 +109,7 @@
           "clave": "prolific_id",
           "tipo": "texto",
           "enunciado": "Identificador de participante",
-          "ayuda": "El que le hayan dado para este estudio. Puede ser un código o un correo."
+          "ayuda": "Su ID de Prolific, o los cuatro últimos dígitos de su DNI."
         },
         {
           "id": "SD2",

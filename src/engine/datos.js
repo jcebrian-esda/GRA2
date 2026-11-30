@@ -86,6 +86,7 @@ export function tipoDeId(v) {
   if (!v) return null;
   const s = String(v).trim();
   if (/^[A-Za-z0-9]{24}$/.test(s)) return "prolific";
+  if (/^\d{4}$/.test(s)) return "dni4";
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) return "correo";
   if (s.includes("@")) return "correo-dudoso";
   return "otro";
