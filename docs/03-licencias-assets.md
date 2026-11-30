@@ -125,5 +125,12 @@ no desde Google Fonts: una petición a un tercero en un estudio con comité de
 |---|---|---|
 | `assets/audio/inicio.mp3` | `Assets/Audio/music.mp3` del proyecto VASSIP anterior | Música del menú y la introducción |
 
-Pendiente: confirmar la procedencia y la licencia de este archivo antes de
-publicar el repositorio. Viene del proyecto anterior y no consta de dónde salió.
+Pendiente: **Jorge localizará en la web el repositorio del que salieron el audio
+y el vídeo** para poder citar la autoría. Sabe que son libres de derechos, pero
+"libre de derechos" no es una licencia: hace falta el nombre del autor, el de la
+obra y el de la licencia concreta, que es lo que se pone en Créditos y lo que
+un comité puede comprobar. Hasta entonces, el repositorio no se publica con
+estos dos archivos dentro.
+
+Esto afecta igual al vídeo de la pantalla de inicio, que viene del mismo sitio y
+tampoco tiene procedencia anotada.

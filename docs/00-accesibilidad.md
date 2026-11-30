@@ -538,3 +538,43 @@ tercera hacia atrás.
 **Y lo que ninguna herramienta puede decir.** Que los nombres existan no
 significa que se entiendan. Eso sólo lo dice recorrer el juego con el lector de
 pantalla encendido y los ojos cerrados.
+
+
+## Narración en voz alta y lectores de pantalla
+
+Decisión del 30 de noviembre: **la narración en voz alta es sólo para la IA de
+a bordo, no para los enunciados ni las opciones de respuesta.**
+
+Eso resuelve la mitad del problema. La otra mitad es la pregunta que hay que
+responder antes de grabar nada: si alguien usa un lector de pantalla, ¿se le
+solapa con la voz del juego?
+
+**Sí, y no hay forma de evitarlo detectando nada.** No existe manera fiable de
+saber desde una página si hay un lector de pantalla activo, y los intentos que
+existen son huellas digitales encubiertas: en un estudio con comité de ética
+detrás, eso no se hace.
+
+Lo que sí se puede hacer, y es lo que corresponde:
+
+- **La narración nace apagada.** Quien la necesita la enciende; quien ya tiene
+  un lector de pantalla no se la encuentra puesta.
+- **El interruptor dice para quién es.** No "Leer en voz alta" a secas, sino
+  algo que deje claro que no hace falta si ya se usa un lector de pantalla.
+- **Nunca es el único canal.** Todo lo que diga la voz está en el DOM como
+  texto, así que el lector de pantalla llega a lo mismo por su cuenta.
+
+Para quién es la narración entonces: baja visión sin lector de pantalla,
+dificultades de lectura, cansancio visual, o simple preferencia. No es un
+sustituto del lector de pantalla y no debe presentarse como tal.
+
+### Audiodescripción: por qué este juego no la necesita
+
+La audiodescripción es una pista que narra lo que sólo se ve. Aquí no hay nada
+que sólo se vea: la decisión fundacional es que el cien por cien de la
+información está en el DOM, y los planos de Unity son el decorado, no el
+contenido. El nombre de cada objeto, el estado de cada módulo y el texto de la
+IA son texto.
+
+Así que si algún día hace falta audiodescripción, eso significa que algo se
+está contando sólo con la imagen, y la solución es arreglarlo en el DOM, no
+taparlo con una pista de audio encima.
