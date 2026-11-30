@@ -1,0 +1,458 @@
+// Monta los modulos del juego y saca sus planos.
+//
+// Una sola luz y un solo etalonaje para los cuatro, que es la regla que hace
+// que piezas dispares parezcan el mismo sitio. La receta salio del plano de
+// prueba del criopod y esta escrita en docs/02-direccion-visual.md del
+// repositorio del juego. Si se toca algo aqui, se rehacen los cuatro.
+//
+// Esto vive en el proyecto y no en una llamada suelta a proposito: el perfil de
+// posproceso del criopod se habia quedado sin guardar en disco, asi que la
+// receta validada no existia en ninguna parte. Aqui queda en control de
+// versiones y se puede repetir.
+//
+//   GRA2 > Montar los cuatro modulos
+//   GRA2 > Renderizar los planos
+//   GRA2 > Montar y renderizar
+
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+public static class GRA2_Extensiones
+{
+    public static void Apoyar2(this GameObject go, float x, float z, float y = 0f)
+    {
+        var rs = go.GetComponentsInChildren<Renderer>();
+        if (rs.Length == 0) return;
+        var b = rs[0].bounds;
+        for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
+        go.transform.position += new Vector3(x - b.center.x, y - b.min.y, z - b.center.z);
+    }
+}
+
+public static class GRA2_Planos
+{
+    const string MEGA = "Assets/Kits/Quaternius/MegaKit/FBX (Unity)/";
+    const string ESS  = "Assets/Kits/Quaternius/EssentialsKit/FBX (Unity)/";
+    const string ESC  = "Assets/Escenas/";
+    const string PERFIL = ESC + "Post_GRA2.asset";
+
+    // Casco
+    const string SUELO   = MEGA + "Platforms/Platform_Simple2.fbx";
+    const string TECHO   = MEGA + "Platforms/Platform_Metal2.fbx";
+    const string M_IZQ   = MEGA + "Walls/WallAstra_Straight_Divided.fbx";
+    const string M_DER   = MEGA + "Walls/WallAstra_Straight.fbx";
+    const string M_PLANO = MEGA + "Walls/WallAstra_Straight_Flat.fbx";
+    const string M_VENT  = MEGA + "Walls/WallAstra_Straight_Window.fbx";
+    const string VENTANA = MEGA + "Walls/WallWindow_Straight.fbx";
+    const string ZOCALO  = MEGA + "Walls/BottomMetal_Straight.fbx";
+    const string CABLES  = MEGA + "Walls/TopCables_Straight_Hanging.fbx";
+    const string VANO    = MEGA + "Platforms/Door_Frame_SquareTall.fbx";
+    const string COLUMNA = MEGA + "Columns/Column_Pipes.fbx";
+    const string PANEL   = MEGA + "Props/Prop_Light_Wide.fbx";
+
+    // Objetos con los que se interactua
+    const string COMPUTER = MEGA + "Props/Prop_Computer.fbx";
+    const string ACCESO   = MEGA + "Props/Prop_AccessPoint.fbx";
+    const string MESA_M   = ESS + "Prop_Desk_Medium.fbx";
+    const string MESA_L   = ESS + "Prop_Desk_L.fbx";
+    const string TAZA     = ESS + "Prop_Mug.fbx";
+    const string SONDA    = ESS + "Prop_SatelliteDish.fbx";
+    const string ARCON    = ESS + "Prop_Chest.fbx";
+    const string BIDON    = ESS + "Prop_Barrel2_Open.fbx";
+    const string TAQUILLA = ESS + "Prop_Locker.fbx";
+    const string CAJA     = ESS + "Prop_Crate.fbx";          // la de lona es azul saturada: fuera de paleta
+    const string CAJON    = ESS + "Prop_Crate_Large.fbx";
+    const string ESTANTE  = ESS + "Prop_Shelves_WideTall.fbx";
+    const string SILLA    = ESS + "Prop_Chair.fbx";
+
+    // --- utilidades ---
+
+    static GameObject Poner(string ruta, string nombre, Vector3 pos, float giroY, Transform padre)
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(ruta);
+        if (prefab == null) { Debug.LogError("No esta el asset: " + ruta); return null; }
+        var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+        go.name = nombre;
+        go.transform.SetParent(padre, false);
+        go.transform.position = pos;
+        go.transform.rotation = Quaternion.Euler(0, giroY, 0);
+        return go;
+    }
+
+    static Bounds Caja(GameObject go)
+    {
+        var rs = go.GetComponentsInChildren<Renderer>();
+        if (rs.Length == 0) return new Bounds(go.transform.position, Vector3.zero);
+        var b = rs[0].bounds;
+        for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
+        return b;
+    }
+
+    // Deja un objeto apoyado encima de otro. Las alturas se miden, no se
+    // adivinan: los pivotes del kit no estan donde uno esperaria.
+    static void Encima(GameObject obj, GameObject soporte, float dx, float dz)
+    {
+        var s = Caja(soporte);
+        var o = Caja(obj);
+        float subir = s.max.y - o.min.y;
+        obj.transform.position += new Vector3(s.center.x - o.center.x + dx, subir, s.center.z - o.center.z + dz);
+    }
+
+    // Escala y apoya midiendo, no a ojo. Los dos kits no comparten escala: el
+    // plato de la antena mide 5,79 de alto y el arcon 1,84 de ancho, asi que
+    // puestos tal cual uno es una antena de verdad y el otro un contenedor.
+    static void Escalar(GameObject go, float s) { go.transform.localScale = Vector3.one * s; }
+
+    // Deja el objeto con su caja apoyada en y, centrada en (x,z).
+    static void Apoyar(GameObject go, float x, float z, float y = 0f)
+    {
+        var b = Caja(go);
+        go.transform.position += new Vector3(x - b.center.x, y - b.min.y, z - b.center.z);
+    }
+
+    static Light Luz(string nombre, LightType tipo, Vector3 pos, Vector3 giro, Color color,
+                     float intensidad, float rango, float angulo, bool sombras, Transform padre)
+    {
+        var go = new GameObject(nombre);
+        go.transform.SetParent(padre, false);
+        go.transform.position = pos;
+        go.transform.rotation = Quaternion.Euler(giro);
+        var l = go.AddComponent<Light>();
+        l.type = tipo; l.color = color; l.intensity = intensidad;
+        l.range = rango; l.spotAngle = angulo;
+        l.shadows = sombras ? LightShadows.Soft : LightShadows.None;
+        return l;
+    }
+
+    // --- posproceso ---
+    //
+    // El tonemapping no es acabado, es requisito: sin el, URP recorta a color
+    // plano todo valor por encima de 1 y la imagen no tiene tonos intermedios.
+
+    static VolumeProfile Perfil()
+    {
+        var antiguo = AssetDatabase.LoadAssetAtPath<VolumeProfile>(PERFIL);
+        if (antiguo != null) AssetDatabase.DeleteAsset(PERFIL);
+
+        var perfil = ScriptableObject.CreateInstance<VolumeProfile>();
+        AssetDatabase.CreateAsset(perfil, PERFIL);
+
+        var tm = perfil.Add<Tonemapping>(true);
+        tm.mode.Override(TonemappingMode.ACES);
+
+        var ca = perfil.Add<ColorAdjustments>(true);
+        ca.postExposure.Override(0.05f);    // +0.25 salia plano, -0.65 con niebla salia negro
+        ca.contrast.Override(16f);
+        ca.saturation.Override(-6f);
+
+        var bl = perfil.Add<Bloom>(true);
+        bl.threshold.Override(1.05f);   // solo emisivos
+        bl.intensity.Override(0.55f);
+        bl.scatter.Override(0.68f);
+
+        var vi = perfil.Add<Vignette>(true);
+        vi.intensity.Override(0.38f);
+        vi.smoothness.Override(0.45f);
+
+        var fg = perfil.Add<FilmGrain>(true);
+        fg.type.Override(FilmGrainLookup.Medium1);
+        fg.intensity.Override(0.16f);
+        fg.response.Override(0.8f);
+
+        var ab = perfil.Add<ChromaticAberration>(true);
+        ab.intensity.Override(0.07f);
+
+        var df = perfil.Add<DepthOfField>(true);
+        df.mode.Override(DepthOfFieldMode.Gaussian);
+        df.gaussianStart.Override(13f);
+        df.gaussianEnd.Override(26f);
+
+        foreach (var c in perfil.components)
+        {
+            c.hideFlags = HideFlags.HideInHierarchy;
+            AssetDatabase.AddObjectToAsset(c, perfil);
+        }
+        EditorUtility.SetDirty(perfil);
+        AssetDatabase.SaveAssets();
+        return perfil;
+    }
+
+    // --- el casco, igual en los cuatro modulos: es la misma nave ---
+
+    static Transform Casco(bool ventanaDerecha, bool ventanaIzquierda)
+    {
+        var raiz = new GameObject("Modulo").transform;
+        for (int z = 0; z <= 8; z += 4)
+            foreach (int x in new[] { 0, 4 })
+            {
+                Poner(SUELO, "Suelo_" + x + "_" + z, new Vector3(x, 0, z), 0, raiz);
+                Poner(TECHO, "Techo_" + x + "_" + z, new Vector3(x, 3, z), 180, raiz);
+            }
+        for (int z = 0; z <= 8; z += 4)
+        {
+            Poner(ventanaIzquierda && z == 4 ? VENTANA : M_IZQ, "MuroIzq_" + z, new Vector3(0, 0, z), 180, raiz);
+            Poner(ventanaDerecha && z == 4 ? M_VENT : M_DER, "MuroDer_" + z, new Vector3(4, 0, z), 0, raiz);
+            Poner(ZOCALO, "ZocIzq_" + z, new Vector3(0, 0, z), 180, raiz);
+            Poner(ZOCALO, "ZocDer_" + z, new Vector3(4, 0, z), 0, raiz);
+        }
+        Poner(M_PLANO, "MuroTrasero0", new Vector3(0, 0, 0), 90, raiz);
+        Poner(M_PLANO, "MuroTrasero1", new Vector3(4, 0, 0), 90, raiz);
+        Poner(M_IZQ, "MuroFondo", new Vector3(0, 0, 8), -90, raiz);
+
+        // El pasillo que sigue tras el vano. Sin espacio construido e iluminado
+        // detras, un vano es un agujero negro.
+        foreach (int z in new[] { 12, 16 })
+        {
+            Poner(SUELO, "SueloMas_" + z, new Vector3(4, 0, z), 0, raiz);
+            Poner(TECHO, "TechoMas_" + z, new Vector3(4, 3, z), 180, raiz);
+            Poner(M_IZQ, "MuroMasIzq_" + z, new Vector3(4, 0, z), 180, raiz);
+            Poner(M_DER, "MuroMasDer_" + z, new Vector3(4, 0, z), 0, raiz);
+        }
+        Poner(M_IZQ, "MuroMasFondo", new Vector3(4, 0, 16), -90, raiz);
+        Poner(VANO, "VanoFondo", new Vector3(4, 0, 10), 0, raiz);
+        Poner(CABLES, "Cables", new Vector3(0, 0, 4), 180, raiz);
+        Poner(COLUMNA, "Columna", new Vector3(-1.1f, 0, 7), 0, raiz);
+        Poner(PANEL, "PanelPared", new Vector3(-1.45f, 2.3f, 6), 0, raiz);
+        return raiz;
+    }
+
+    // --- luz: la del criopod, medida de su escena ---
+
+    static void Luces(Vector3 claveEn, Vector3 claveGiro, bool alarma)
+    {
+        var raiz = new GameObject("Luces").transform;
+        Luz("Clave_Fria", LightType.Spot, claveEn, claveGiro,
+            new Color(0.38f, 0.80f, 0.92f), 5.6f, 13f, 66f, true, raiz);
+        Luz("Luz_Vano", LightType.Spot, new Vector3(4, 2.2f, 13), new Vector3(14, 180, 0),
+            new Color(0.60f, 0.80f, 0.95f), 20f, 16f, 95f, true, raiz);
+        Luz("Relleno", LightType.Directional, Vector3.zero, new Vector3(50, -160, 0),
+            new Color(0.20f, 0.26f, 0.38f), 0.06f, 10f, 30f, false, raiz);
+        Luz("Luz_Umbral", LightType.Point, new Vector3(4, 1.5f, 10.9f), Vector3.zero,
+            new Color(0.58f, 0.80f, 0.96f), 5f, 6.5f, 30f, false, raiz);
+        if (alarma)
+            Luz("Alarma_Ambar", LightType.Point, new Vector3(-1.2f, 2.35f, 6), Vector3.zero,
+                new Color(0.96f, 0.60f, 0.14f), 1.1f, 4.2f, 30f, false, raiz);
+    }
+
+    // Lo mas brillante del cuadro tiene que ser aquello a lo que quieres que
+    // mire el participante. Esto es esa luz: estrecha, sobre el objeto que
+    // abre las preguntas.
+    static void Atencion(Vector3 sobre, float intensidad = 9f)
+    {
+        var raiz = GameObject.Find("Luces").transform;
+        var go = new GameObject("Atencion");
+        go.transform.SetParent(raiz, false);
+        go.transform.position = sobre + new Vector3(-0.3f, 2.1f, -1.1f);
+        go.transform.LookAt(sobre);
+        var l = go.AddComponent<Light>();
+        l.type = LightType.Spot; l.color = new Color(0.52f, 0.84f, 0.95f);
+        l.intensity = intensidad; l.range = 7f; l.spotAngle = 44f; l.innerSpotAngle = 12f;
+        l.shadows = LightShadows.Soft;
+    }
+
+    static void Camara(Vector3 pos, Vector3 giro)
+    {
+        var go = new GameObject("Camara");
+        go.transform.position = pos;
+        go.transform.rotation = Quaternion.Euler(giro);
+        var c = go.AddComponent<Camera>();
+        c.fieldOfView = 48f;
+        c.clearFlags = CameraClearFlags.SolidColor;
+        c.backgroundColor = new Color(0.025f, 0.035f, 0.055f, 1f);
+        c.nearClipPlane = 0.08f;
+        var d = c.GetUniversalAdditionalCameraData();
+        d.renderPostProcessing = true;
+        d.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+        d.antialiasingQuality = AntialiasingQuality.High;
+        go.tag = "MainCamera";
+    }
+
+    static void PostProceso(VolumeProfile perfil)
+    {
+        var go = new GameObject("PostProceso");
+        var v = go.AddComponent<Volume>();
+        v.isGlobal = true;
+        v.priority = 1;
+        v.sharedProfile = perfil;
+    }
+
+    // --- los modulos ---
+
+    // Medidas reales del kit, tomadas de la escena y no a ojo:
+    //   Mesa 2.84 x 0.94   Silla 1.64 alto   Taquilla 0.98 x 2.67
+    //   Arcon 1.84 x 1.47  Antena 5.79 alto  Taza 0.18   Ordenador 1.59 alto
+    //   AccessPoint: su geometria esta 1.11 por encima del pivote
+    // El modulo va de x -2.2 (muro izquierdo) a x 6.25 (muro derecho).
+
+    // Medidas reales del kit, tomadas de la escena y no a ojo:
+    //   Mesa 2.84 x 0.94   Silla 1.64 alto   Taquilla 0.98 x 2.67
+    //   Arcon 1.84 x 1.47  Antena 5.79 alto  Taza 0.18   Ordenador 1.59 alto
+    //   AccessPoint: su geometria esta 1.11 por encima del pivote
+    // El modulo va de x -2.2 (muro izquierdo) a x 6.25 (muro derecho). Nada
+    // interactuable por delante de z = 4.5: mas cerca tapa el resto del cuadro.
+
+    static void Modulo2_SalaComun(Transform raiz)
+    {
+        Poner(ESTANTE, "Estanteria", Vector3.zero, 90, raiz).Apoyar2(-1.85f, 7.6f);
+
+        var mesa = Poner(MESA_M, "Mesa", Vector3.zero, 0, raiz);
+        Apoyar(mesa, 1.9f, 6.0f);
+
+        // Los tres efectos personales. Siluetas muy distintas entre si, que es
+        // el requisito: el participante elige entre ellos de un vistazo.
+        var taza = Poner(TAZA, "Taza", Vector3.zero, 18, raiz);
+        Encima(taza, mesa, -1.0f, -0.12f);
+
+        var sonda = Poner(SONDA, "Maqueta_de_sonda", Vector3.zero, -25, raiz);
+        Escalar(sonda, 0.11f);                  // de antena de verdad a maqueta
+        Encima(sonda, mesa, 0.2f, 0f);
+
+        var arcon = Poner(ARCON, "Arcon", Vector3.zero, 14, raiz);
+        Escalar(arcon, 0.62f);
+        Apoyar(arcon, 4.3f, 6.6f);              // en el suelo: encima no cabe
+
+        Poner(ACCESO, "Terminal_registro", Vector3.zero, 0, raiz).Apoyar2(5.95f, 8.4f, 1.35f);
+    }
+
+    static void Modulo3_Laboratorio(Transform raiz)
+    {
+        var banco = Poner(MESA_L, "Banco_de_trabajo", Vector3.zero, 0, raiz);
+        Apoyar(banco, 1.3f, 6.6f);
+        var pieza = Poner(COMPUTER, "Instrumental", Vector3.zero, -12, raiz);
+        Escalar(pieza, 0.42f);
+        Encima(pieza, banco, 0.35f, 0.25f);
+
+        Poner(BIDON, "Contenedor_de_muestras", Vector3.zero, 22, raiz).Apoyar2(4.2f, 5.9f);
+        Poner(ACCESO, "Terminal_registro", Vector3.zero, 0, raiz).Apoyar2(5.95f, 8.4f, 1.35f);
+        Poner(ESTANTE, "Estanteria", Vector3.zero, 90, raiz).Apoyar2(-1.85f, 8.2f);
+    }
+
+    static void Modulo4_Camarote(Transform raiz)
+    {
+        Poner(TAQUILLA, "Taquilla_personal", Vector3.zero, 90, raiz).Apoyar2(5.9f, 7.2f);
+
+        // El ordenador del kit mide 1.59 de alto: es una torre, no un portatil.
+        // Va en el suelo y se lee como terminal, igual que en el modulo 1.
+        Poner(COMPUTER, "Registro_de_turnos", Vector3.zero, 24, raiz).Apoyar2(-0.4f, 6.2f);
+
+        var caja = Poner(CAJA, "Pertenencias_sin_reclamar", Vector3.zero, -22, raiz);
+        Apoyar(caja, 2.6f, 6.8f);
+        var caja2 = Poner(CAJA, "Pertenencias_2", Vector3.zero, 8, raiz);
+        Escalar(caja2, 0.8f);
+        Apoyar(caja2, 3.5f, 7.8f);
+
+        Poner(ACCESO, "Terminal_salida", Vector3.zero, 0, raiz).Apoyar2(5.95f, 9.4f, 1.35f);
+    }
+
+    // --- montaje ---
+
+    struct Plano
+    {
+        public string escena, png;
+        public Vector3 camPos, camGiro, clavePos, claveGiro, atencion;
+        public bool ventanaDer, ventanaIzq, alarma;
+        public System.Action<Transform> contenido;
+    }
+
+    static Plano[] Planos()
+    {
+        return new[]
+        {
+            new Plano {
+                escena = "02_sala_comun", png = "sala_comun.png",
+                camPos = new Vector3(1.45f, 1.62f, 0.6f), camGiro = new Vector3(3f, 6f, 0),
+                clavePos = new Vector3(2.4f, 2.7f, 2.4f), claveGiro = new Vector3(42f, -4f, 0),
+                atencion = new Vector3(2.3f, 1.0f, 5.6f),
+                ventanaDer = true, ventanaIzq = false, alarma = false,
+                contenido = Modulo2_SalaComun },
+            new Plano {
+                escena = "03_laboratorio", png = "laboratorio.png",
+                camPos = new Vector3(1.6f, 1.62f, 0.8f), camGiro = new Vector3(3f, 9f, 0),
+                clavePos = new Vector3(2.0f, 2.7f, 3.2f), claveGiro = new Vector3(45f, 2f, 0),
+                atencion = new Vector3(1.5f, 1.0f, 6.3f),
+                ventanaDer = false, ventanaIzq = false, alarma = false,
+                contenido = Modulo3_Laboratorio },
+            new Plano {
+                escena = "04_camarote", png = "camarote.png",
+                camPos = new Vector3(1.5f, 1.6f, 0.7f), camGiro = new Vector3(2.5f, 10f, 0),
+                clavePos = new Vector3(5.6f, 2.7f, 3.0f), claveGiro = new Vector3(44f, 14f, 0),
+                atencion = new Vector3(5.6f, 1.4f, 7.0f),
+                ventanaDer = false, ventanaIzq = true, alarma = false,
+                contenido = Modulo4_Camarote },
+        };
+    }
+
+    [MenuItem("GRA2/Montar los cuatro modulos")]
+    public static void Montar()
+    {
+        var perfil = Perfil();
+        foreach (var p in Planos())
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var raiz = Casco(p.ventanaDer, p.ventanaIzq);
+            p.contenido(raiz);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.05f, 0.062f, 0.085f);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Exponential;
+            RenderSettings.fogDensity = 0.010f;   // 0.028 se comia el plano entero
+            RenderSettings.fogColor = new Color(0.04f, 0.055f, 0.08f);
+            Luces(p.clavePos, p.claveGiro, p.alarma);
+            Atencion(p.atencion);
+            Camara(p.camPos, p.camGiro);
+            PostProceso(perfil);
+            var escena = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            EditorSceneManager.SaveScene(escena, ESC + p.escena + ".unity");
+            Debug.Log("Montado " + p.escena);
+        }
+        AssetDatabase.Refresh();
+    }
+
+    static string CarpetaSalida()
+    {
+        var assets = new DirectoryInfo(Application.dataPath);           // .../GRA2/Assets
+        var casa = assets.Parent.Parent.Parent.FullName;                 // /Users/<usuario>
+        var ruta = Path.Combine(casa, "GRATest", "assets", "render");
+        Directory.CreateDirectory(ruta);
+        return ruta;
+    }
+
+    static void Render(string png)
+    {
+        var cam = Camera.main;
+        if (cam == null) { Debug.LogError("Sin camara en " + png); return; }
+        var rt = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32) { antiAliasing = 1 };
+        var antes = cam.targetTexture;
+        cam.targetTexture = rt;
+        cam.Render();
+        var activa = RenderTexture.active;
+        RenderTexture.active = rt;
+        var tex = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+        tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+        tex.Apply();
+        RenderTexture.active = activa;
+        cam.targetTexture = antes;
+        var ruta = Path.Combine(CarpetaSalida(), png);
+        File.WriteAllBytes(ruta, tex.EncodeToPNG());
+        Object.DestroyImmediate(tex);
+        rt.Release(); Object.DestroyImmediate(rt);
+        Debug.Log("Render en " + ruta);
+    }
+
+    [MenuItem("GRA2/Renderizar los planos")]
+    public static void Renderizar()
+    {
+        foreach (var p in Planos())
+        {
+            EditorSceneManager.OpenScene(ESC + p.escena + ".unity");
+            Render(p.png);
+        }
+    }
+
+    [MenuItem("GRA2/Montar y renderizar")]
+    public static void Todo() { Montar(); Renderizar(); }
+}

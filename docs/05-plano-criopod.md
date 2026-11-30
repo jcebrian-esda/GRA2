@@ -155,3 +155,54 @@ verdad.**
 Plano cerrado. La pregunta que motivaba el ejercicio, si este camino visual se
 sostiene, tiene respuesta afirmativa, y la dirección visual queda corregida con
 los tres hallazgos de arriba.
+
+---
+
+# Los tres modulos restantes
+
+Fecha: 2026-11-30. Renders: `sala_comun.png`, `laboratorio.png`, `camarote.png`.
+
+## Lo que cambia respecto al plano de prueba
+
+El montaje ya no se improvisa con llamadas sueltas al editor. Vive en
+`tools/unity/GRA2_Planos.cs`, copia del script que esta en el proyecto de Unity,
+y se lanza desde el menu **GRA2** del editor. Monta los tres modulos y saca los
+tres PNG de una vez.
+
+El motivo es concreto: **el perfil de posproceso del criopod se habia quedado
+sin guardar en disco**. El `Post_Criopod.asset` del proyecto tiene la lista de
+componentes vacia, asi que el tonemapping que validamos ayer, el que resulto ser
+el requisito para que la imagen exista, no estaba en ninguna parte. Se habria
+perdido. Ahora el perfil lo crea el script y se guarda con sus componentes como
+subassets.
+
+## Hallazgos de esta sesion
+
+**Los dos kits no comparten escala.** El plato de la antena mide 5,79 de alto y
+el arcon 1,84 de ancho: puestos tal cual, uno es una antena de verdad plantada
+sobre una mesa y el otro un contenedor de carga. El ordenador mide 1,59, o sea
+que es una torre y no un portatil, y va en el suelo. Las medidas estan tomadas
+de la escena con `Renderer.bounds`, no a ojo, y el script coloca por caja
+(`Apoyar`, `Encima`) en vez de por coordenada.
+
+**El muro no esta donde parece.** El modulo va de x = -2,2 a x = 6,25. Los
+primeros props quedaron fuera de la sala, detras del muro derecho.
+
+**La caja de lona es azul saturado** y se sale de la paleta de golpe: en el
+primer render del camarote era lo unico que se veia. Cambiada por `Prop_Crate`,
+que es gris.
+
+**Las sillas tapan.** Una silla del kit mide 1,64 y puesta cerca de camara se
+come el cuadro entero. Fuera de los tres planos.
+
+**La niebla se come el plano.** Con densidad 0,028 y la exposicion a -0,65 no
+quedaba imagen. La pareja que funciona es densidad 0,010 y exposicion +0,05.
+
+## Lo que sigue pendiente
+
+- El corredor del fondo se ve oscuro en los tres. En el criopod era lo mas
+  brillante del cuadro. Hay que decidir si aqui conviene al reves, porque lo
+  que debe mirarse son los objetos y no la salida.
+- Los planos se ven sobre todo por las bandas laterales, porque la columna de
+  texto lleva un fondo al 0,93 para sostener el contraste. Queda por decidir si
+  la columna se estrecha o si el render asoma mas por arriba.

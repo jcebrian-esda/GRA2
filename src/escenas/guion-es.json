@@ -406,7 +406,7 @@
         ]
       ],
       "nombre": "Sala común",
-      "fondo": null,
+      "fondo": "assets/render/sala_comun.png",
       "transito": {
         "voz": "ia_fuerte",
         "origen": "nuevo",
@@ -479,7 +479,7 @@
         ]
       ],
       "nombre": "Laboratorio",
-      "fondo": null,
+      "fondo": "assets/render/laboratorio.png",
       "transito": {
         "voz": "ia_fuerte",
         "origen": "nuevo",
@@ -573,7 +573,7 @@
         ]
       ],
       "nombre": "Camarote de tripulación",
-      "fondo": null,
+      "fondo": "assets/render/camarote.png",
       "transito": {
         "voz": "ia_fuerte",
         "origen": "nuevo",
