@@ -121,16 +121,52 @@ no desde Google Fonts: una petición a un tercero en un estudio con comité de
 
 ## Audio
 
-| Obra | Procedencia | Uso |
-|---|---|---|
-| `assets/audio/inicio.mp3` | `Assets/Audio/music.mp3` del proyecto VASSIP anterior | Música del menú y la introducción |
+| Obra | Autor | Licencia | Uso |
+|---|---|---|---|
+| `assets/audio/inicio.mp3` — *Synthwave Cyberpunk* | fidelfortune, vía Pixabay | Pixabay Content License | Música del menú y la introducción |
+| `assets/video/inicio.mp4` — *Space Station, Space Travel* | AdisResic, vía Pixabay | Pixabay Content License | Vídeo del menú y la introducción |
 
-Pendiente: **Jorge localizará en la web el repositorio del que salieron el audio
-y el vídeo** para poder citar la autoría. Sabe que son libres de derechos, pero
-"libre de derechos" no es una licencia: hace falta el nombre del autor, el de la
-obra y el de la licencia concreta, que es lo que se pone en Créditos y lo que
-un comité puede comprobar. Hasta entonces, el repositorio no se publica con
-estos dos archivos dentro.
+Origen: `pixabay.com/music/synthwave-cyberpunk-synthwave-351505/` y
+`pixabay.com/videos/space-station-space-travel-space-217994/`.
 
-Esto afecta igual al vídeo de la pantalla de inicio, que viene del mismo sitio y
-tampoco tiene procedencia anotada.
+**La licencia de Pixabay no pide atribución, pero se da igual**, porque en un
+trabajo académico la procedencia de cada pieza tiene que poder comprobarse, y
+"libre de derechos" no es una licencia.
+
+### Una cláusula que conviene tener anotada
+
+La Pixabay Content License prohíbe distribuir el contenido **de forma
+autónoma** ("standalone"): tal cual, sin esfuerzo creativo encima y en
+sustancialmente la misma forma que en su web. Un archivo suelto dentro de un
+repositorio público es justo eso visto con lupa, aunque en la práctica aquí no
+se ofrece como descarga sino como pieza de un juego que lo usa.
+
+La lectura razonable, y la que se aplica: los dos archivos son **componentes de
+una obra mayor** (el juego), van con atribución completa, el uso es
+investigación sin ánimo de lucro y no se ofrecen como material descargable. El
+riesgo es bajo. Queda escrito para que quien revise vea que se consideró, y no
+que se pasó por alto.
+
+Si en algún momento se quiere quitar la ambigüedad del todo, la salida limpia
+es sustituir las dos piezas por material explícitamente CC0 o CC-BY, que
+permiten la redistribución sin matices.
+
+Resuelto el 30 de noviembre de 2026: ambas piezas salen de Pixabay y están
+atribuidas arriba y en la pantalla de Créditos del juego.
+
+## Financiación
+
+En Créditos, y pendiente de añadir los logotipos oficiales:
+
+- Proyecto PID2024-158009NB-I00, financiado por el Ministerio de Ciencia,
+  Innovación y Universidades y la Agencia Estatal de Investigación, y
+  cofinanciado por la Unión Europea.
+- Apoyo del Gobierno de Aragón (Departamento de Educación, Ciencia y
+  Universidades), a través del grupo de investigación S31_26R.
+
+Los logotipos (Ministerio, emblema de la Unión Europea, Agencia Estatal de
+Investigación) suelen ser obligatorios por las normas de difusión de la ayuda, y
+tienen sus propias reglas de uso: proporciones, zona de respeto, versiones en
+color y en blanco y negro. Hacen falta los archivos oficiales. Recortarlos de
+una captura daría un logotipo borroso en la única pantalla del juego donde hay
+que quedar bien.

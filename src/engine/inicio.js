@@ -164,10 +164,25 @@ export function pintarCreditos(config, volver) {
       ...bloque("Recursos con licencia abierta", [
         v.el("ul", {}, (c.assets || [
           { obra: "Modular Sci-Fi MegaKit", autor: "Quaternius", licencia: "CC0 1.0 Universal" },
-          { obra: "Sci-Fi Essentials Kit", autor: "Quaternius", licencia: "CC0 1.0 Universal" }
-        ]).map(a => v.el("li", { texto: `${a.obra}, de ${a.autor}. ${a.licencia}.` }))),
-        v.el("p", { class: "cita", texto:
-          "Esta lista se genera desde el registro de licencias del proyecto." })
+          { obra: "Sci-Fi Essentials Kit", autor: "Quaternius", licencia: "CC0 1.0 Universal" },
+          { obra: "Synthwave Cyberpunk", autor: "fidelfortune", licencia: "Pixabay Content License",
+            donde: "pixabay.com/music/synthwave-cyberpunk-synthwave-351505/" },
+          { obra: "Space Station, Space Travel", autor: "AdisResic", licencia: "Pixabay Content License",
+            donde: "pixabay.com/videos/space-station-space-travel-space-217994/" },
+          { obra: "JetBrains Mono", autor: "JetBrains", licencia: "SIL Open Font License 1.1" }
+        ]).map(a => v.el("li", {}, [
+          v.el("span", { texto: `${a.obra}, de ${a.autor}. ${a.licencia}.` }),
+          // La direccion va como texto y no como enlace: estos creditos se
+          // abren desde el menu, y un enlace que se lleva al participante
+          // fuera a mitad de un estudio no es un favor que haya que hacerle.
+          a.donde ? v.el("span", { class: "cita", texto: a.donde }) : null
+        ].filter(Boolean)))),
+      ]),
+      ...bloque("Financiación", [
+        v.el("p", { texto: c.proyecto ||
+          "Proyecto PID2024-158009NB-I00, financiado por el Ministerio de Ciencia, Innovación y Universidades y la Agencia Estatal de Investigación, y cofinanciado por la Unión Europea." }),
+        v.el("p", { texto: c.apoyo ||
+          "Esta investigación ha contado con el apoyo del Gobierno de Aragón (Departamento de Educación, Ciencia y Universidades), a través del grupo de investigación S31_26R." })
       ]),
       ...bloque("Sobre el estudio", [
         v.el("p", { texto: c.referenciaEtica

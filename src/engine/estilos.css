@@ -634,6 +634,9 @@ body[data-fase="inicio"] #contenido > .panel-inicio { margin-top: 6vh; margin-bo
 .creditos ul { margin: 0 0 .5rem; padding-left: 1.2rem; }
 .creditos li { margin-bottom: .35rem; }
 .creditos .cita { color: var(--texto-2); font-size: .9em; }
+/* La direccion de origen, debajo de su obra y no en la misma linea: en
+   monoespaciada una URL larga parte la linea por donde le apetece. */
+.creditos li .cita { display: block; word-break: break-all; }
 
 
 /* --- luz en movimiento ---
