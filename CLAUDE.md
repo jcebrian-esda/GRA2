@@ -38,7 +38,8 @@ una URL que está a la vista. Ver `docs/07-endpoint.md`.
 los ítems del BFI-2, de Carmeli y del UWES están publicados en abierto por sus
 titulares, así que el problema nunca fue la privacidad sino la redistribución
 comercial. Los tres prohíben el uso comercial sin permiso, y eso se declara en
-los créditos y en `docs/03-licencias-assets.md`. Lo que sigue fuera de git es
+`docs/03-licencias-assets.md`. En los créditos no: la obligación es no usarlos
+comercialmente, no anunciárselo al participante, que no es quien la tiene. Lo que sigue fuera de git es
 `Instrumentos/`, el docx de trabajo, porque lleva un formulario escaneado.
 
 **El veredicto final es aleatorio.** No depende de las puntuaciones y nunca se

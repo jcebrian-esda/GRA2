@@ -643,7 +643,8 @@ body[data-fase="inicio"] #contenido > .panel-inicio { margin-top: 6vh; margin-bo
 }
 /* La direccion de origen, debajo de su obra y no en la misma linea: en
    monoespaciada una URL larga parte la linea por donde le apetece. */
-.creditos li .cita { display: block; word-break: break-all; }
+.creditos li .cita { display: block; word-break: break-word; margin-top: .25rem; }
+.creditos li + li { margin-top: .7rem; }
 
 
 /* --- luz en movimiento ---

@@ -145,17 +145,28 @@ export function pintarCreditos(config, volver) {
         c.grupo ? v.el("p", { texto: c.grupo }) : null,
         c.institucion ? v.el("p", { texto: c.institucion }) : null
       ]),
+      // Cada instrumento: una linea que dice que se usa y de donde sale, y
+      // debajo la referencia completa cuando la hay. La nota de uso no
+      // comercial sale de aqui por decision de Jorge; la obligacion es no
+      // usarlos comercialmente, no anunciarlo al participante, y la
+      // declaracion sigue en docs/03-licencias-assets.md, que es donde un
+      // comite o un revisor la busca.
       ...bloque("Instrumentos de evaluación", [
         v.el("ul", {}, [
-          v.el("li", {}, v.el("span", { class: "cita", texto:
-            "Soto, C. J., y John, O. P. (2017). The next Big Five Inventory (BFI-2). Journal of Personality and Social Psychology, 113(1), 117-143." })),
-          v.el("li", {}, v.el("span", { class: "cita", texto:
-            "Escala de autoeficacia creativa, Carmeli. Versión española." })),
-          v.el("li", {}, v.el("span", { class: "cita", texto:
-            "Schaufeli, W. B., y Bakker, A. B. (2003). Utrecht Work Engagement Scale (UWES). Versión española." }))
-        ]),
-        v.el("p", { class: "cita", texto:
-          "Los tres instrumentos se utilizan con permiso de sus titulares para investigación no comercial." })
+          v.el("li", {}, [
+            v.el("span", { texto: "Autoeficacia creativa. Versión española de la escala de ocho ítems de Carmeli y Schaubroeck (2007), adaptada por Cebrián et al. (2026)." }),
+            v.el("span", { class: "cita", texto:
+              "Cebrián, J., Sánchez-García, J., y Ramos-Villagrasa, P. J. (2026). Assessing creative self-efficacy in the Spanish workplace: Adaptation and validation of two self-report scales. Acta Psychologica, 269, 107544. https://doi.org/10.1016/j.actpsy.2026.107544" })
+          ]),
+          v.el("li", {}, [
+            v.el("span", { texto: "Personalidad. Big Five Inventory-2-Short (BFI-2-S; Soto y John, 2017), versión española de Gallardo-Pujol et al. (2021)." }),
+            v.el("span", { class: "cita", texto:
+              "Soto, C. J., y John, O. P. (2017). The next Big Five Inventory (BFI-2). Journal of Personality and Social Psychology, 113(1), 117-143." })
+          ]),
+          v.el("li", {}, [
+            v.el("span", { texto: "Engagement laboral. Versión española de la Utrecht Work Engagement Scale (UWES; Schaufeli y Bakker, 2003)." })
+          ])
+        ])
       ]),
       ...bloque("Tipografía", [
         v.el("p", { class: "cita", texto:

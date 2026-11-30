@@ -76,7 +76,14 @@ ok(txt.includes("Soto") && txt.includes("Schaufeli") && txt.includes("Carmeli"),
 ok(txt.includes("Quaternius") && txt.includes("CC0"), "atribuye los assets con su licencia");
 ok(txt.includes("JetBrains Mono") && txt.includes("Open Font License"), "y la tipografia con la suya");
 ok(txt.includes("PI23/559"), "incluye la referencia del CEICA");
-ok(txt.includes("no comercial"), "deja constancia del uso permitido");
+// La nota de uso no comercial salio de los creditos: la obligacion es no
+// usarlos comercialmente, no anunciarselo al participante. La declaracion vive
+// en docs/03-licencias-assets.md. Lo que si tiene que estar es la referencia
+// de la adaptacion española de la escala de autoeficacia creativa.
+ok(!txt.includes("no comercial"), "no le cuenta al participante una condicion que no es suya");
+ok(txt.includes("Cebrián") && txt.includes("Acta Psychologica"),
+   "cita la adaptacion española de la escala de autoeficacia creativa");
+ok(txt.includes("Gallardo-Pujol"), "y la version española del BFI-2-S");
 $(".btn-primario").click(); ok($(".inicio"), "vuelve al menu");
 
 console.log("\n5. Consentimiento antes de jugar");
