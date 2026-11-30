@@ -24,7 +24,7 @@ const SALAS = () => Object.keys(GUION.salas);
 const bloque = id => BANCO.bloques.find(b => b.id === id);
 const sec = k => GUION.secuencias[k];
 
-let fase = "inicio";     // inicio | intro | apertura | sala | cierre
+let fase = "aviso";      // aviso | inicio | intro | apertura | sala | cierre
 let slide = 0;           // diapositiva de la introduccion
 let iSala = 0;           // índice en SALAS()
 let tramoPendiente = 0;  // siguiente tramo sin consumir de la sala
@@ -332,6 +332,23 @@ function empezarDeNuevo() {
   });
 }
 
+// El aviso de sonido abre la sesion. Su boton es ademas el gesto que el
+// navegador exige para dejar sonar nada, asi que el video entra con sonido en
+// cuanto se pulsa, sin que haya que pedirlo otra vez.
+function aviso() {
+  ini.pintarAviso({
+    onEntrar: conSonido => {
+      esc.gestoHecho();
+      esc.sonido(conSonido);
+      S.ajustes = { ...S.ajustes, sonidoInicial: conSonido };
+      alm.guardar(S);
+      fase = "inicio";
+      pintar();
+    }
+  });
+  v.progreso("");
+}
+
 function menu() {
   fase = "inicio";
   document.body.dataset.fase = "inicio";
@@ -346,6 +363,7 @@ function menu() {
 }
 
 function pintar() {
+  if (fase === "aviso")  return aviso();
   if (fase === "inicio") return menu();
   if (fase === "intro") { document.body.dataset.fase = "intro"; return pintarIntro(); }
   document.body.dataset.fase = "juego";

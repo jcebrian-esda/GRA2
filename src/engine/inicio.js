@@ -17,6 +17,39 @@ export function fondo(config, movimientoReducido) {
   esc.video();
 }
 
+// Aviso de sonido, antes de todo lo demas.
+//
+// Hace dos cosas a la vez. Dice que esto suena, que es lo correcto con
+// cualquier cosa que arranca con audio, y anuncia que hay ajustes de
+// accesibilidad, que es la forma de que se usen: estando ahi no basta, hay que
+// decir que estan. Y de paso resuelve un problema tecnico, porque el navegador
+// no deja sonar nada hasta que la persona pulsa algo, y este boton es ese algo.
+//
+// Lo que NO es: una puerta a dos versiones del juego. Las dos opciones llevan
+// al mismo sitio y lo unico que cambia es el sonido ambiente, que ademas se
+// puede cambiar despues. La narracion en voz alta es otra cosa y sigue siendo
+// un ajuste, nunca una pregunta de entrada. Ver docs/00-accesibilidad.md.
+export function pintarAviso({ onEntrar }) {
+  document.body.dataset.fase = "aviso";
+  esc.video();                                   // el bucle ya corre, en mudo
+  v.limpiar();
+  v.contenido().append(
+    v.el("div", { class: "panel-inicio aviso" }, [
+      v.el("p", { class: "distintivo", texto: "Antes de entrar" }),
+      v.el("h1", { texto: "Este juego tiene sonido" }),
+      v.el("p", { texto: "Puedes entrar con él o sin él. Se cambia cuando quieras, también a mitad de partida." }),
+      v.el("p", { texto: "El juego tiene además opciones de accesibilidad: tamaño del texto, contraste alto, movimiento reducido y narración en voz alta. Están en Accesibilidad, en el menú, y se pueden tocar en cualquier momento sin perder lo respondido." }),
+      v.el("div", { class: "acciones" }, [
+        v.el("button", { type: "button", class: "btn btn-primario",
+          texto: "Entrar con sonido", onclick: () => onEntrar(true) }),
+        v.el("button", { type: "button", class: "btn",
+          texto: "Entrar sin sonido", onclick: () => onEntrar(false) })
+      ])
+    ])
+  );
+  v.foco();
+}
+
 export function pintarInicio({ onJugar, onContinuar, onComoSeJuega, onCreditos, onAjustes }) {
   document.body.dataset.fase = "inicio";
   esc.video();
@@ -107,6 +140,7 @@ export function pintarCreditos(config, volver) {
     v.el("div", { class: "creditos" }, [
       ...bloque("Autoría", [
         v.el("p", { texto: c.investigadorResponsable || "Jorge Cebrián Ventura" }),
+        c.grupo ? v.el("p", { texto: c.grupo }) : null,
         c.institucion ? v.el("p", { texto: c.institucion }) : null
       ]),
       ...bloque("Instrumentos de evaluación", [

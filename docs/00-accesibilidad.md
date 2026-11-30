@@ -142,6 +142,32 @@ Reglas del audio:
   sus 17 ítems sería insufrible.
 - Si se detecta un lector de pantalla activo, la narración no arranca sola.
 
+## El aviso de sonido
+
+Antes del menú hay una pantalla que dice que el juego suena, ofrece entrar con
+sonido o sin él, y anuncia que existen opciones de accesibilidad.
+
+Hace tres cosas a la vez y conviene no confundirlas:
+
+1. **Avisa.** Cualquier cosa que arranca con audio tiene que decirlo antes.
+2. **Anuncia los ajustes.** Que estén no basta: hay que decir que están, o los
+   usa sólo quien ya va buscándolos.
+3. **Resuelve el autoplay.** El navegador no deja sonar nada hasta que la
+   persona pulsa algo. Ese botón es ese algo, así que el vídeo entra con sonido
+   en el mismo clic y no hay que pedirlo otra vez.
+
+**Lo que no es: una puerta a dos versiones del juego.** Esto es importante y es
+la línea que separa este aviso de lo que el apartado del audio prohíbe. Las dos
+opciones llevan al mismo sitio, lo único que cambia es el sonido ambiente, y se
+cambia después desde Accesibilidad. La narración en voz alta es otra cosa y
+sigue siendo un ajuste, nunca una pregunta de entrada: preguntar al entrar quién
+quiere "la versión accesible" partiría la muestra en dos condiciones que nadie
+ha planificado.
+
+La elección se registra (`ajustes.sonidoInicial`). Si acaba habiendo diferencias
+entre quien entra con sonido y quien entra sin él, es una variable que está
+medida y no una que se nos ha escapado.
+
 ## Pantalla de inicio
 
 La pantalla de inicio está **fuera de la ficción**. El juego empieza al pulsar

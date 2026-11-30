@@ -71,6 +71,11 @@ function avisar() {
 // cuanto toca cualquier cosa, incluido el boton de jugar, el sonido entra. Esto
 // es lo que hace que suene como sonaba en VASSIP sin pedirle nada a nadie.
 let armado = false, huboGesto = false;
+
+// Lo llama el aviso de sonido: su boton ya es el gesto que el navegador pide,
+// asi que a partir de ahi se puede sonar sin esperar a nada mas.
+export function gestoHecho() { huboGesto = true; }
+
 function alPrimerGesto() {
   if (armado) return;
   armado = true;

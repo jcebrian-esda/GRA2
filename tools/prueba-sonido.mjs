@@ -52,14 +52,19 @@ console.log("1. Al abrir la pagina");
 ok(vid().getAttribute("src") === "assets/video/inicio.mp4", "el video de VASSIP esta cargado");
 ok(vid().paused === false, "el bucle corre desde el primer momento");
 ok(vid().muted === true, "y corre mudo, que es lo unico que permite un navegador");
-ok(document.querySelector(".btn-sonido"), "hay un control de sonido a la vista");
+const avisos = [...document.querySelectorAll("#contenido .acciones .btn")].map(b => b.textContent);
+ok(avisos.join(" | ") === "Entrar con sonido | Entrar sin sonido",
+   "el aviso ofrece las dos entradas: " + avisos.join(", "));
+ok(document.body.textContent.includes("opciones de accesibilidad"),
+   "y anuncia que hay ajustes de accesibilidad");
 
-console.log("\n2. En cuanto la persona toca la pagina");
-huboGesto = true;
-document.dispatchEvent(new window.Event("pointerdown", { bubbles: true }));
-await new Promise(r => setTimeout(r, 150));
-ok(vid().muted === false, "el sonido entra solo, sin pedir nada");
+console.log("\n2. Entrar con sonido");
+huboGesto = true;   // el boton del aviso ES el gesto que pide el navegador
+[...document.querySelectorAll("#contenido .acciones .btn")].find(b => b.textContent === "Entrar con sonido").click();
+await new Promise(r => setTimeout(r, 200));
+ok(vid().muted === false, "el sonido entra con ese mismo clic");
 ok(vid().paused === false, "y el video sigue corriendo");
+ok(document.querySelector(".btn-sonido"), "en el menu queda el control para quitarlo");
 
 console.log("\n3. Los cuatro botones de VASSIP");
 const etiquetas = [...document.querySelectorAll(".menu .btn")].map(b => b.textContent);

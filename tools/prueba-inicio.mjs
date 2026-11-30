@@ -31,6 +31,13 @@ const btn = t => $$(".menu .btn").find(b=>b.textContent===t);
 
 await import(path.join(RAIZ,"src/engine/motor.js"));
 await new Promise(r=>setTimeout(r,150));
+console.log("0. Aviso de sonido antes de todo");
+ok(document.body.dataset.fase === "aviso", "el aviso va antes del menu");
+ok(document.body.textContent.includes("Este juego tiene sonido"), "dice que el juego suena");
+// atravesar el aviso de sonido
+const entrar = [...document.querySelectorAll("#contenido .acciones .btn")].find(b=>b.textContent.startsWith("Entrar"));
+if (entrar) entrar.click();
+await new Promise(r=>setTimeout(r,80));
 
 console.log("1. Pantalla de inicio");
 ok($(".inicio"), "arranca en el menu, no en la ficcion");

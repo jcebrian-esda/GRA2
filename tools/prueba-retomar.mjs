@@ -56,6 +56,10 @@ const btn = t => $$(".menu .btn").find(b => b.textContent === t);
 
 await import(path.join(RAIZ, "src/engine/motor.js"));
 await new Promise(r => setTimeout(r, 150));
+// atravesar el aviso de sonido
+const entrar = [...document.querySelectorAll("#contenido .acciones .btn")].find(b=>b.textContent.startsWith("Entrar"));
+if (entrar) entrar.click();
+await new Promise(r=>setTimeout(r,80));
 
 console.log("1. Con una partida a medias");
 ok($(".inicio"), "la pantalla de inicio se ve igualmente");

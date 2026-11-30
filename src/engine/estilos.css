@@ -381,6 +381,21 @@ body[data-fase="intro"] .velo { background: rgba(10,14,20,0.55); }
 .intro-pie { animation: entrar .5s ease-out both; }
 @keyframes entrar { from { opacity: 0; } to { opacity: 1; } }
 
+/* Aviso de sonido: misma caja que los paneles del menú, sobre el vídeo */
+body[data-fase="aviso"] .barra { display: none; }
+body[data-fase="aviso"] .principal {
+  max-width: none; padding: 0; background: none; min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+}
+body[data-fase="aviso"] #contenido { width: 100%; }
+.aviso { max-width: 38rem; }
+.aviso h1 { font-size: clamp(1.5rem, 3vw, 2.1rem); margin: 0 0 1.2rem; }
+.aviso .distintivo {
+  margin: 0 0 .5rem; color: var(--acento);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: .72em; letter-spacing: .2em; text-transform: uppercase;
+}
+
 /* Cómo se juega y créditos: sustituyen a la columna sin cortar el vídeo */
 .panel-inicio {
   max-width: 46rem; margin: 0 auto;

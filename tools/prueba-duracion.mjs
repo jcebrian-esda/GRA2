@@ -27,6 +27,10 @@ global.fetch = async r => { const f = path.join(RAIZ, r.replace(/^\//,"")); retu
 const fallos=[]; const ok=(c,m)=>c?console.log("  ✓ "+m):(fallos.push(m),console.log("  ✗ "+m));
 await import(path.join(RAIZ,"src/engine/motor.js"));
 await new Promise(r=>setTimeout(r,120));
+// atravesar el aviso de sonido
+const entrar = [...document.querySelectorAll("#contenido .acciones .btn")].find(b=>b.textContent.startsWith("Entrar"));
+if (entrar) entrar.click();
+await new Promise(r=>setTimeout(r,80));
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
 console.log("Experiencia laboral: anios y meses");
