@@ -154,17 +154,19 @@ export function pintarCreditos(config, volver) {
       ...bloque("Instrumentos de evaluación", [
         v.el("ul", {}, [
           v.el("li", {}, [
-            v.el("span", { texto: "Autoeficacia creativa. Versión española de la escala de ocho ítems de Carmeli y Schaubroeck (2007), adaptada por Cebrián et al. (2026)." }),
+            v.el("span", { texto: "Autoeficacia creativa. Escala de ocho ítems de Carmeli y Schaubroeck (2007), adaptada al español por Cebrián, Sánchez-García y Ramos-Villagrasa (2026)." }),
             v.el("span", { class: "cita", texto:
               "Cebrián, J., Sánchez-García, J., y Ramos-Villagrasa, P. J. (2026). Assessing creative self-efficacy in the Spanish workplace: Adaptation and validation of two self-report scales. Acta Psychologica, 269, 107544. https://doi.org/10.1016/j.actpsy.2026.107544" })
           ]),
           v.el("li", {}, [
-            v.el("span", { texto: "Personalidad. Big Five Inventory-2-Short (BFI-2-S; Soto y John, 2017), versión española de Gallardo-Pujol et al. (2021)." }),
+            v.el("span", { texto: "Personalidad. Big Five Inventory-2-Short (BFI-2-S) de Soto y John (2017), adaptado al español por Gallardo-Pujol et al. (2021)." }),
             v.el("span", { class: "cita", texto:
               "Soto, C. J., y John, O. P. (2017). The next Big Five Inventory (BFI-2). Journal of Personality and Social Psychology, 113(1), 117-143." })
           ]),
           v.el("li", {}, [
-            v.el("span", { texto: "Engagement laboral. Versión española de la Utrecht Work Engagement Scale (UWES; Schaufeli y Bakker, 2003)." })
+            // Sin adaptador propio: Jorge no ha pasado una referencia para la
+            // version española del UWES, y no se inventa una cita.
+            v.el("span", { texto: "Engagement laboral. Utrecht Work Engagement Scale (UWES) de Schaufeli y Bakker (2003), en su versión española." })
           ])
         ])
       ]),
