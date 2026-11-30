@@ -2,31 +2,31 @@
   "nota": "Generado por GRA2_Planos.ExportarPuntos. No editar a mano.",
   "salas": {
     "01_criogenizacion": {
-      "terminal": { "x": 0.3790, "y": 0.5952, "ancho": 0.1307, "alto": 0.4099, "cerca": "assets/render/criogenizacion__terminal.png" },
-      "mesa1": { "x": 0.6975, "y": 0.6161, "ancho": 0.3279, "alto": 0.2007, "cerca": "assets/render/criogenizacion__mesa1.png" },
-      "diario1": { "x": 0.8080, "y": 0.4163, "ancho": 0.0932, "alto": 0.0723, "cerca": "assets/render/criogenizacion__diario1.png" },
-      "puerta1": { "x": 0.6165, "y": 0.3096, "ancho": 0.3279, "alto": 0.5000, "cerca": "assets/render/criogenizacion__puerta1.png" }
+      "terminal": { "x": 0.3790, "y": 0.5952, "ancho": 0.1307, "alto": 0.4099, "cerca": "assets/render/criogenizacion__terminal.webp" },
+      "mesa1": { "x": 0.6975, "y": 0.6161, "ancho": 0.3279, "alto": 0.2007, "cerca": "assets/render/criogenizacion__mesa1.webp" },
+      "diario1": { "x": 0.8080, "y": 0.4163, "ancho": 0.0932, "alto": 0.0723, "cerca": "assets/render/criogenizacion__diario1.webp" },
+      "puerta1": { "x": 0.6165, "y": 0.3096, "ancho": 0.3279, "alto": 0.5000, "cerca": "assets/render/criogenizacion__puerta1.webp" }
     },
     "02_sala_comun": {
-      "ventana2": { "x": 0.9300, "y": 0.5000, "ancho": 0.0769, "alto": 0.5000, "cerca": "assets/render/sala_comun__ventana2.png" },
-      "taza": { "x": 0.3668, "y": 0.5697, "ancho": 0.0400, "alto": 0.0418, "cerca": "assets/render/sala_comun__taza.png" },
-      "maqueta": { "x": 0.5105, "y": 0.5180, "ancho": 0.0412, "alto": 0.1366, "cerca": "assets/render/sala_comun__maqueta.png" },
-      "arcon": { "x": 0.7299, "y": 0.6595, "ancho": 0.1893, "alto": 0.2091, "cerca": "assets/render/sala_comun__arcon.png" },
-      "diario2": { "x": 0.7853, "y": 0.4465, "ancho": 0.0881, "alto": 0.0697, "cerca": "assets/render/sala_comun__diario2.png" },
-      "puerta2": { "x": 0.6045, "y": 0.3281, "ancho": 0.3267, "alto": 0.5000, "cerca": "assets/render/sala_comun__puerta2.png" }
+      "ventana2": { "x": 0.9300, "y": 0.5000, "ancho": 0.0769, "alto": 0.5000, "cerca": "assets/render/sala_comun__ventana2.webp" },
+      "taza": { "x": 0.3668, "y": 0.5697, "ancho": 0.0400, "alto": 0.0418, "cerca": "assets/render/sala_comun__taza.webp" },
+      "maqueta": { "x": 0.5105, "y": 0.5180, "ancho": 0.0412, "alto": 0.1366, "cerca": "assets/render/sala_comun__maqueta.webp" },
+      "arcon": { "x": 0.7299, "y": 0.6595, "ancho": 0.1893, "alto": 0.2091, "cerca": "assets/render/sala_comun__arcon.webp" },
+      "diario2": { "x": 0.7853, "y": 0.4465, "ancho": 0.0881, "alto": 0.0697, "cerca": "assets/render/sala_comun__diario2.webp" },
+      "puerta2": { "x": 0.6045, "y": 0.3281, "ancho": 0.3267, "alto": 0.5000, "cerca": "assets/render/sala_comun__puerta2.webp" }
     },
     "03_laboratorio": {
-      "banco": { "x": 0.3533, "y": 0.6989, "ancho": 0.3119, "alto": 0.2962, "cerca": "assets/render/laboratorio__banco.png" },
-      "muestras": { "x": 0.7075, "y": 0.6693, "ancho": 0.1172, "alto": 0.2555, "cerca": "assets/render/laboratorio__muestras.png" },
-      "diario3": { "x": 0.7438, "y": 0.4465, "ancho": 0.0861, "alto": 0.0701, "cerca": "assets/render/laboratorio__diario3.png" },
-      "puerta3": { "x": 0.5614, "y": 0.3244, "ancho": 0.3301, "alto": 0.5000, "cerca": "assets/render/laboratorio__puerta3.png" }
+      "banco": { "x": 0.3533, "y": 0.6989, "ancho": 0.3119, "alto": 0.2962, "cerca": "assets/render/laboratorio__banco.webp" },
+      "muestras": { "x": 0.7075, "y": 0.6693, "ancho": 0.1172, "alto": 0.2555, "cerca": "assets/render/laboratorio__muestras.webp" },
+      "diario3": { "x": 0.7438, "y": 0.4465, "ancho": 0.0861, "alto": 0.0701, "cerca": "assets/render/laboratorio__diario3.webp" },
+      "puerta3": { "x": 0.5614, "y": 0.3244, "ancho": 0.3301, "alto": 0.5000, "cerca": "assets/render/laboratorio__puerta3.webp" }
     },
     "04_camarote": {
-      "capsulas4": { "x": 0.0700, "y": 0.4467, "ancho": 0.1383, "alto": 0.5000, "cerca": "assets/render/camarote__capsulas4.png" },
-      "taquilla": { "x": 0.7863, "y": 0.4940, "ancho": 0.0982, "alto": 0.4508, "cerca": "assets/render/camarote__taquilla.png" },
-      "registro_turnos": { "x": 0.1428, "y": 0.6442, "ancho": 0.1649, "alto": 0.3836, "cerca": "assets/render/camarote__registro_turnos.png" },
-      "pertenencias": { "x": 0.5184, "y": 0.6345, "ancho": 0.2423, "alto": 0.3364, "cerca": "assets/render/camarote__pertenencias.png" },
-      "puerta4": { "x": 0.6972, "y": 0.4530, "ancho": 0.0704, "alto": 0.0608, "cerca": "assets/render/camarote__puerta4.png" }
+      "capsulas4": { "x": 0.0700, "y": 0.4467, "ancho": 0.1383, "alto": 0.5000, "cerca": "assets/render/camarote__capsulas4.webp" },
+      "taquilla": { "x": 0.7863, "y": 0.4940, "ancho": 0.0982, "alto": 0.4508, "cerca": "assets/render/camarote__taquilla.webp" },
+      "registro_turnos": { "x": 0.1428, "y": 0.6442, "ancho": 0.1649, "alto": 0.3836, "cerca": "assets/render/camarote__registro_turnos.webp" },
+      "pertenencias": { "x": 0.5184, "y": 0.6345, "ancho": 0.2423, "alto": 0.3364, "cerca": "assets/render/camarote__pertenencias.webp" },
+      "puerta4": { "x": 0.6972, "y": 0.4530, "ancho": 0.0704, "alto": 0.0608, "cerca": "assets/render/camarote__puerta4.webp" }
     }
   }
 }

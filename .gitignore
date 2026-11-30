@@ -50,3 +50,7 @@ Thumbs.db
 
 # Dependencia de las pruebas
 node_modules/
+
+# Los PNG son intermedios: Unity los escribe, tools/comprimir.py los pasa a
+# WebP y el juego sirve los WebP. Versionar los dos era duplicar 43 MB.
+assets/render/*.png

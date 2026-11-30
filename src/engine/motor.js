@@ -37,10 +37,10 @@ const salaActual = () => GUION.salas[SALAS()[iSala]];
 // Mientras una sala no tenga render, se queda en negro: mejor nada que la
 // imagen de otro sitio.
 // El pasillo por el que se sale de un modulo. Mismo render, otro encuadre:
-// assets/render/criogenizacion.png -> assets/render/criogenizacion__transito.png
+// assets/render/criogenizacion.webp -> assets/render/criogenizacion__transito.webp
 function transitoDe(sala) {
   const f = sala?.fondo;
-  return f ? f.replace(/\.png$/, "__transito.png") : null;
+  return f ? f.replace(/\.webp$/, "__transito.webp") : null;
 }
 
 // Los puntos interactuables del plano de esta sala, si los hay.

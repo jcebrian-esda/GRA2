@@ -549,7 +549,7 @@ public static class GRA2_Planos
         // Margen para que el rotulo no nazca pegado al borde del marco
         cx = Mathf.Clamp(cx, 0.07f, 0.93f);
         cy = Mathf.Clamp(cy, 0.08f, 0.90f);
-        return $"      \"{id}\": {{ \"x\": {cx:F4}, \"y\": {cy:F4}, \"ancho\": {ancho:F4}, \"alto\": {alto:F4}, \"cerca\": \"assets/render/{cerca}\" }}";
+        return $"      \"{id}\": {{ \"x\": {cx:F4}, \"y\": {cy:F4}, \"ancho\": {ancho:F4}, \"alto\": {alto:F4}, \"cerca\": \"assets/render/{Servida(cerca)}\" }}";
     }
 
     // --- Planos cortos: a donde se llega al acercarse a un objeto ---
@@ -637,6 +637,14 @@ public static class GRA2_Planos
         Object.DestroyImmediate(relleno);
         cam.transform.position = antes;
         cam.transform.rotation = giro;
+    }
+
+    // Unity escribe PNG, que es lo que sabe escribir; el juego pide WebP, que
+    // es dieciocho veces mas ligero. tools/comprimir.py hace la conversion
+    // despues de renderizar. Lo que va al JSON es siempre la ruta servida.
+    static string Servida(string archivo)
+    {
+        return archivo.EndsWith(".png") ? archivo.Substring(0, archivo.Length - 4) + ".webp" : archivo;
     }
 
     static string NombreCerca(string png, string id)

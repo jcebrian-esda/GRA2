@@ -305,7 +305,7 @@
         ]
       ],
       "nombre": "Módulo de criogenización",
-      "fondo": "assets/render/criogenizacion.png",
+      "fondo": "assets/render/criogenizacion.webp",
       "plano": "01_criogenizacion"
     },
     "sala2": {
@@ -407,7 +407,7 @@
         ]
       ],
       "nombre": "Sala común",
-      "fondo": "assets/render/sala_comun.png",
+      "fondo": "assets/render/sala_comun.webp",
       "plano": "02_sala_comun",
       "transito": {
         "voz": "ia_fuerte",
@@ -481,7 +481,7 @@
         ]
       ],
       "nombre": "Laboratorio",
-      "fondo": "assets/render/laboratorio.png",
+      "fondo": "assets/render/laboratorio.webp",
       "plano": "03_laboratorio",
       "transito": {
         "voz": "ia_fuerte",
@@ -576,7 +576,7 @@
         ]
       ],
       "nombre": "Camarote de tripulación",
-      "fondo": "assets/render/camarote.png",
+      "fondo": "assets/render/camarote.webp",
       "plano": "04_camarote",
       "transito": {
         "voz": "ia_fuerte",
