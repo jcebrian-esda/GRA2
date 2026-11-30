@@ -16,15 +16,26 @@ const puntos = JSON.parse(readFileSync(join(raiz, "src/escenas/puntos.json"), "u
 const guion  = JSON.parse(readFileSync(join(raiz, "src/escenas/guion-es.json"), "utf8"));
 
 const rutas = new Set();
-for (const sala of Object.values(puntos))
-  for (const o of Object.values(sala))
-    if (o && typeof o === "object" && o.cerca) rutas.add(o.cerca);
+let conPasos = 0;
+// puntos.json es { nota, salas: { "01_...": { objeto: {...} } } }. Recorrer
+// Object.values(puntos) directamente daba la nota y el bloque de salas, nunca
+// un objeto, asi que esta prueba comprobaba cuatro imagenes de setenta y salia
+// en verde. La delato el contador de fotogramas, que dio cero teniendo 38.
+for (const sala of Object.values(puntos.salas || {}))
+  for (const o of Object.values(sala)) {
+    if (!o || typeof o !== "object") continue;
+    if (o.cerca) rutas.add(o.cerca);
+    // Los fotogramas del recorrido: si falta uno, el viaje da un tiron en
+    // mitad y no hay error que lo delate.
+    for (const q of o.pasos || []) { rutas.add(q); conPasos++; }
+  }
 const salas = Object.values(guion.salas || {}).sort((a, b) => a.numero - b.numero);
 for (const s of salas)
   if (s.fondo && s.fondo !== "video") rutas.add(s.fondo);
 
 console.log(`${rutas.size} imagenes referenciadas`);
 ok(rutas.size > 0, "el guion y los puntos referencian imagenes");
+ok(conPasos > 0, `hay fotogramas de recorrido (${conPasos})`);
 
 for (const r of [...rutas].sort())
   ok(existsSync(join(raiz, r)), r);

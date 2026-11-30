@@ -549,7 +549,12 @@ public static class GRA2_Planos
         // Margen para que el rotulo no nazca pegado al borde del marco
         cx = Mathf.Clamp(cx, 0.07f, 0.93f);
         cy = Mathf.Clamp(cy, 0.08f, 0.90f);
-        return $"      \"{id}\": {{ \"x\": {cx:F4}, \"y\": {cy:F4}, \"ancho\": {ancho:F4}, \"alto\": {alto:F4}, \"cerca\": \"assets/render/{Servida(cerca)}\" }}";
+        // "pasos" son los fotogramas del recorrido hasta el objeto, en orden.
+        // El juego los pasa durante el viaje; si faltan, se queda el
+        // acercamiento por CSS de siempre y no se rompe nada.
+        var pasos = string.Join(", ", System.Array.ConvertAll(PASOS,
+            t => $"\"assets/render/{Servida(NombrePaso(cerca, t))}\""));
+        return $"      \"{id}\": {{ \"x\": {cx:F4}, \"y\": {cy:F4}, \"ancho\": {ancho:F4}, \"alto\": {alto:F4}, \"cerca\": \"assets/render/{Servida(cerca)}\", \"pasos\": [{pasos}] }}";
     }
 
     // --- Planos cortos: a donde se llega al acercarse a un objeto ---
@@ -585,21 +590,54 @@ public static class GRA2_Planos
         dir.Normalize();
         var pos = destino - dir * d;
         pos.y = Mathf.Clamp(destino.y + 0.35f, 1.1f, 2.0f);
+        foreach (var t in PASOS)
+        {
+            cam.transform.position = Vector3.Lerp(origen, pos, t);
+            cam.transform.LookAt(destino);
+            // La lampara va subiendo por el camino en vez de encenderse de
+            // golpe al llegar: al cuadrado, asi que casi no se nota al salir.
+            var fp = LuzInspeccion(cam, destino, dir, d, 13f * t * t);
+            Render(NombrePaso(p.png, id, t));
+            Object.DestroyImmediate(fp);
+        }
+
         cam.transform.position = pos;
         cam.transform.LookAt(destino);
 
-        var foco = new GameObject("Luz_Inspeccion");
-        foco.transform.position = pos + Vector3.up * 0.9f
-                                + cam.transform.right * 0.7f - dir * 0.2f;
-        foco.transform.LookAt(destino);
-        var li = foco.AddComponent<Light>();
-        li.type = LightType.Spot; li.color = new Color(0.72f, 0.88f, 0.98f);
-        li.intensity = 13f; li.range = d + 3f;
-        li.spotAngle = 58f; li.innerSpotAngle = 16f;
-        li.shadows = LightShadows.Soft;
-
+        var fin = LuzInspeccion(cam, destino, dir, d, 13f);
         Render(NombreCerca(p.png, id));
-        Object.DestroyImmediate(foco);
+        Object.DestroyImmediate(fin);
+    }
+
+    // Repartidos como la curva de entrada del navegador, no a intervalos
+    // iguales: el salto grande se notaba justo al arrancar, que es el que mas
+    // se ve. Cada paso de mas son 19 imagenes y algo menos de 2 MB; el numero
+    // es una perilla, y esta es la perilla.
+    static readonly float[] PASOS = { 0.14f, 0.38f, 0.68f };
+
+    static GameObject LuzInspeccion(Camera cam, Vector3 destino, Vector3 dir, float d, float intensidad)
+    {
+        var go = new GameObject("Luz_Inspeccion");
+        go.transform.position = cam.transform.position + Vector3.up * 0.9f
+                              + cam.transform.right * 0.7f - dir * 0.2f;
+        go.transform.LookAt(destino);
+        var l = go.AddComponent<Light>();
+        l.type = LightType.Spot; l.color = new Color(0.72f, 0.88f, 0.98f);
+        l.intensity = intensidad; l.range = d + 3f;
+        l.spotAngle = 58f; l.innerSpotAngle = 16f;
+        l.shadows = LightShadows.Soft;
+        return go;
+    }
+
+    static string NombrePaso(string png, string id, float t)
+    {
+        return NombrePaso(NombreCerca(png, id), t);
+    }
+
+    static string NombrePaso(string cerca, float t)
+    {
+        return Path.GetFileNameWithoutExtension(cerca)
+             + "__paso" + Mathf.RoundToInt(t * 100) + ".png";
     }
 
     // El plano de transito: lo que se ve al cruzar la puerta, desde dentro del

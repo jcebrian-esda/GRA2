@@ -197,6 +197,43 @@ export function luz(modo, x, y) {
 
 export function apagarLuz() { luz(null); }
 
+// El recorrido: los fotogramas que Unity ha renderizado a lo largo del camino
+// hasta el objeto. Esto es andar. El acercamiento por CSS de mas abajo solo
+// finge andar, porque amplia una imagen quieta y no hay paralaje; se queda como
+// respaldo para los puntos que no tengan fotogramas.
+const precargadas = new Map();
+
+export function precargar(lista) {
+  // document.createElement en vez de new Image(): Image es un global del
+  // navegador que no tiene por que existir en otros entornos, y una precarga,
+  // que es una optimizacion, no puede tumbar la pantalla que la pide. De ahi
+  // tambien el try: si esto falla, se juega igual, solo que el primer
+  // fotograma del viaje llega un pelin tarde.
+  try {
+    for (const src of lista || []) {
+      if (precargadas.has(src)) continue;
+      const im = document.createElement("img");
+      im.src = src;
+      precargadas.set(src, im);
+    }
+  } catch { /* se juega igual */ }
+}
+
+export function recorrido(lista, x, y, ms, alTerminar) {
+  const img = $("img-fondo");
+  if (!img || !lista?.length) return alTerminar();
+  luz("viaje", x, y);
+  // El ultimo tramo lo ocupa el primer plano, que lo pinta quien nos llamo.
+  const cada = ms / (lista.length + 1);
+  let i = 0;
+  const siguiente = () => {
+    if (i >= lista.length) return alTerminar();
+    img.src = lista[i++];
+    setTimeout(siguiente, cada);
+  };
+  siguiente();
+}
+
 export function viajar(x, y) {
   const e = $("escena");
   if (!e) return;

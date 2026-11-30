@@ -227,13 +227,49 @@ dejado los pasillos en negro sin dar ningún error: la derivación del tránsito
 que comprueba que toda imagen referenciada existe en el disco y que ninguna ruta
 sigue apuntando a PNG.
 
+### El desplazamiento lo lleva Unity (2026-11-30)
+
+Hasta ahora el viaje hacia un objeto era un acercamiento por CSS sobre una
+imagen quieta. Fingía avanzar, pero al ampliar una sola imagen no hay paralaje:
+la sala no se abre alrededor como se abre cuando uno anda.
+
+Ahora `Acercar` renderiza **tres fotogramas intermedios** sobre la misma recta
+que ya calculaba, en t = 0.14, 0.38 y 0.68. El reparto no es uniforme: acompaña
+la curva de entrada del navegador, porque con pasos iguales el salto grande caía
+justo al arrancar, que es el que más se ve. En el navegador salen a 3, 158, 313
+y 473 ms, cuatro estados en medio segundo.
+
+La luz de inspección sube por el camino en lugar de encenderse de golpe:
+intensidad por t², así que casi no se nota al salir y está entera al llegar.
+
+`puntos.json` lleva un `pasos` por objeto. **Si falta, el juego vuelve al
+acercamiento por CSS y no se rompe nada**, que es lo que permite renderizar por
+partes. La precarga ocurre al pintar la sala y está envuelta en un `try`: una
+precarga es una optimización y no puede tumbar la pantalla que la pide.
+
+El número de pasos es una perilla, `PASOS` en el script. Cada paso de más son
+19 imágenes y algo menos de 2 MB sobre el total servido.
+
 ### Trampa del flujo de trabajo con Unity
 
 Editar `GRA2_Planos.cs` y lanzar el menú **en el mismo momento** renderiza con
 el código anterior, y como los PNG salen idénticos parece que el cambio no hizo
-nada. Hay que esperar a que Unity recompile: mirar que `codeLoadCount` haya
-subido en el estado del editor. Con el tic automático activado, el editor
-recompila sin tener que ponerlo en primer plano.
+nada. Hay que esperar a que Unity recompile y **comprobar que `codeLoadCount` ha
+subido** en el estado del editor antes de lanzar el menú.
+
+Activar el tic automático no basta: con el editor en segundo plano puede no
+reimportar el archivo. Lo que sí funciona siempre es forzar la reimportación del
+propio script:
+
+```csharp
+UnityEditor.AssetDatabase.ImportAsset("Assets/Editor/GRA2_Planos.cs",
+    UnityEditor.ImportAssetOptions.ForceUpdate);
+```
+
+y esperar a que `codeLoadCount` suba. Pedir `RequestScriptCompilation()` también
+recompila, pero tira el dominio con la petición abierta y la consola se llena de
+`ObjectDisposedException` del servidor del pipeline: ruido inofensivo, pero
+ruido.
 
 ## Restricción nueva: los objetos tienen que verse
 

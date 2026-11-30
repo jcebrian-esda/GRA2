@@ -89,9 +89,17 @@ ok($$(".punto").every(b => b.getAttribute("aria-label")), "cada objeto conserva 
 
 console.log("\n4. Al pulsar un objeto, se viaja hasta el");
 const escena = $("#escena");
-$$(".punto").find(b => b.getAttribute("aria-label").startsWith("Terminal de registro")).click();
-ok(escena.classList.contains("viajando"), "la escena arranca el desplazamiento");
-ok(escena.style.getPropertyValue("--hacia-x"), "y lo dirige al punto pulsado: " + escena.style.getPropertyValue("--hacia-x"));
+const destino = $$(".punto").find(b => (b.getAttribute("aria-label") || "").startsWith("Terminal de registro"));
+ok(destino, "el terminal de registro tiene su punto en el plano");
+destino.click();
+// Hay dos formas de viajar y las dos valen: con fotogramas renderizados por
+// Unity, que es andar de verdad, o con el acercamiento por CSS de respaldo.
+const conFotogramas = ($("#img-fondo")?.getAttribute("src") || "").includes("__paso");
+ok(conFotogramas || escena.classList.contains("viajando"),
+   conFotogramas ? "la escena pasa los fotogramas del recorrido"
+                 : "la escena arranca el acercamiento de respaldo");
+if (!conFotogramas)
+  ok(escena.style.getPropertyValue("--hacia-x"), "y lo dirige al punto pulsado");
 await new Promise(r => setTimeout(r, 750));
 ok($("#img-fondo")?.getAttribute("src")?.includes("__"),
    "al llegar la escena es el plano corto del objeto: " + $("#img-fondo")?.getAttribute("src"));

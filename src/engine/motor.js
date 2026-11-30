@@ -166,6 +166,8 @@ function pintarSala() {
   document.body.classList.toggle("en-escena", !!puntos);
   if (puntos) {
     esc.luz("ambiente", 0.5, 0.42);
+    if (!esc.sinMovimiento())
+      for (const q of Object.values(puntos)) esc.precargar(q?.pasos);
     c.append(v.puntosDelPlano(objetos, puntos, elegir));
     if (dicho) c.append(v.banda(dicho));
   } else {
@@ -196,6 +198,9 @@ function viajarA(o, alLlegar) {
   const p = puntosDeSala()?.[o.id];
   if (!p || esc.sinMovimiento()) return alLlegar();
   document.querySelector(".capa-puntos")?.classList.add("yendo");
+  // Con fotogramas, el movimiento lo lleva Unity. Sin ellos, el acercamiento
+  // por CSS de siempre: asi un punto sin renderizar no rompe nada.
+  if (p.pasos?.length) return esc.recorrido(p.pasos, p.x, p.y, 620, alLlegar);
   esc.viajar(p.x, p.y);
   setTimeout(alLlegar, 620);
 }
