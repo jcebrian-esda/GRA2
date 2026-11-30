@@ -189,6 +189,31 @@ Las reglas que lo mantienen accesible:
 - **No se pide nada durante el movimiento.** No hay nada que pulsar ni que leer
   mientras dura, así que no penaliza a quien necesite más tiempo.
 
+## La escena es la pantalla
+
+Decidido el 2026-11-30, después de ver el resultado de meter el render en una
+columna con el texto debajo. Jorge: *"es feo, cutre, parece una presentación
+powerpoint"*. Tenía razón.
+
+La regla, que viene de VASSIP: **lo que se hace en Unity ocupa la pantalla
+entera, y la interfaz va encima, anclada a los bordes.** En VASSIP el diálogo
+era un `DialoguePanel` pegado al borde inferior, a todo lo ancho. Aquí igual:
+
+- El render ocupa el viewport completo. Ni marco, ni márgenes, ni columna.
+- Los objetos interactuables van sobre la imagen, en su sitio.
+- El diálogo de la IA es una banda anclada abajo.
+- Las preguntas flotan sobre la escena en su consola, con el escenario visible
+  alrededor. No debajo de la imagen: encima.
+
+Consecuencia técnica que conviene recordar: el render se encuadra con
+`object-fit: cover`, así que recorta, y un porcentaje no cae donde cae el
+objeto. Las posiciones se calculan en píxeles desde el rectángulo que la imagen
+ocupa de verdad, y se rehacen al cambiar el tamaño de la ventana.
+
+El contraste sigue garantizado por el fondo propio de cada pieza de interfaz,
+no por el velo general: la banda lleva su degradado y la consola su fondo al
+0.96. Lo que cambió es dónde está el texto, no cuánto contrasta.
+
 ## La sala es una imagen, no una lista
 
 Decidido el 2026-11-30. La sala se dibuja como lo que es, un sitio: el plano de

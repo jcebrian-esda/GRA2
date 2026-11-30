@@ -154,28 +154,35 @@ function nombreDe(o) {
   return partes.join(". ");
 }
 
-// La sala dibujada como lo que es: un sitio. El plano de Unity al fondo y los
-// objetos encima, cada uno donde está de verdad, porque sus coordenadas las
-// calcula la misma cámara que hizo el render.
+// La sala no es una imagen dentro de la pagina: es la pantalla. El render de
+// Unity ocupa todo y los objetos van encima, cada uno donde esta de verdad.
 //
-// Lo que se pulsa siguen siendo <button> reales, en el orden del guion, con el
-// mismo nombre accesible que tenían en la lista. Para quien usa el tabulador o
-// un lector de pantalla no cambia nada; para quien ve, deja de ser un menú y
-// pasa a ser una sala. Las etiquetas están siempre visibles, no al pasar por
-// encima: lo que solo aparece con el ratón no existe para medio mundo.
-export function planoDeSala(sala, objetos, puntos, alElegir) {
-  const marco = el("div", { class: "plano" }, [
-    el("img", { src: sala.fondo, alt: "", class: "plano-img" })
-  ]);
-  const capa = el("div", { class: "plano-puntos" });
-  const sinSitio = [];
+// El render se encuadra con object-fit: cover, asi que recorta, y un porcentaje
+// no cae donde cae el objeto. Hay que calcular el rectangulo que la imagen
+// ocupa de verdad y colocar los puntos ahi, en pixeles, y rehacerlo cuando
+// cambia el tamano de la ventana.
+let capaViva = null;
+
+function colocarPuntos(capa) {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const escala = Math.max(vw / 16, vh / 9);          // el render es 16:9
+  const w = 16 * escala, h = 9 * escala;
+  const x0 = (vw - w) / 2, y0 = (vh - h) / 2;
+  for (const b of capa.children) {
+    b.style.left = (x0 + parseFloat(b.dataset.x) * w) + "px";
+    b.style.top = (y0 + parseFloat(b.dataset.y) * h) + "px";
+    b.style.width = Math.max(44, parseFloat(b.dataset.ancho) * w) + "px";
+    b.style.height = Math.max(44, parseFloat(b.dataset.alto) * h) + "px";
+  }
+}
+
+export function puntosDelPlano(objetos, puntos, alElegir) {
+  const capa = el("div", { class: "capa-puntos" });
   for (const o of objetos) {
     const p = puntos[o.id];
-    if (!p) { sinSitio.push(o); continue; }
+    if (!p) continue;
     const b = el("button", {
       type: "button",
-      // El rotulo cuelga debajo de la diana salvo que la diana este abajo del
-      // todo, y se alinea al borde cuando el punto esta pegado a un lado.
       class: "punto" + (o.hecho ? " hecho" : "") + (o.accion === "items" ? " con-items" : "")
              + (p.y > 0.66 ? " arriba" : "")
              + (p.x < 0.22 ? " izquierda" : p.x > 0.78 ? " derecha" : ""),
@@ -189,30 +196,40 @@ export function planoDeSala(sala, objetos, puntos, alElegir) {
       ])
     ]);
     if (o.desactivado) b.disabled = true;
-    b.style.left = (p.x * 100).toFixed(2) + "%";
-    b.style.top = (p.y * 100).toFixed(2) + "%";
-    b.style.width = "max(2.75rem, " + (p.ancho * 100).toFixed(2) + "%)";
-    b.style.height = "max(2.75rem, " + (p.alto * 100).toFixed(2) + "%)";
+    Object.assign(b.dataset, { x: p.x, y: p.y, ancho: p.ancho, alto: p.alto });
     capa.append(b);
   }
-  marco.append(capa);
-  // Red de seguridad: un objeto sin punto en el plano no puede quedar
-  // inalcanzable. La prueba de cobertura deberia evitar que llegue aqui.
-  if (sinSitio.length) {
-    const caja = el("div", { class: "fuera-de-plano" }, [
-      el("p", { class: "nota", texto: "También en este módulo:" }),
-      objetosDeSala(sinSitio, alElegir)
-    ]);
-    return el("div", {}, [marco, caja]);
-  }
-  return marco;
+  if (capaViva) window.removeEventListener("resize", capaViva);
+  capaViva = () => colocarPuntos(capa);
+  window.addEventListener("resize", capaViva);
+  setTimeout(capaViva, 0);
+  return capa;
 }
 
-// A donde se llega despues de acercarse a un objeto. Es el mismo sitio visto
-// desde delante: la camara ha viajado hasta ahi.
-export function planoCerca(src) {
-  return el("div", { class: "plano plano-cerca" }, [
-    el("img", { src, alt: "", class: "plano-img" })
+// La banda de dialogo, anclada abajo sobre la escena. Es la de VASSIP: alli era
+// un DialoguePanel pegado al borde inferior, a todo lo ancho.
+export function banda(lineas, etiqueta = "IA de a bordo") {
+  return el("div", { class: "banda" }, [
+    el("div", { class: "banda-caja" }, [
+      el("p", { class: "banda-etq", "aria-hidden": "true", texto: etiqueta }),
+      ...lineas.map(l => el("p", { texto: typeof l === "string" ? l : l.texto }))
+    ])
+  ]);
+}
+
+// Todo lo que se lee o se responde flota sobre la escena, no debajo de ella.
+// Un solo contenedor para que el dialogo y la consola compartan el mismo
+// margen superior y no se metan debajo de la barra.
+export function flotante(hijos) {
+  return el("div", { class: "flotante" }, hijos);
+}
+
+export function consolaFlotante(titulo, hijos) {
+  return flotante([
+    el("section", { class: "consola consola-panel", "aria-label": titulo }, [
+      el("p", { class: "consola-etq", "aria-hidden": "true", texto: titulo }),
+      el("div", { class: "consola-cuerpo" }, hijos)
+    ])
   ]);
 }
 

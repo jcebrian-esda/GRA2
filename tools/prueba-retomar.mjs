@@ -78,21 +78,24 @@ ok(!document.body.textContent.includes("Continuar al juego"), "no repite la aper
 ok($$(".objetos button, .punto").length === sala1.objetos.length,
    `estan los ${sala1.objetos.length} objetos del modulo`);
 
-console.log("\n3. El render de la sala se ve y los objetos van encima");
-ok($(".plano img")?.getAttribute("src") === sala1.fondo,
-   "el plano muestra " + ($(".plano img")?.getAttribute("src") || "nada"));
-ok($$(".punto").every(b => b.style.left && b.style.top), "cada objeto esta colocado en su sitio");
+console.log("\n3. La escena ocupa la pantalla y los objetos van encima");
+ok($("#img-fondo")?.getAttribute("src") === sala1.fondo,
+   "la escena muestra " + ($("#img-fondo")?.getAttribute("src") || "nada"));
+ok(document.body.classList.contains("en-escena"), "la pagina se pone en modo escena");
+ok($(".capa-puntos"), "los objetos van en una capa sobre la escena");
 ok($$(".punto").every(b => b.getAttribute("aria-label")), "y cada uno conserva su nombre accesible");
 ok($("#video-fondo")?.hidden, "y el video del menu se ha quitado");
+ok($$(".punto").every(b => b.getAttribute("aria-label")), "cada objeto conserva su nombre accesible");
 
 console.log("\n4. Al pulsar un objeto, se viaja hasta el");
-const antes = $(".plano");
+const escena = $("#escena");
 $$(".punto").find(b => b.getAttribute("aria-label").startsWith("Terminal de registro")).click();
-ok(antes.classList.contains("viajando"), "el plano arranca el desplazamiento");
-ok(antes.style.getPropertyValue("--hacia-x"), "y lo dirige al punto pulsado: " + antes.style.getPropertyValue("--hacia-x"));
+ok(escena.classList.contains("viajando"), "la escena arranca el desplazamiento");
+ok(escena.style.getPropertyValue("--hacia-x"), "y lo dirige al punto pulsado: " + escena.style.getPropertyValue("--hacia-x"));
 await new Promise(r => setTimeout(r, 750));
-ok($(".plano-cerca img"), "al llegar se ve el objeto de cerca");
-ok($(".plano-cerca img")?.getAttribute("src")?.includes("__"), "que es otro render, no un zoom: " + $(".plano-cerca img")?.getAttribute("src"));
+ok($("#img-fondo")?.getAttribute("src")?.includes("__"),
+   "al llegar la escena es el plano corto del objeto: " + $("#img-fondo")?.getAttribute("src"));
+ok($(".flotante .consola-panel"), "y la consola de preguntas flota encima, no debajo");
 
 console.log(fallos.length ? `\nFALLOS: ${fallos.length}` : "\nTodo correcto.");
 process.exit(fallos.length ? 1 : 0);

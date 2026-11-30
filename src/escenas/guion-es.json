@@ -19,7 +19,7 @@
   },
   "secuencias": {
     "introduccion": {
-      "nota": "Entre pulsar jugar y la primera sala. En VASSIP habia una introduccion y sin ella el arranque es brusco: se pasa del menu a la IA hablando. Situa, no explica: el porque del viaje se reparte en los registros opcionales, como dice trasfondo.nota, y contarlo aqui dejaria esos registros sin razon de ser. No se puede saltar: son cuatro pantallas sin temporizador y quien retoma una partida a medias no vuelve a pasar por ella.",
+      "nota": "Entre pulsar jugar y la primera sala. En VASSIP habia una introduccion y sin ella el arranque es brusco: se pasa del menu a la IA hablando. Situa, no explica: el porque del viaje se reparte en los registros opcionales, como dice trasfondo.nota, y contarlo aqui dejaria esos registros sin razon de ser. No se puede saltar: son cuatro pantallas sin temporizador y quien retoma una partida a medias no vuelve a pasar por ella. El video corre durante las cuatro: cortarlo a negro en mitad de la narrativa se lee como un fallo del video, no como un recurso.",
       "escapable": false,
       "slides": [
         {
@@ -42,7 +42,7 @@
         },
         {
           "id": "in03",
-          "fondo": "negro",
+          "fondo": "video",
           "origen": "nuevo",
           "lineas": [
             "La nave ha seguido su curso todo este tiempo.",
@@ -51,7 +51,7 @@
         },
         {
           "id": "in04",
-          "fondo": "negro",
+          "fondo": "video",
           "origen": "nuevo",
           "lineas": [
             "Algo ha cambiado mientras dormía."

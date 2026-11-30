@@ -76,9 +76,6 @@ body[data-fase="inicio"] .barra { display: none; }
 body[data-fase="inicio"] .principal {
   max-width: none; padding: 0; background: none; min-height: 100vh;
 }
-/* Con plano la columna se ensancha: el texto de los items sigue dentro de su
-   consola, que mantiene su propio ancho de lectura. */
-body[data-fase="juego"].con-plano .principal { max-width: 62rem; }
 .principal:focus { outline: none; }
 
 h1, h2 { line-height: 1.25; text-wrap: balance; }
@@ -225,52 +222,56 @@ fieldset.item legend {
 .opciones-lista { display: grid; gap: .5rem; margin-top: .9rem; }
 .opciones-lista .opcion > span { text-align: left; align-items: flex-start; min-height: 0; padding: .7rem .9rem; }
 
-/* --- La sala como plano ---
-   El render ocupa su propio marco en 16:9, no el fondo, porque el fondo recorta
-   con object-fit y entonces los puntos dejarian de caer donde cae el objeto. */
-.plano {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  width: 100%;
-  margin: 0 0 1.25rem;
-  background: #05070a;
+/* --- La escena es la pantalla ---
+   El render de Unity ocupa todo. Nada de una imagen metida en una columna con
+   el texto debajo: eso se lee como una presentacion y no como un juego. Lo que
+   hacia VASSIP, y lo que se hace aqui: escena a pantalla completa y la interfaz
+   encima, anclada a los bordes. */
+body.en-escena .principal {
+  max-width: none; margin: 0; padding: 0; background: none;
+  min-height: 100vh;
 }
-.plano-img {
-  width: 100%; height: 100%; object-fit: cover; display: block;
-  border: 1px solid var(--borde); border-radius: var(--radio);
+body.en-escena .barra {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 4;
+  border-bottom: 0;
+  background: linear-gradient(180deg, rgba(10,14,20,.92) 0%, rgba(10,14,20,.72) 55%, rgba(10,14,20,0) 100%);
 }
+body.en-escena .sala-titulo {
+  position: fixed; top: 3.4rem; left: 0; right: 0; z-index: 3;
+  text-align: center; border: 0; margin: 0; padding: .4rem 1rem;
+  text-shadow: 0 2px 12px rgba(0,0,0,.9);
+}
+body.en-escena .velo { background: rgba(10,14,20,0.22); }
 
-/* --- El desplazamiento ---
-   Se pulsa un objeto y la camara va hasta el. El plano general se acerca al
-   punto pulsado y, al llegar, entra el plano corto de ese objeto, que es otra
-   imagen tomada desde delante. No es un zoom sobre un pixelado: es un viaje
-   entre dos encuadres reales.
-   Dura poco mas de medio segundo. Mas largo se hace lento cuando se repite
-   quince veces, que es lo que lo repite un participante. */
-.plano.viajando { overflow: hidden; border-radius: var(--radio); }
-.plano.viajando .plano-img {
+/* El viaje: la escena se acerca al punto pulsado y, al llegar, se cambia de
+   imagen por el plano corto de ese objeto. Son dos encuadres reales de la misma
+   camara, no un zoom sobre un pixelado. */
+.escena.viajando video, .escena.viajando img {
   transform-origin: var(--hacia-x, 50%) var(--hacia-y, 50%);
   animation: acercarse .62s cubic-bezier(.4, 0, .75, .55) forwards;
 }
-.plano.viajando .plano-puntos { animation: irse .22s ease forwards; pointer-events: none; }
+.escena.viajando ~ .velo { animation: oscurecer .62s ease-in forwards; }
 @keyframes acercarse { to { transform: scale(2.4); } }
+@keyframes oscurecer { to { background: rgba(10,14,20,.75); } }
+body.en-escena .capa-puntos.yendo { animation: irse .22s ease forwards; }
 @keyframes irse { to { opacity: 0; } }
 
-/* Llegar: el plano corto entra desde un poco mas cerca, como si la camara
+/* Al llegar, la imagen entra desde un poco mas cerca, como si la camara
    terminase de frenar. */
-.plano-cerca .plano-img { animation: llegar .5s ease-out both; }
+body.en-escena #img-fondo { animation: llegar .5s ease-out both; }
 @keyframes llegar {
-  from { opacity: 0; transform: scale(1.1); }
+  from { opacity: 0; transform: scale(1.08); }
   to   { opacity: 1; transform: none; }
 }
-.plano-cerca { margin-bottom: 1.5rem; }
-.plano-puntos { position: absolute; inset: 0; }
 
-/* Cada punto es un boton de verdad, colocado donde esta el objeto. El area de
-   pulsacion se ajusta al tamano aparente del objeto, con un minimo de 44px,
-   que es el que exige WCAG 2.2 para objetivos de puntero. */
+/* --- Los objetos, encima de la escena ---
+   Posicionados en pixeles desde el motor, porque el render se recorta con
+   object-fit: cover y un porcentaje no caeria donde cae el objeto. */
+.capa-puntos { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+.capa-puntos .punto { pointer-events: auto; }
+
 .punto {
-  position: absolute;
+  position: fixed;
   transform: translate(-50%, -50%);
   display: block; padding: 0; margin: 0;
   background: transparent; cursor: pointer;
@@ -284,11 +285,7 @@ fieldset.item legend {
   background: rgba(79,209,224,.22);
   box-shadow: 0 0 0 4px rgba(10,14,20,.55);
 }
-/* El rotulo se ve siempre. Lo que solo aparece al pasar el raton no existe
-   para quien navega con teclado, y obliga a barrer la imagen a quien no. */
-/* Colgado de la diana, no del borde del area: el area se ajusta al tamano del
-   objeto y un objeto grande dejaria el rotulo lejos de lo que nombra. Y debajo,
-   no al lado, porque al lado tapa el objeto de al lado. */
+/* Colgado de la diana y debajo, no al lado: al lado tapa el objeto vecino. */
 .punto .rotulo {
   position: absolute; left: 50%; top: 50%;
   transform: translate(-50%, 1rem);
@@ -298,15 +295,11 @@ fieldset.item legend {
   border: 1px solid var(--borde);
   border-radius: var(--radio);
   text-align: left;
-  /* max-content para que el rotulo no herede el ancho del area del objeto, que
-     puede ser de 44px, y acabe partiendo cada palabra en una linea. */
   width: max-content; max-width: 12rem;
 }
 .punto .rotulo-txt { font-size: .82rem; font-weight: 600; }
 .punto .rotulo-sub { font-size: .72rem; color: var(--texto-2); }
-/* Abajo del plano el rotulo sube, o se saldria del marco */
 .punto.arriba .rotulo { transform: translate(-50%, calc(-100% - 1rem)); }
-/* Pegado al borde el rotulo se alinea a ese borde en vez de centrarse */
 .punto.izquierda .rotulo { left: auto; right: 50%; transform: translate(.6rem, 1rem); }
 .punto.izquierda.arriba .rotulo { transform: translate(.6rem, calc(-100% - 1rem)); }
 .punto.derecha .rotulo { left: 50%; right: auto; transform: translate(calc(-100% + .6rem), 1rem); }
@@ -315,21 +308,42 @@ fieldset.item legend {
 .punto:hover:not([disabled]) { border-color: rgba(79,209,224,.55); background: rgba(79,209,224,.07); }
 .punto:hover:not([disabled]) .rotulo { border-color: var(--acento); }
 .punto:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
-/* Los que abren preguntas llevan marca propia, no solo color */
 .punto.con-items .diana { border-width: 3px; background: rgba(79,209,224,.4); }
 .punto.hecho .diana { background: transparent; border-style: dashed; }
-.punto.hecho .rotulo-txt::after { content: " ✓"; color: var(--acento); }
+.punto.hecho .rotulo-txt::after { content: " \2713"; color: var(--acento); }
 .punto[disabled] { cursor: not-allowed; }
 .punto[disabled] .diana { border-color: var(--texto-2); background: transparent; }
 .punto[disabled] .rotulo { opacity: .6; }
 
-@media (max-width: 46rem) {
-  .punto .rotulo-sub { display: none; }
-  .punto .rotulo-txt { font-size: .74rem; }
+/* --- La banda de dialogo, anclada abajo ---
+   Es la de VASSIP: un panel pegado al borde inferior, a todo lo ancho. */
+.banda {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 3;
+  padding: 5rem 1.5rem 2rem;
+  background: linear-gradient(180deg, rgba(10,14,20,0) 0%, rgba(10,14,20,.86) 32%, rgba(10,14,20,.96) 100%);
+  pointer-events: none;
 }
+.banda-caja { max-width: 48rem; margin: 0 auto; }
+.banda-etq {
+  margin: 0 0 .5rem; color: var(--acento);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: .7em; letter-spacing: .16em; text-transform: uppercase;
+}
+.banda p + p { margin-top: .5rem; }
+.banda p:not(.banda-etq) { margin: 0; font-size: 1.05em; }
 
-.fuera-de-plano { margin: -.5rem 0 1.25rem; }
-.fuera-de-plano .nota { margin: 0; }
+/* --- La consola de preguntas, flotando sobre la escena ---
+   No debajo de la imagen: encima, con la escena visible alrededor. */
+.flotante {
+  position: relative; z-index: 3;
+  max-width: 46rem; margin: 0 auto;
+  padding: 4.5rem 1.25rem 3rem;
+}
+.flotante .consola {
+  background: linear-gradient(180deg, rgba(14,19,27,.96), rgba(8,11,16,.97));
+  box-shadow: 0 24px 60px rgba(0,0,0,.6);
+}
+body.en-escena .flotante .acciones { margin-bottom: .25rem; }
 
 /* --- Objetos de la sala (lista de respaldo) --- */
 .objetos { list-style: none; display: grid; gap: .9rem; margin: 1.5rem 0 0; padding: 0; }

@@ -159,9 +159,23 @@ function encender() {
 
 // Entrar al juego: se va la imagen del menu y con ella la musica, que es del
 // menu y de la introduccion, no de la nave.
+// El viaje hacia un objeto: la escena entera se acerca al punto pulsado. Lo
+// hace la escena porque la escena ES la pantalla.
+export function viajar(x, y) {
+  const e = $("escena");
+  if (!e) return;
+  e.style.setProperty("--hacia-x", (x * 100).toFixed(2) + "%");
+  e.style.setProperty("--hacia-y", (y * 100).toFixed(2) + "%");
+  e.classList.remove("viajando");
+  void e.offsetWidth;                 // reiniciar la animacion
+  e.classList.add("viajando");
+}
+
 export function imagen(src) {
   const v = $("video-fondo"), img = $("img-fondo"), m = musica();
   encender();
+  const ee = $("escena");
+  if (ee) ee.classList.remove("viajando");
   if (v) { v.hidden = true; v.pause?.(); }
   if (m && !m.paused) bajar(m, true);
   if (!img) return;

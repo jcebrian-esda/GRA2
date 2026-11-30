@@ -46,7 +46,7 @@ function puntosDeSala() {
 // dos sitios se veria la misma imagen dos veces y los puntos no cuadrarian,
 // porque el fondo recorta y el plano no.
 function fondoDeSala() {
-  esc.imagen(puntosDeSala() ? null : (salaActual()?.fondo || null));
+  esc.imagen(salaActual()?.fondo || null);
 }
 
 function responder(id, valor) {
@@ -156,10 +156,10 @@ function pintarSala() {
     hecho: S.objetos_hechos.includes(o.id) || S.contenidos_abiertos.includes(o.contenido)
   }));
   const puntos = puntosDeSala();
-  document.body.classList.toggle("con-plano", !!puntos);
+  document.body.classList.toggle("en-escena", !!puntos);
   if (puntos) {
-    c.append(v.planoDeSala(s, objetos, puntos, elegir));
-    if (dicho) c.append(v.dialogoIA(dicho));
+    c.append(v.puntosDelPlano(objetos, puntos, elegir));
+    if (dicho) c.append(v.banda(dicho));
   } else {
     if (dicho) c.append(v.dialogoIA(dicho));
     c.append(v.objetosDeSala(objetos, elegir));
@@ -185,12 +185,10 @@ function pintarSala() {
 // pantalla. Con movimiento reducido no hay viaje, se llega y ya: el requisito
 // vestibular manda sobre el efecto.
 function viajarA(o, alLlegar) {
-  const marco = document.querySelector("#contenido .plano");
   const p = puntosDeSala()?.[o.id];
-  if (!marco || !p || esc.sinMovimiento()) return alLlegar();
-  marco.style.setProperty("--hacia-x", (p.x * 100).toFixed(2) + "%");
-  marco.style.setProperty("--hacia-y", (p.y * 100).toFixed(2) + "%");
-  marco.classList.add("viajando");
+  if (!p || esc.sinMovimiento()) return alLlegar();
+  document.querySelector(".capa-puntos")?.classList.add("yendo");
+  esc.viajar(p.x, p.y);
   setTimeout(alLlegar, 620);
 }
 
@@ -215,35 +213,37 @@ function abrirItems(o) {
 }
 
 function pintarPantallaItems() {
-  document.body.classList.remove("con-plano");
   const s = salaActual();
   const o = objetoActivo;
   const b = bloque(s.bloque);
-  const esc = s.escala ? BANCO.escalas[s.escala] : null;
+  // escalaItem, no esc: esc es el modulo de la escena y aqui se usa.
+  const escalaItem = s.escala ? BANCO.escalas[s.escala] : null;
   const items = itemsDePantalla();
 
+  const cerca = cercaDe(o);
+  esc.imagen(cerca || s.fondo || null);
+  document.body.classList.toggle("en-escena", !!cerca);
   v.limpiar();
   const c = v.contenido();
-  const cerca = cercaDe(o);
-  if (cerca) c.append(v.planoCerca(cerca));
+  const dentro = [];
   if (pantallaObjeto === 0) {
     const previas = [];
     if (o.intro) previas.push(o.intro);
     if (o.instruccion) previas.push(o.instruccion);
     if (o.instruccion_instrumento) previas.push(o.instruccion_instrumento);
-    if (previas.length) c.append(v.dialogoIA(previas));
+    if (previas.length) dentro.push(v.dialogoIA(previas));
   }
 
   const form = v.el("form", { novalidate: "" });
   form.addEventListener("submit", e => e.preventDefault());
   for (const it of items) {
     tIni[it.id] = Date.now();
-    form.append(esc
-      ? v.itemLikert(it, esc, b.raiz, S.respuestas[it.id], responder)
+    form.append(escalaItem
+      ? v.itemLikert(it, escalaItem, b.raiz, S.respuestas[it.id], responder)
       : v.itemFicha(it, S.respuestas[it.id], responder));
   }
 
-  c.append(v.panelConsola(o.etiqueta, form), v.botones([{
+  dentro.push(v.panelConsola(o.etiqueta, [form, v.botones([{
     texto: pantallaObjeto + 1 < o.pantallas ? "Continuar" : "Volver al módulo",
     primario: true, desactivado: !pantallaCompleta(),
     accion: () => {
@@ -256,7 +256,8 @@ function pintarPantallaItems() {
       anunciarHito(salaActual().bloque);
       pintarSala();
     }
-  }]));
+  }])]));
+  c.append(v.flotante(dentro));
 
   if (o.pantallas > 1) v.progreso(`${o.etiqueta} · parte ${pantallaObjeto + 1} de ${o.pantallas}`);
   v.foco();
@@ -267,10 +268,12 @@ function abrirContenido(o) {
   const cont = GUION.contenidos_opcionales[o.contenido];
   if (!S.contenidos_abiertos.includes(o.contenido)) S.contenidos_abiertos.push(o.contenido);
   alm.guardar(S);
-  v.limpiar();
   const cerca = cercaDe(o);
+  esc.imagen(cerca || salaActual().fondo || null);
+  document.body.classList.toggle("en-escena", !!cerca);
+  v.limpiar();
   v.contenido().append(
-    cerca ? v.planoCerca(cerca) : null,
+    v.consolaFlotante(cont.titulo, [
     v.el("h2", { texto: cont.titulo }),
     v.el("p", { texto: cont.texto }),
     v.botones([{ texto: "Volver al módulo", primario: true, accion: () => {
@@ -280,6 +283,7 @@ function abrirContenido(o) {
       alm.guardar(S);
       pintarSala();
     }}])
+    ])
   );
   v.foco();
 }
@@ -416,7 +420,7 @@ function pintar() {
   if (fase === "intro") { document.body.dataset.fase = "intro"; return pintarIntro(); }
   document.body.dataset.fase = "juego";
   if (fase === "apertura") return pintarApertura();
-  if (fase === "cierre")   { esc.imagen(null); return pintarCierre(); }
+  if (fase === "cierre")   { esc.negro(); document.body.classList.remove("en-escena"); return pintarCierre(); }
   return pintarSala();
 }
 
