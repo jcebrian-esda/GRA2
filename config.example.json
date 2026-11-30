@@ -24,10 +24,13 @@
     "subtitulosPorDefecto": true
   },
   "creditos": {
-    "investigadorResponsable": "Jorge Cebrián Ventura",
     "grupo": "Grupo GAEPIS",
     "contacto": "jcebrian@esda.es",
     "institucion": "Universidad de Zaragoza",
-    "referenciaEtica": "CEICA PI23/559"
+    "referenciaEtica": "CEICA PI23/559",
+    "autores": [
+      "Nombre Apellido",
+      "Nombre Apellido"
+    ]
   }
 }

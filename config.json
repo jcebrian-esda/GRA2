@@ -1,0 +1,36 @@
+{
+  "despliegue": "juego-v1",
+  "datos": {
+    "endpoint": "https://script.google.com/macros/s/AKfycbymhBHINxIbH4DgM7ScscXt6dWhWgiEIHg6TiBl3Ot98iricIczrbBfV2lyTEXlUkp1/exec",
+    "reintentos": 3
+  },
+  "participante": {
+    "fuente": "url",
+    "parametros": [
+      "PROLIFIC_PID",
+      "prolific_pid",
+      "PID",
+      "pid",
+      "id",
+      "participante",
+      "email"
+    ],
+    "nota": "Se acepta lo que llegue: codigo de Prolific, correo u otro. Nunca se descarta."
+  },
+  "instrumentos": "data/items/es-v1.json",
+  "accesibilidad": {
+    "audioDisponible": true,
+    "audioPorDefecto": false,
+    "subtitulosPorDefecto": true
+  },
+  "creditos": {
+    "grupo": "Grupo GAEPIS",
+    "contacto": "jcebrian@esda.es",
+    "institucion": "Universidad de Zaragoza",
+    "referenciaEtica": "CEICA PI23/559",
+    "autores": [
+      "Pedro J. Ramos Villagrasa",
+      "Jorge Cebrián Ventura"
+    ]
+  }
+}

@@ -117,3 +117,29 @@ identificada**. No un fichero seudonimizado. Eso afecta a quién tiene acceso a
 ese Drive, a cuánto tiempo se conserva sin limpiar, y a lo que el consentimiento
 tiene que decir. El texto actual del consentimiento dice "seudonimizada" y habrá
 que ajustarlo si de verdad pueden entrar correos.
+
+
+## El endpoint es público desde que el juego lo es (2026-11-30)
+
+`config.json` estuvo fuera de git para que la URL del endpoint no acabara en un
+repositorio público. Al servir el juego desde GitHub Pages eso dejó de tener
+sentido: la página pide ese archivo al cargar, así que cualquiera que abra el
+juego ve la URL en las herramientas del navegador. Mantenerlo fuera no protegía
+nada y además dejaba el despliegue sin sitio al que enviar, de modo que un
+participante podía jugar veinte minutos para que no se guardara nada.
+
+Así que `config.json` entra en el repositorio. Lo que sigue fuera son los
+`config.<nombre>.json`, para despliegues de prueba que no deben confundirse con
+el bueno.
+
+**Lo que eso obliga a asumir.** Cualquiera puede enviar al endpoint. En la
+práctica es poco probable que alguien se moleste, pero conviene saber cómo se
+detectaría: la hoja `crudo` guarda el JSON tal cual llega antes de aplanarlo,
+así que una respuesta inventada se distingue por lo que le falta o por lo que
+no encaja (duración imposible, tiempos por ítem idénticos, orden de
+interacción vacío, versión del instrumento que no existe). El filtrado se hace
+al analizar, no en el envío.
+
+Si alguna vez hiciera falta algo más, lo barato es una clave compartida en el
+`config` que el Apps Script compruebe: no impide nada a quien lea el código,
+pero descarta los envíos automáticos a ciegas.

@@ -27,6 +27,13 @@ equivalencia con la versión tradicional, que es justo lo que el estudio contras
 **Paridad de instrucciones.** La versión gamificada dice exactamente lo mismo que
 la tradicional sobre cómo responder. Ni una palabra más.
 
+**El juego se sirve desde GitHub Pages y `config.json` entra en git.** Decidido
+el 2026-11-30. El endpoint no puede ser secreto: la página lo pide al cargar,
+así que cualquiera que abra el juego lo ve en las herramientas del navegador.
+Tenerlo fuera no lo protegía, sólo dejaba el despliegue sin sitio al que
+enviar. El esfuerzo va en que la hoja aguante respuestas basura, no en esconder
+una URL que está a la vista. Ver `docs/07-endpoint.md`.
+
 **El repositorio es público y los ítems entran en git.** Revisado el 2026-11-29:
 los ítems del BFI-2, de Carmeli y del UWES están publicados en abierto por sus
 titulares, así que el problema nunca fue la privacidad sino la redistribución
@@ -80,3 +87,8 @@ interactúa. Con movimiento reducido no hay viaje.
 - Inglés en identificadores de código.
 - Sin framework. JavaScript a secas.
 - Una decisión relevante, un archivo fechado en `docs/decisiones/`.
+- **Un cambio que contradiga lo escrito se corrige en el MD, en el mismo
+  commit.** Un documento que describe algo que ya no está en el código es peor
+  que no tenerlo: el siguiente que lo lea actuará sobre una regla muerta. Pasó
+  dos veces en un solo día, con el anclaje de los rótulos y con la lona de las
+  pertenencias, que seguía escrita cuando el objeto ya era una caja.

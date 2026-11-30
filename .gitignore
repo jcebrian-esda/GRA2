@@ -7,7 +7,12 @@ Instrumentos/
 # titulares. Ver docs/03-licencias-assets.md.
 
 # Configuración de despliegue: contiene endpoints vivos
-config.json
+# config.json SI entra, desde que el juego se sirve desde GitHub Pages. Estuvo
+# fuera para que el endpoint no acabase en un repositorio publico, pero esa URL
+# no puede ser secreta: la pagina la pide al cargar, asi que cualquiera que
+# abra el juego la ve en las herramientas del navegador. Tenerla fuera no la
+# protegia, solo dejaba el despliegue sin sitio al que enviar.
+# Los config.<nombre>.json siguen fuera: son para despliegues de prueba.
 config.*.json
 !config.example.json
 
