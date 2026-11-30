@@ -306,7 +306,11 @@
       ],
       "nombre": "Módulo de criogenización",
       "fondo": "assets/render/criogenizacion.webp",
-      "plano": "01_criogenizacion"
+      "plano": "01_criogenizacion",
+      "descripcion": {
+        "corta": "Módulo de criogenización: un pasillo de nave con un terminal de registro en el centro y una puerta iluminada al fondo.",
+        "larga": "Estás en un módulo alargado, como un tramo de pasillo ancho. Las paredes son paneles claros con un zócalo oscuro a media altura, y el techo queda en penumbra. A tu izquierda sube una columna de celosía metálica iluminada en ámbar, el único color cálido del módulo. Delante de ella, a tu izquierda y a media distancia, está el terminal de registro: un pedestal oscuro a la altura de la cintura, con una pantalla inclinada arriba, dentro de un charco de luz azulada. En el centro del fondo hay un vano abierto, y detrás se ve un pasillo iluminado que continúa. A la derecha del vano, pegada a la pared, corre una mesa de instrumentos larga y baja. Más a la derecha, montada en la pared, hay una pantalla pequeña: el terminal de registro de a bordo."
+      }
     },
     "sala2": {
       "numero": 2,
@@ -413,6 +417,10 @@
         "voz": "ia_fuerte",
         "origen": "nuevo",
         "texto": "Avanzando a la sala común. Es donde la tripulación pasaba las horas de guardia."
+      },
+      "descripcion": {
+        "corta": "Sala común: un mostrador curvo en el centro con una taza encima y una puerta iluminada al fondo.",
+        "larga": "El mismo tipo de módulo alargado, con paneles claros y el techo en penumbra. A la izquierda sube otra vez la columna de celosía, aquí sin luz cálida. En el centro, ocupando casi todo el ancho, hay un mostrador curvo a la altura del pecho, iluminado desde arriba; en su extremo izquierdo hay una taza. A la derecha del mostrador, más bajo, está el arcón personal. Al fondo, en el centro, el vano abierto con el pasillo iluminado detrás. En la pared de la derecha, una pantalla pequeña: el terminal de registro de a bordo. La ventana de observación está en la pared del fondo a la derecha."
       }
     },
     "sala3": {
@@ -487,6 +495,10 @@
         "voz": "ia_fuerte",
         "origen": "nuevo",
         "texto": "Avanzando al laboratorio. Su puesto de trabajo antes del criosueño."
+      },
+      "descripcion": {
+        "corta": "Laboratorio: un banco de trabajo a la izquierda, un contenedor de muestras en el suelo y una puerta iluminada al fondo.",
+        "larga": "Otro módulo alargado del mismo tipo. A la izquierda, la columna de celosía. Pegado a la pared izquierda corre un banco de trabajo largo y oscuro, con un cilindro oscuro encima. En el centro, delante del vano, hay un mueble bajo y ancho iluminado desde arriba. En el suelo, a la derecha del centro, está el contenedor de muestras: un cilindro con tapa, a la altura de la rodilla. Al fondo, el vano abierto y el pasillo iluminado. En la pared derecha, la pantalla del terminal de registro de a bordo."
       }
     },
     "sala4": {
@@ -546,7 +558,7 @@
           "id": "pertenencias",
           "etiqueta": "Pertenencias sin reclamar",
           "accion": "leer",
-          "descripcion": "Un bulto cubierto con una lona",
+          "descripcion": "Una caja metálica grande, cerrada",
           "contenido": "pertenencias_4",
           "asset": "EssentialsKit/FBX (Unity)/Prop_Crate_Tarp.fbx"
         },
@@ -582,6 +594,10 @@
         "voz": "ia_fuerte",
         "origen": "nuevo",
         "texto": "Avanzando al camarote. Última parada de la verificación."
+      },
+      "descripcion": {
+        "corta": "Camarote de tripulación: una caja metálica grande en el centro, una taquilla a la izquierda y el terminal de salida al fondo.",
+        "larga": "El último módulo, igual de alargado y más apagado que los anteriores. A la izquierda, la columna de celosía, y delante de ella una taquilla personal alta y estrecha, a la altura del hombro. En el centro, ocupando el paso hacia el fondo, hay una caja metálica grande de costados acanalados, apoyada en ruedas: son las pertenencias sin reclamar. Detrás de ella, el vano abierto con el pasillo iluminado. En la pared de la derecha está el registro de turnos, y en la del fondo a la derecha, la ventanilla de criogenización, desde la que se ven las cápsulas. El terminal de salida está en el vano."
       }
     }
   }

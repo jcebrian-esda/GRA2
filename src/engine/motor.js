@@ -27,7 +27,10 @@ const sec = k => GUION.secuencias[k];
 let fase = "aviso";      // aviso | inicio | intro | apertura | sala | cierre
 let slide = 0;           // diapositiva de la introduccion
 let iSala = 0;           // índice en SALAS()
-let tramoPendiente = 0;  // siguiente tramo sin consumir de la sala
+let tramoPendiente = 0;
+// Si la descripcion de la sala esta desplegada. Se reinicia al cambiar de
+// sala: cada modulo se describe solo cuando se pide.
+let describiendo = false;  // siguiente tramo sin consumir de la sala
 let objetoActivo = null; // objeto cuyas preguntas se están respondiendo
 let pantallaObjeto = 0;  // pantalla dentro de ese objeto
 
@@ -52,8 +55,18 @@ function puntosDeSala() {
 // Con plano, el render va dentro de la sala y no de fondo: si estuviera en los
 // dos sitios se veria la misma imagen dos veces y los puntos no cuadrarian,
 // porque el fondo recorta y el plano no.
+// La descripcion de la sala. La corta va de alt del render; la larga se pide
+// con un boton que esta para todo el mundo, no escondido para lectores de
+// pantalla: esconderlo seria dar a unos lo que no tienen otros, que es la
+// asimetria que ya quitamos de los rotulos.
+function descripcionDe(sala) {
+  const d = sala?.descripcion;
+  if (!d) return { corta: "", larga: "" };
+  return typeof d === "string" ? { corta: d, larga: d } : d;
+}
+
 function fondoDeSala() {
-  esc.imagen(salaActual()?.fondo || null);
+  esc.imagen(salaActual()?.fondo || null, descripcionDe(salaActual()).corta);
 }
 
 function responder(id, valor) {
@@ -164,12 +177,19 @@ function pintarSala() {
   }));
   const puntos = puntosDeSala();
   document.body.classList.toggle("en-escena", !!puntos);
+  const desc = descripcionDe(s);
   if (puntos) {
     esc.luz("ambiente", 0.5, 0.42);
     if (!esc.sinMovimiento())
       for (const q of Object.values(puntos)) esc.precargar(q?.pasos);
     c.append(v.puntosDelPlano(objetos, puntos, elegir));
-    if (dicho) c.append(v.banda(dicho));
+    const describir = desc.larga
+      ? v.botones([{ texto: describiendo ? "Ocultar la descripción" : "Describir el módulo",
+                     accion: () => { describiendo = !describiendo; pintar(); } }])
+      : null;
+    const lineas = describiendo ? [{ texto: desc.larga }] : (dicho || []);
+    if (lineas.length || describir)
+      c.append(v.banda(lineas, describiendo ? "Descripción del módulo" : "IA de a bordo", describir));
   } else {
     if (dicho) c.append(v.dialogoIA(dicho));
     c.append(v.objetosDeSala(objetos, elegir));
@@ -324,6 +344,7 @@ function anunciarHito(bloqueId) {
 function avanzarSala() {
   const dejando = salaActual();
   iSala++;
+  describiendo = false;
   tramoPendiente = 0;
   if (iSala >= SALAS().length) { fase = "cierre"; return pintar(); }
   // Tránsito explícito: sin él, cruzar la puerta es saltar de una imagen a otra

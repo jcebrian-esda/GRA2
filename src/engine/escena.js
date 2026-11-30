@@ -245,7 +245,11 @@ export function viajar(x, y) {
   e.classList.add("viajando");
 }
 
-export function imagen(src) {
+// El alt no es un adorno: hasta ahora el render se servia con alt="", es decir
+// declarado decorativo, y no lo es. La disposicion de la sala (que hay a la
+// izquierda, que hay al fondo) solo estaba en la imagen, y eso es justo lo que
+// la 1.1.1 pide dar en texto. Ver docs/00-accesibilidad.md.
+export function imagen(src, alt = "") {
   const v = $("video-fondo"), img = $("img-fondo"), m = musica();
   encender();
   const ee = $("escena");
@@ -256,5 +260,6 @@ export function imagen(src) {
   apagarLuz();            // cada pantalla enciende la suya, si le toca
   if (!src) { img.hidden = true; img.removeAttribute("src"); return; }
   img.src = src;
+  img.alt = alt;
   img.hidden = false;
 }

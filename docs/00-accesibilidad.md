@@ -567,14 +567,42 @@ Para quién es la narración entonces: baja visión sin lector de pantalla,
 dificultades de lectura, cansancio visual, o simple preferencia. No es un
 sustituto del lector de pantalla y no debe presentarse como tal.
 
-### Audiodescripción: por qué este juego no la necesita
+### La descripción del módulo (corregido el 30 de noviembre)
 
-La audiodescripción es una pista que narra lo que sólo se ve. Aquí no hay nada
-que sólo se vea: la decisión fundacional es que el cien por cien de la
-información está en el DOM, y los planos de Unity son el decorado, no el
-contenido. El nombre de cada objeto, el estado de cada módulo y el texto de la
-IA son texto.
+Aquí me equivoqué y Jorge tenía razón. Sostuve que este juego no necesitaba
+audiodescripción porque "todo está en el DOM". Es falso: lo que estaba en el
+DOM era el **nombre** de cada objeto, no **dónde** está. Que el terminal queda a
+la izquierda, que el vano está al fondo, que a la derecha corre una mesa larga
+y que la columna de la izquierda es lo único cálido del módulo: eso sólo estaba
+en la imagen, y el render se servía con `alt=""`, es decir, declarado
+decorativo. No lo es.
 
-Así que si algún día hace falta audiodescripción, eso significa que algo se
-está contando sólo con la imagen, y la solución es arreglarlo en el DOM, no
-taparlo con una pista de audio encima.
+Quien juega sin ver tenía una lista de botones; quien juega viendo tenía una
+nave. Eso no es sólo peor experiencia: en un estudio que compara formatos y que
+se declara accesible desde el diseño, es una diferencia de experiencia según la
+discapacidad.
+
+Lo que hay ahora:
+
+- **El render lleva `alt`** con la descripción corta del módulo.
+- **Cada sala tiene una descripción larga**, espacial, en `guion-es.json`: qué
+  hay a la izquierda, qué al fondo, a qué altura está cada cosa.
+- **Un botón "Describir el módulo"** en la banda, en cada sala. Está para todo
+  el mundo, no escondido para lectores de pantalla: esconderlo sería dar a unos
+  lo que no tienen otros, que es la asimetría que ya quitamos de los rótulos.
+- La narración en voz alta, cuando esté, lee también esa descripción.
+
+Entregarlo como texto y no como pista de audio no es un atajo: es mejor. Lo lee
+el lector de pantalla del participante, a su velocidad y con su voz, se puede
+releer, y no se solapa con nada.
+
+### Lo que esto destapó
+
+Al escribir las descripciones hubo que mirar los cuatro planos de cerca, y
+apareció que `pertenencias` decía "un bulto cubierto con una lona" cuando en el
+render hay una caja metálica rígida: la lona se sustituyó hace tiempo por
+salirse de la paleta y el texto se quedó. Para quien ve el plano es un detalle;
+para quien depende del texto es información falsa sobre lo único que tiene.
+
+Regla que se queda: **cuando cambie un objeto del plano, se revisa su texto en
+el guion.** Nadie lo habría notado mientras nadie dependiera del texto.
