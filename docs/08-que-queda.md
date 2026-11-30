@@ -1,12 +1,12 @@
 # Qué queda
 
-Estado a 30 de noviembre de 2026. Este documento es la lista viva de lo
-pendiente: cuando algo se cierra, se borra de aquí y se escribe donde le toque.
+Estado a 30 de noviembre de 2026, por la tarde. Lista viva: cuando algo se
+cierra, se borra de aquí y se escribe donde le toque.
 
-El juego se recorre entero de principio a fin, a pantalla completa, con
-desplazamiento hacia los objetos, iluminación medida y el endpoint recogiendo
+El juego se recorre entero a pantalla completa, con desplazamiento renderizado
+por Unity, iluminación medida, rótulos legibles y el endpoint recogiendo
 respuestas reales. Lo que queda es lo que hay entre un juego que funciona y un
-instrumento con el que se puede recoger datos de verdad.
+instrumento con el que se puede recoger datos.
 
 ---
 
@@ -35,49 +35,33 @@ No se puede dejar como está.
 ### 1.3 La música no tiene procedencia conocida
 
 `assets/audio/inicio.mp3` viene del VASSIP anterior y no consta de dónde salió.
-Suena en el menú y en la introducción, así que la oye cada participante. Hay que
-confirmar su licencia o sustituirla por algo con licencia declarada.
+La oye cada participante. Hay que confirmar su licencia o sustituirla.
+
+**Bloquea también los efectos de sonido** (2.2): añadir más audio sin
+procedencia a un repositorio que va a ser público agrava el mismo problema.
 
 ### 1.4 La voz
 
-Hay que ejecutar `python3 tools/generar_voz.py --muestras`, escuchar las tres y
-elegir una. Con la elegida genero las 91 líneas. Sin esto no hay narración en
-voz alta, que es una de las opciones de accesibilidad que el juego promete en su
-propia pantalla de inicio.
+Ejecutar `python3 tools/generar_voz.py --muestras`, escuchar las tres y elegir
+una. Con la elegida genero las 91 líneas. Sin esto no hay narración en voz alta,
+que es una de las opciones que el juego promete en su pantalla de inicio.
 
-### 1.5 Los rótulos de los objetos (elige una o varias)
-
-Cuatro propuestas, de más a menos seguras:
-
-1. **Lenguaje de nave.** Monoespaciada en versalitas, corchete de esquina en
-   lugar de caja con borde. El rótulo deja de parecer un tooltip del navegador
-   y pasa a parecer parte de la interfaz de a bordo. Sin riesgo: es sólo estilo.
-2. **Anclar a la silueta, no al centro.** Hoy el rótulo cuelga del centro de la
-   caja del objeto, y en objetos anchos o altos queda flotando lejos de lo que
-   nombra. Anclarlo al borde de la silueta lo pega a la cosa.
-3. **Nombre siempre, detalle sólo al enfocar.** *Esta choca con una regla que ya
-   está escrita en `00-accesibilidad.md`: los rótulos se ven siempre, nunca sólo
-   al pasar el ratón.* Defendible únicamente si la segunda línea ("Siete campos
-   de su expediente") es prescindible para decidir si pulsar, y si aparece
-   también con el foco del teclado, no sólo con el puntero. Si esa línea ayuda a
-   decidir, esta opción se cae y hay que decir que se cae.
-4. **Aparición escalonada, como un escaneo.** Los puntos van apareciendo uno a
-   uno. Es la más vistosa y la que más riesgo tiene: añade movimiento a la
-   pantalla donde el participante decide, y habría que apagarla entera con
-   movimiento reducido.
-
-Si no eliges, hago la 1 y la 2, dejo la 3 fuera por la regla de arriba y la 4
-fuera por el movimiento.
-
-### 1.6 Dos decisiones visuales de hoy
+### 1.5 Dos decisiones visuales
 
 - **El tercio superior de los planos generales sigue en penumbra.** O se baja el
   encuadre de la cámara, lo que recoloca los puntos interactuables y obliga a
   comprobar que ningún objeto se sale de cuadro, o se acepta que el techo está
   en sombra.
 - **Los tres pasillos son el mismo trozo de nave** y los tres planos se parecen.
-  Se pueden tintar los plafones por módulo para diferenciarlos, o se puede
-  defender que es la misma nave y tiene que parecerlo.
+  Se pueden tintar los plafones por módulo, ahora que existen y son fáciles de
+  tintar, o se puede defender que es la misma nave y tiene que parecerlo.
+
+### 1.6 Dónde vive la copia del proyecto de Unity
+
+Ya está bajo control de versiones, pero **un repositorio local en el mismo disco
+no es una copia de seguridad**: protege de equivocaciones, no de perder el
+ordenador. Son 125 MB. Decide dónde se empuja (GitHub privado, otro remoto, un
+disco externo) y lo dejo configurado.
 
 ### 1.7 Borrar las filas de prueba
 
@@ -85,28 +69,43 @@ fuera por el movimiento.
 
 ---
 
-## 2. Lo que puedo hacer yo, en este orden
+## 2. Lo que puedo hacer yo
 
-1. **Los rótulos**, en cuanto elijas (o con el criterio por defecto de 1.5).
-2. **Las 91 líneas de voz**, en cuanto haya voz elegida.
-3. **El proyecto de Unity bajo control de versiones.** Hoy no lo está: si se
-   pierde ese proyecto, se pierde la única forma de volver a renderizar, y los
-   PNG del repositorio no se pueden regenerar. Es un `.gitignore` de Unity
-   (`Library/`, `Temp/`, `Logs/`, `obj/`) y un primer commit de `Assets/` y
-   `ProjectSettings/`.
-4. **Repaso de accesibilidad automatizable**: orden de tabulación completo,
-   nombres accesibles de cada punto, contraste de cada texto sobre su fondo real
-   y comprobación de que no queda ningún objeto sin punto en ninguna sala.
+### 2.1 Repaso de accesibilidad automatizable
+
+Orden de tabulación completo, nombres accesibles de cada punto, contraste de
+cada texto sobre su fondo real, y comprobación de que no queda ningún objeto sin
+punto en ninguna sala. No depende de nada: es lo siguiente que haría.
+
+### 2.2 Efectos de sonido
+
+Empiezan en la primera sala, no antes, para que no se solapen con la música del
+menú. Tres reglas:
+
+1. **Detrás de un ítem no suena nada.** La misma regla que la luz en
+   movimiento. Pisadas al viajar, sí; un sonido al pulsar un objeto, sí.
+   Cualquier cosa sonando mientras alguien lee un enunciado y elige una opción
+   cambia las condiciones de lectura, y esa es la diferencia que el estudio
+   mide. Ojo: dentro de las salas también hay ítems, así que "empezar en la
+   primera sala" no basta por sí solo.
+2. **Ningún sonido puede ser el único canal.** Todo sonido duplica algo que ya
+   se ve, o el juego falla para quien lo tiene apagado y para quien no oye.
+3. **Respetan el interruptor de audio** que ya existe.
+
+Bloqueados por 1.3.
+
+### 2.3 Las 91 líneas de voz
+
+En cuanto haya voz elegida (1.4).
 
 ---
 
 ## 3. Lo que no se puede automatizar
 
 **La prueba con VoiceOver, de principio a fin, escuchando.** Recorrer el juego
-entero con el lector de pantalla encendido y los ojos cerrados. Es la única
-forma de saber si lo que promete la pantalla de accesibilidad es cierto. Yo
-puedo comprobar que los nombres existen y que el orden es el correcto; no puedo
-comprobar que se entienda.
+entero con el lector de pantalla encendido y los ojos cerrados. Yo puedo
+comprobar que los nombres existen y que el orden es correcto; no puedo comprobar
+que se entienda.
 
 **Un piloto con personas.** Antes de Prolific: tres o cuatro personas que no
 hayan visto el juego, cronometrando. Si la duración se dispara, el abandono se
@@ -117,10 +116,29 @@ estudio quiere hacer.
 
 ## 4. El orden que propongo
 
-1. Decidir 1.1 y 1.2, que son las que tocan al comité.
-2. Resolver 1.3, porque la oye todo el mundo.
-3. Rótulos y voz, que es lo que falta para que el juego esté completo.
-4. Prueba con VoiceOver.
-5. Piloto cronometrado.
-6. Unity bajo control de versiones y repaso automatizado, que pueden ir en
-   paralelo a cualquiera de los anteriores.
+1. Decidir 1.1 y 1.2, que tocan al comité y cambian texto que ya está dentro del
+   juego.
+2. Resolver 1.3, que desbloquea la voz y los efectos de sonido a la vez.
+3. Repaso de accesibilidad (2.1), que puede ir en paralelo a todo lo anterior.
+4. Voz (2.3) y efectos de sonido (2.2).
+5. Prueba con VoiceOver.
+6. Piloto cronometrado.
+7. Empujar el repositorio de Unity a donde decidas (1.6).
+
+---
+
+## Cerrado hoy
+
+- Iluminación: las salas estaban sin luz, no en penumbra. Mediana de 3 sobre
+  255 en el camarote; ahora 36, con foco propio en cada primer plano.
+- Luz en movimiento: viaje, llegada y ambiente, ninguna detrás de un ítem.
+- Los tres planos de tránsito.
+- WebP: 42,8 MB de renders en 2,4. El peso de la página es una variable del
+  diseño experimental, no una cuestión de pulcritud.
+- Desplazamiento renderizado por Unity: tres fotogramas por recorrido, con
+  paralaje de verdad.
+- Rótulos: sólo la etiqueta, en lenguaje de nave. (Se probó anclarlos al borde
+  de la caja del objeto y salió peor; anotado en `00-accesibilidad.md`.)
+- El proyecto de Unity, bajo control de versiones.
+- El lanzador de pruebas, que cantaba "Todo en verde" con una prueba reventada
+  debajo. Y dos pruebas que llevaban días rojas o vacías sin que nadie lo viera.
