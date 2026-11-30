@@ -47,8 +47,10 @@ ok($$(".intro-banda p").length === intro.slides[0].lineas.length,
 ok($(".intro-banda p").textContent === intro.slides[0].lineas[0],
    "el texto viene del guion, no del codigo");
 
-console.log("\n2. Se avanza a mano y se puede saltar");
-ok($$(".acciones .btn").some(b => b.textContent === "Saltar la introducción"), "se puede saltar");
+console.log("\n2. Se avanza a mano, pantalla a pantalla");
+ok(!$$(".acciones .btn").some(b => b.textContent.startsWith("Saltar")),
+   "no hay boton de saltar: se ve entera");
+ok($$("#contenido .acciones .btn").length === 1, "una sola accion por diapositiva");
 ok(!document.body.innerHTML.includes("setInterval"), "nada avanza solo");
 principal().click();
 ok($(".intro-banda p").textContent === intro.slides[1].lineas[0], "continuar pasa a la siguiente");

@@ -19,8 +19,8 @@
   },
   "secuencias": {
     "introduccion": {
-      "nota": "Entre pulsar jugar y la primera sala. En VASSIP habia una introduccion y sin ella el arranque es brusco: se pasa del menu a la IA hablando. Situa, no explica: el porque del viaje se reparte en los registros opcionales, como dice trasfondo.nota, y contarlo aqui dejaria esos registros sin razon de ser.",
-      "escapable": true,
+      "nota": "Entre pulsar jugar y la primera sala. En VASSIP habia una introduccion y sin ella el arranque es brusco: se pasa del menu a la IA hablando. Situa, no explica: el porque del viaje se reparte en los registros opcionales, como dice trasfondo.nota, y contarlo aqui dejaria esos registros sin razon de ser. No se puede saltar: son cuatro pantallas sin temporizador y quien retoma una partida a medias no vuelve a pasar por ella.",
+      "escapable": false,
       "slides": [
         {
           "id": "in01",
