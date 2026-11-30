@@ -172,7 +172,7 @@ export function pintarCreditos(config, volver) {
             // licencia impresa en la escala ("free for use for non-commercial
             // scientific research"), que no es un titulo.
             v.el("span", { class: "cita", texto:
-              "Schaufeli, W. B., y Bakker, A. B. (2003). UWES - Utrecht Work Engagement Scale: Preliminary Manual. Occupational Health Psychology Unit, Universidad de Utrecht." })
+              "Schaufeli, W. B., y Bakker, A. B. (2003). UWES - Utrecht Work Engagement Scale: Preliminary Manual. Occupational Health Psychology Unit, Universidad de Utrecht. Versión española." })
           ])
         ])
       ]),
