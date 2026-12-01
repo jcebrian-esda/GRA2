@@ -42,8 +42,10 @@ GUION = RAIZ / "src" / "escenas" / "guion-es.json"
 SALIDA = RAIZ / "data" / "audio"
 MANIFIESTO = SALIDA / "manifiesto.json"
 
-VOZ_IA = "Reed"          # cambiar tras escuchar las muestras
-VOZ_ACCESIBILIDAD = "Mónica"
+# Sin elegir todavia. --muestras las pone a sonar; se escriben aqui los nombres
+# exactos tal como los imprime `say -v '?'`, con sus parentesis si los llevan.
+VOZ_IA = None
+VOZ_ACCESIBILIDAD = None
 VELOCIDAD = 175          # palabras por minuto
 
 PERFILES = {
@@ -59,9 +61,35 @@ PERFILES = {
                   "loudnorm=I=-18:TP=-2:LRA=9"),
 }
 
-CANDIDATAS_IA = ["Reed", "Rocko", "Eddy", "Flo", "Sandy", "Shelley"]
-FRASE_MUESTRA = ("Detecto una anomalia en la camara de criogenizacion. "
-                 "Identifiquese, tripulante.")
+# La frase de muestra lleva tildes a proposito: sin ellas una voz en espanol
+# acentua mal y se juzgaria la voz por un error del texto.
+FRASE_MUESTRA = ("Detecto una anomalía en la cámara de criogenización. "
+                 "Identifíquese, tripulante.")
+
+
+def voces_en_espanol():
+    """Las voces en espanol instaladas en este Mac, preguntandoselo a el.
+
+    Antes habia aqui una lista fija de nombres ingleses (Reed, Rocko, Eddy...)
+    que leyendo espanol suenan mal, y ademas no tiene por que estar instalada
+    la misma lista en dos ordenadores. Mejor preguntar.
+
+    `say -v '?'` imprime una linea por voz: nombre, codigo de idioma y un
+    ejemplo tras una almohadilla. El nombre puede llevar espacios y parentesis,
+    asi que se corta por la almohadilla y el idioma es la ultima palabra de lo
+    que queda.
+    """
+    salida = subprocess.run(["say", "-v", "?"], capture_output=True, text=True).stdout
+    voces = []
+    for linea in salida.splitlines():
+        izq = linea.split("#")[0].rstrip()
+        if not izq:
+            continue
+        partes = izq.split()
+        idioma, nombre = partes[-1], " ".join(partes[:-1])
+        if idioma.startswith("es") and nombre:
+            voces.append((nombre, idioma))
+    return voces
 
 
 def slug(texto, limite=48):
@@ -147,19 +175,32 @@ def main():
         sys.exit("Esto necesita macOS: usa el comando `say`.")
 
     if args.muestras:
+        voces = voces_en_espanol()
+        if not voces:
+            sys.exit("Este Mac no tiene ninguna voz en espanol instalada.\n"
+                     "Ajustes del Sistema > Accesibilidad > Contenido hablado > "
+                     "Voz del sistema > Gestionar voces.")
         d = SALIDA / "_muestras"
-        for voz in CANDIDATAS_IA:
-            for perfil in ("ia_fuerte", "ia_suave"):
-                sintetizar(FRASE_MUESTRA, voz, perfil,
-                           d / f"{voz}_{perfil}.mp3", forzar=True)
-        sintetizar(FRASE_MUESTRA, VOZ_ACCESIBILIDAD, "limpia",
-                   d / f"{VOZ_ACCESIBILIDAD}_limpia.mp3", forzar=True)
-        print(f"Muestras en {d}")
-        print("Escuchalas, elige la voz de la IA y cambia VOZ_IA arriba.")
+        print(f"{len(voces)} voces en espanol instaladas:")
+        for nombre, idioma in voces:
+            print(f"  {nombre}  ({idioma})")
+            for perfil in ("ia_fuerte", "ia_suave", "limpia"):
+                sintetizar(FRASE_MUESTRA, nombre, perfil,
+                           d / f"{slug(nombre)}_{perfil}.mp3", forzar=True)
+        print(f"\nMuestras en {d}")
+        print("Cada voz suena tres veces: ia_fuerte es la IA en narrativa,")
+        print("ia_suave la IA en momentos de menos presencia, y limpia la que")
+        print("lee las descripciones de los modulos. Elige una para la IA y")
+        print("otra para las descripciones, y dimelas.")
         return
 
     if not args.todo:
         ap.print_help(); return
+
+    if not VOZ_IA or not VOZ_ACCESIBILIDAD:
+        sys.exit("Falta elegir voz. Ejecuta --muestras, escuchalas, y escribe\n"
+                 "VOZ_IA y VOZ_ACCESIBILIDAD arriba con el nombre exacto que\n"
+                 "imprime `say -v '?'`.")
 
     lineas = lineas_de_la_ia()
     manifiesto, nuevas = {}, 0
