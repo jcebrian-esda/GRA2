@@ -45,6 +45,17 @@ export function dialogoIA(lineas, etiqueta = "IA de a bordo") {
   ]);
 }
 
+// Lo que piensa el jugador, no lo que dice la IA.
+//
+// Hace falta un tercer registro: la IA habla en su consola, el instrumento
+// pone su instrucción sin marco ni personaje, y esto es la voz interior del
+// participante, que enlaza el objeto con lo que va a responder. Sin marco de
+// consola y sin rótulo de personaje, porque no lo dice nadie de a bordo; y
+// sin voz, porque la narración es solo de la IA (docs/00-accesibilidad.md).
+export function pensamiento(texto) {
+  return el("p", { class: "pensamiento", texto });
+}
+
 // La clasificación, en grande y anunciada. No lleva marco de consola de la IA
 // porque no es algo que la IA esté diciendo: es el dato en sí.
 export function veredicto(titulo, texto) {

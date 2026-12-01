@@ -357,6 +357,10 @@
             "texto": "Una taza de la que alguien bebió durante años. El nombre del asa se ha ido borrando con los lavados.",
             "id": "obj-taza-intro"
           },
+          "puente": {
+            "texto": "Bebí de ella cada mañana durante años. Esto me recuerda a quién era yo.",
+            "id": "obj-taza-puente"
+          },
           "pantallas": 1,
           "asset": "EssentialsKit/FBX (Unity)/Prop_Mug.fbx",
           "instruccion_instrumento": {
@@ -375,6 +379,10 @@
             "texto": "Réplica a escala de una sonda de exploración, con una antena pegada con cinta después de alguna caída.",
             "id": "obj-maqueta-intro"
           },
+          "puente": {
+            "texto": "La monté pieza a pieza, hace mucho. Esto me evoca recuerdos de mí mismo.",
+            "id": "obj-maqueta-puente"
+          },
           "pantallas": 1,
           "asset": "EssentialsKit/FBX (Unity)/Prop_SatelliteDish.fbx",
           "instruccion_instrumento": {
@@ -392,6 +400,10 @@
             "voz": "ia_fuerte",
             "texto": "Un arcón con las iniciales de otro tripulante. Pesa poco: casi nadie pudo traer gran cosa.",
             "id": "obj-arcon-intro"
+          },
+          "puente": {
+            "texto": "Lo que uno decide traerse consigo dice algo de uno. Esto me recuerda a quién era yo.",
+            "id": "obj-arcon-puente"
           },
           "pantallas": 1,
           "asset": "EssentialsKit/FBX (Unity)/Prop_Chest.fbx",
@@ -481,6 +493,10 @@
             "texto": "Su banco de trabajo, con los proyectos a medio terminar tal como los dejó.",
             "id": "obj-banco-intro"
           },
+          "puente": {
+            "texto": "Lo dejé todo a medias, con la idea de volver. Esto me devuelve a cómo era yo trabajando.",
+            "id": "obj-banco-puente"
+          },
           "pantallas": 1,
           "asset": "EssentialsKit/FBX (Unity)/Prop_Desk_L.fbx",
           "instruccion_instrumento": {
@@ -561,6 +577,10 @@
             "texto": "Su taquilla. Dentro sigue lo poco que le dejaron traer de la Tierra, tal como lo guardó antes de dormirse.",
             "id": "obj-taquilla-intro"
           },
+          "puente": {
+            "texto": "La cerré yo antes de dormirme. Esto me evoca recuerdos de mí mismo.",
+            "id": "obj-taquilla-puente"
+          },
           "instruccion": {
             "voz": "ia_suave",
             "origen": "nuevo",
@@ -584,6 +604,10 @@
             "voz": "ia_fuerte",
             "texto": "El registro de turnos de su último puesto, archivado antes del despegue.",
             "id": "obj-registro_turnos-intro"
+          },
+          "puente": {
+            "texto": "Cada línea de aquí fue un día entero. Esto me devuelve a cómo eran mis días.",
+            "id": "obj-registro_turnos-puente"
           },
           "pantallas": 1,
           "asset": "MegaKit/FBX (Unity)/Props/Prop_Computer.fbx"

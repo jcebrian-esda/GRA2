@@ -76,7 +76,11 @@ console.log("\nQuién dice cada cosa en pantalla");
 L(/esDelInstrumento/.test(motor), "el motor separa lo suyo de lo del instrumento");
 L(/instruccionInstrumento/.test(motor) && /export function instruccionInstrumento/.test(vista),
   "y lo del instrumento se pinta fuera de la consola de la IA");
-const bloque = motor.slice(motor.indexOf("if (pantallaObjeto === 0)"), motor.indexOf("const form ="));
+// Se ancla en esDelInstrumento, que es el reparto en si, y no en el "if" que
+// lo envuelve: ese if cambia cada vez que cambia cuando se ensena la
+// instruccion, y entonces el slice salia vacio y la prueba fallaba sin que
+// nadie hubiera tocado quien dice que.
+const bloque = motor.slice(motor.indexOf("const esDelInstrumento"), motor.indexOf("const form ="));
 L(/dialogoIA\(suyas\)/.test(bloque), "a la consola de la IA sólo va lo suyo");
 L(!/dialogoIA\(previas\)/.test(bloque), "ya no van juntas en el mismo marco");
 

@@ -59,6 +59,7 @@ const entraDescribiendo = () => !!document.getElementById("aj-descripcion")?.che
 let presentando = false;
 let objetoActivo = null; // objeto cuyas preguntas se están respondiendo
 let pantallaObjeto = 0;  // pantalla dentro de ese objeto
+let iItem = 0;           // pregunta dentro del objeto, cuando van de una en una
 
 const salaActual = () => GUION.salas[SALAS()[iSala]];
 
@@ -139,7 +140,39 @@ function responder(id, valor) {
   if (btn) btn.disabled = !pantallaCompleta();
 }
 
+// Las preguntas se muestran de una en una, con su enunciado y sus opciones,
+// y se avanza con "Siguiente". Antes salian las diez juntas en una lista:
+// pedia leer, elegir y bajar diez veces antes de que pasara nada, y se parecia
+// mas a rellenar un formulario que a jugar.
+//
+// No vale para la ficha del terminal: ahi no hay preguntas con opciones, hay
+// campos de un formulario (identificador, edad, estudios), y partirlos en
+// siete pantallas de un campo cada una es peor, no mejor. Lo que decide es si
+// la sala tiene escala de respuesta, que es lo que distingue un instrumento
+// de un registro administrativo.
+const unoPorPantalla = () => !!salaActual()?.escala;
+
+// Todas las preguntas que le tocan a este objeto, seguidas. El reparto por
+// tramos sigue mandando: fija que items le tocan a cada objeto y en que orden,
+// que es cosa del instrumento y no del participante (UWES obliga a respetar el
+// orden original). Aqui solo se juntan para recorrerlas de una en una.
+function itemsDelObjeto() {
+  const s = salaActual();
+  const base = S.tramoDeObjeto[objetoActivo.id];
+  const items = bloque(s.bloque).items;
+  const todos = [];
+  for (let k = 0; k < objetoActivo.pantallas; k++) {
+    const [a, z] = s.tramos[base + k];
+    todos.push(...items.slice(a, z));
+  }
+  return todos;
+}
+
 function itemsDePantalla() {
+  if (unoPorPantalla()) {
+    const todos = itemsDelObjeto();
+    return todos[iItem] ? [todos[iItem]] : [];
+  }
   const s = salaActual();
   const idx = S.tramoDeObjeto[objetoActivo.id] + pantallaObjeto;
   const [a, z] = s.tramos[idx];
@@ -413,6 +446,7 @@ function cercaDe(o) {
 function abrirItems(o) {
   objetoActivo = o;
   pantallaObjeto = 0;
+  iItem = 0;
   presentando = !!o.intro;
   if (S.tramoDeObjeto[o.id] == null) {
     // Toma el siguiente tramo sin consumir: el orden lo fija el instrumento,
@@ -447,6 +481,12 @@ function pintarPantallaItems() {
     // objeto y nada dentro salvo dos botones se ve hueco, y la consola es
     // para lo que se responde, no para lo que se lee.
     dentro.push(v.dialogoIA([o.intro]));
+    // Y lo que el objeto le remueve, que es lo que enlaza con las preguntas.
+    // Hasta ahora del objeto se saltaba al banco de items sin nada en medio:
+    // la descripcion no llevaba a ninguna parte y las preguntas aparecian
+    // porque si. No se narra: la voz es solo de la IA y esto lo piensa quien
+    // juega. No lo dice nadie de a bordo.
+    if (o.puente) dentro.push(v.pensamiento(o.puente.texto || o.puente));
     sfx.silencio(false);
     // Cada objeto suena a lo que es. No es adorno: si todo suena igual, el
     // jugador aprende que el sonido significa "he pulsado"; si cada cosa suena
@@ -472,7 +512,11 @@ function pintarPantallaItems() {
 
   // Pantalla de preguntas: las instrucciones van aqui, pegadas a los items,
   // que es donde estan en el formulario en papel. Ver docs/01-instrumentos.md.
-  if (pantallaObjeto === 0) {
+  // Con las preguntas de una en una la instruccion va en todas: en el
+  // cuestionario en papel encabeza la pagina y se tiene delante mientras se
+  // responde. Ensenarla solo en la primera dejaria sin marco de respuesta a
+  // las otras nueve, que no es la misma prueba.
+  if (pantallaObjeto === 0 || unoPorPantalla()) {
     // Lo que dice la IA va en su consola; lo que es del instrumento, no.
     // "Nunca en boca de la IA" (docs/01-instrumentos.md): hasta hoy estaba en
     // la pantalla correcta pero dentro del marco rotulado "IA de a bordo", o
@@ -506,13 +550,22 @@ function pintarPantallaItems() {
       : v.itemFicha(item, S.respuestas[item.id], responder));
   }
 
+  const total = unoPorPantalla() ? itemsDelObjeto().length : 0;
+  const quedan = unoPorPantalla()
+    ? iItem + 1 < total
+    : pantallaObjeto + 1 < o.pantallas;
+
   dentro.push(v.panelConsola(o.etiqueta, [form, v.botones([{
-    texto: pantallaObjeto + 1 < o.pantallas ? "Continuar" : "Volver al módulo",
+    texto: quedan ? "Siguiente" : "Volver al módulo",
     primario: true, desactivado: !pantallaCompleta(),
     accion: () => {
       if (!pantallaCompleta()) return;
-      pantallaObjeto++;
-      if (pantallaObjeto < o.pantallas) return pintarPantallaItems();
+      if (unoPorPantalla()) {
+        if (quedan) { iItem++; return pintarPantallaItems(); }
+      } else {
+        pantallaObjeto++;
+        if (pantallaObjeto < o.pantallas) return pintarPantallaItems();
+      }
       if (!S.objetos_hechos.includes(o.id)) S.objetos_hechos.push(o.id);
       presentando = false;
       alm.guardar(S);
@@ -524,7 +577,8 @@ function pintarPantallaItems() {
   }])]));
   c.append(v.flotante(dentro));
 
-  if (o.pantallas > 1) v.progreso(`${o.etiqueta} · parte ${pantallaObjeto + 1} de ${o.pantallas}`);
+  if (unoPorPantalla()) v.progreso(`${o.etiqueta} · pregunta ${iItem + 1} de ${total}`);
+  else if (o.pantallas > 1) v.progreso(`${o.etiqueta} · parte ${pantallaObjeto + 1} de ${o.pantallas}`);
   v.foco();
 }
 

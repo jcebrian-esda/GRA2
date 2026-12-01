@@ -735,6 +735,19 @@ body[data-fase="inicio"] #contenido > .panel-inicio { margin-top: 6vh; margin-bo
   line-height: 1.5;
 }
 
+/* Lo que piensa quien juega: ni consola de la IA ni texto del instrumento.
+   En cursiva y con una linea al margen, que es como se marca una voz
+   interior sin inventar un personaje nuevo. El contraste es el del texto
+   normal, no uno rebajado: esto se lee, no se decora. */
+.pensamiento {
+  margin: 0.9rem 0 0;
+  max-width: 46rem;
+  font-style: italic;
+  line-height: 1.5;
+  padding-left: 0.9rem;
+  border-left: 2px solid var(--borde, rgba(255, 255, 255, 0.35));
+}
+
 /* --- Aviso de pantalla estrecha ---------------------------------------
    El juego es de ordenador, decidido desde el principio. Lo que lo impide
    en una pantalla estrecha no es el aparato sino el ancho: por debajo de

@@ -5,7 +5,8 @@
 #   sh tools/encodear.sh
 #
 # Por que video y no imagenes sueltas: para que un recorrido se lea como
-# moverse hacen falta 25 o 30 imagenes por segundo. Veintisiete PNG a 1280x720
+# moverse hacen falta muchas imagenes por segundo; aqui van a 60, que es lo
+# que hizo falta para que el movimiento dejase de verse a escalones. Veintisiete PNG a 1280x720
 # son 22 MB; el clip equivalente, 84 KB. El video comprime en el tiempo, que es
 # justo lo que un travelling tiene de sobra, fotogramas casi iguales.
 #
@@ -26,7 +27,7 @@ n=0
 for d in "$CRUDOS"/*/; do
   [ -d "$d" ] || continue
   nombre=$(basename "$d")
-  ffmpeg -loglevel error -y -framerate 30 -i "$d%03d.png" \
+  ffmpeg -loglevel error -y -framerate 60 -i "$d%03d.png" \
          -c:v libx264 -pix_fmt yuv420p -crf 26 -preset medium \
          -movflags +faststart "$SALIDA/$nombre.mp4" || { echo "fallo en $nombre"; exit 1; }
 
@@ -41,7 +42,9 @@ for d in "$CRUDOS"/*/; do
   # porque ahi la camara tambien gira y girar al reves no es lo mismo.
   case "$nombre" in
     *__paso_p*) ;;
-    *) ffmpeg -loglevel error -y -framerate 30 -i "$d%03d.png" \
+    # El cruce entre salas no tiene vuelta: del pasillo no se regresa.
+    *__cruce) ;;
+    *) ffmpeg -loglevel error -y -framerate 60 -i "$d%03d.png" \
               -vf reverse -c:v libx264 -pix_fmt yuv420p -crf 26 -preset medium \
               -movflags +faststart "$SALIDA/${nombre}__vuelta.mp4" \
          || { echo "fallo en la vuelta de $nombre"; exit 1; } ;;

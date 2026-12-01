@@ -50,6 +50,11 @@ const ETQ = (id) => {
   throw new Error("no hay objeto " + id + " en el guion");
 };
 const TERMINAL = ETQ("terminal");
+// La ruta del banco la dice config.json, que es lo que lee el juego: tenerla
+// escrita aqui la duplicaria y se quedaria vieja a la primera.
+const CFG = JSON.parse(fs.readFileSync(path.join(RAIZ,"config.json"),"utf8"));
+const BANCO = JSON.parse(fs.readFileSync(path.join(RAIZ,CFG.instrumentos),"utf8"));
+const ITEMS_BFI = BANCO.bloques.find(b => b.id === "bfi2s").items.map(i => i.enunciado);
 const AVANZAN = [...new Set(Object.values(GU.salas)
   .flatMap(sa => (sa.objetos || []).filter(o => o.accion === "avanzar").map(o => o.etiqueta)))];
 
@@ -117,27 +122,69 @@ const abrir = nombre => {
   b.click();
 };
 
-console.log("\n3b. Sala 2: tres objetos personales, orden de items fijo");
+// Las preguntas de los instrumentos salen de una en una: enunciado, opciones,
+// y "Siguiente" para pasar a la siguiente. Esto recoge los enunciados en el
+// orden en que aparecen, que es lo que el instrumento fija y lo que el
+// participante no puede alterar.
+const recorrer = (nombre) => {
+  const vistos = [];
+  for (let i = 0; i < 40; i++) {
+    const legs = $$("fieldset.item legend");
+    if (!legs.length) break;
+    if (legs.length !== 1) {
+      ok(false, `${nombre}: sale mas de una pregunta por pantalla (${legs.length})`);
+      break;
+    }
+    vistos.push(legs[0].textContent);
+    resolver();
+    const b = $(".btn-primario");
+    if (!b || b.disabled) { ok(false, `${nombre}: sin boton para avanzar`); break; }
+    const ultima = b.textContent.includes("Volver");
+    b.click();
+    if (ultima || $(SEL)) break;
+  }
+  return vistos;
+};
+
+console.log("\n3b. Sala 2: tres objetos personales, una pregunta por pantalla");
 ok($$(SEL).length === 6, `6 objetos en la sala 2 (hay ${$$(SEL).length})`);
 const conPreguntas = $$(SEL).filter(b=>b.className.includes("con-items"));
 ok(conPreguntas.length === 3, `tres objetos con preguntas (hay ${conPreguntas.length})`);
 // elegir deliberadamente en orden inverso al publicado
 abrir("Arcón");
-const primeros = $$("fieldset.item legend").map(l=>l.textContent);
+ok($$("fieldset.item").length === 1, `una sola pregunta en pantalla (hay ${$$("fieldset.item").length})`);
+ok(/Siguiente/.test($(".btn-primario")?.textContent || ""),
+   "y el boton dice Siguiente: " + $(".btn-primario")?.textContent);
+const primeros = recorrer("Arcón");
 ok(primeros[0] === "Que tiende a estar callado/a.",
    "el objeto elegido primero entrega el item 1 del instrumento: " + primeros[0]);
-ok(primeros.length === 10, `diez items (hay ${primeros.length})`);
-resolver(); $(".btn-primario").click();
+ok(primeros.length === 10, `y entrega sus diez, de una en una (hay ${primeros.length})`);
+// Del banco, no escrito aqui: atar la prueba a la redaccion de un item la
+// rompe cada vez que se toca una palabra, y ya paso con los rotulos.
+ok(primeros.join("|") === ITEMS_BFI.slice(0, 10).join("|"),
+   "en el orden publicado, del 1 al 10, sin saltarse ninguno");
 abrir("Maqueta");
-const segundos = $$("fieldset.item legend").map(l=>l.textContent);
+const segundos = recorrer("Maqueta");
 ok(segundos[0] === "Lleno/a de energía.", "el segundo entrega el item 11: " + segundos[0]);
-resolver(); $(".btn-primario").click();
 ok(obj("Puerta").disabled, "la puerta sigue bloqueada: falta un objeto");
-abrir("Taza");
-const terceros = $$("fieldset.item legend").map(l=>l.textContent);
+// El puente: lo que el objeto le remueve a quien juega, antes de preguntar.
+// Sin esto se pasaba de la descripcion del objeto al banco de preguntas sin
+// nada que las enlazara con la narrativa.
+obj("Taza").click();
+const pensado = $(".pensamiento");
+ok(!!pensado, "al abrir el objeto se piensa algo que lleva a las preguntas");
+ok(pensado && !pensado.closest(".consola"),
+   "y no va en la consola de la IA: lo piensa quien juega, no lo dice la nave");
+$$("button").find(x => /Responder preguntas/.test(x.textContent)).click();
+const terceros = recorrer("Taza");
 ok(terceros[0] === "Que prefiere que otros asuman la responsabilidad.", "el tercero entrega el item 21: " + terceros[0]);
-resolver(); $(".btn-primario").click();
 ok(!obj("Puerta").disabled, "con los tres hechos, la puerta se abre");
+
+const puentes = Object.values(GU.salas)
+  .flatMap(sa => (sa.objetos || []).filter(o => o.puente).map(o => o.puente));
+ok(puentes.length === 6, `los seis objetos con preguntas tienen puente (hay ${puentes.length})`);
+ok(puentes.every(x => !x.voz),
+   "y ninguno se narra en voz alta: la voz es solo de la IA");
 
 console.log("\n4. Contenido opcional conviviendo con objetos de preguntas");
 // El encabezado del contenido no es el rotulo del objeto: el rotulo es la
