@@ -406,3 +406,67 @@ Antes de dar un plano por bueno:
 
 El plano de prueba: el despertar del criosueño, diez segundos, a calidad final.
 Antes de montar ninguna otra escena. Es lo que valida esta página o la corrige.
+
+
+## Una sola escena, puertas y posiciones (1 de diciembre de 2026)
+
+### Por qué los cuatro módulos pasan a una sola escena de Unity
+
+Jorge lo pidió diciendo que las escenas separadas causaban el fundido a negro
+entre salas. **No es así, y conviene que quede escrito para que nadie lo repita
+como si fuera cierto:** el jugador no ejecuta Unity, recibe imágenes ya
+renderizadas, y el fundido lo pone el navegador. Se podía quitar sin tocar
+Unity.
+
+El motivo real es otro y es bueno: **para que la cámara cruce la puerta y por
+el vano se vea ya el módulo siguiente, los dos módulos tienen que existir en el
+mismo espacio.** Con escenas separadas eso no se finge. Lo que hoy hay es un
+plano de tránsito por un pasillo genérico, igual para los tres cambios de sala;
+con una sola escena, cruzar una puerta enseña lo que hay de verdad al otro
+lado.
+
+### Las puertas
+
+El kit trae el panel y el marco **por separado** (`Door_DarkMetal`,
+`Door_Simple`, `Door_Frame_*`), así que una puerta que se abre es animar el
+panel dentro de su marco. No hay que modelar nada.
+
+El rótulo de la puerta dice su estado: cerrada mientras lo está, abierta cuando
+se abre para cambiar de módulo. El estado va en el nombre accesible, no sólo en
+el color o el icono.
+
+### Las posiciones del jugador
+
+Cada sala tiene varias posiciones de cámara, con perspectivas distintas. Se
+cambia de posición al terminar con un objeto.
+
+**Ninguna posición puede dejar un objeto fuera de alcance.** La posición cambia
+la perspectiva, nunca lo alcanzable. Si un objeto sólo se viera desde una
+posición y el participante acabara en otra, se perderían ítems sin que nadie se
+enterara. Esto obliga a que `puntos.json` exporte las coordenadas **por
+posición**, no por sala, y a que la prueba de cobertura compruebe que cada
+objeto tiene punto **en todas** las posiciones de su sala.
+
+### Lo que esto multiplica
+
+Un plano general por posición, más los primeros planos, más los recorridos.
+Con el circuito WebP y los clips de vídeo decididos, cabe; sin ellos no habría
+cabido. Por eso el orden de ayer importaba.
+
+## Lo que hay en el kit, y lo que no (1 de diciembre de 2026)
+
+Buscado a petición de Jorge, para la narrativa nueva.
+
+**Hay:** tres alienígenas (`Alien_Cyclop`, `Alien_Oculichrysalis`,
+`Alien_Scolitex`), tres drones o criaturas mecánicas (`Enemy_EyeDrone`,
+`Enemy_QuadShell`, `Enemy_Trilobite`), puertas en panel y marco, rejillas de
+ventilación en tres tamaños, muros rotos (`WallAstra_Straight_Broken`,
+`WallBand_Straight_Broken`), tarjeta de acceso y punto de acceso, luces
+prácticas de suelo y esquina, y un juego de calcas y señales para rotular.
+
+**No hay ninguna figura humana ni sintética.** Así que la tripulación mixta se
+cuenta sólo con objetos. Ver `04-narrativa.md`: resulta ser mejor así.
+
+**Los alienígenas no se usan**, por la decisión de contar al intruso sólo por
+rastros. Quedan anotados para que nadie los descubra dentro de seis meses y
+crea que se olvidaron.
