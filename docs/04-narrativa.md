@@ -108,6 +108,66 @@ credencial que no es la tuya.
 Resulta ser mejor así. Un juego sin nadie en pantalla, donde la única voz es
 la del sistema, sostiene por sí solo la pregunta de qué eres tú.
 
+## Los textos escritos sobre este canon (1 de diciembre de 2026, noche)
+
+Reparto, que es lo que importa para no contarlo todo de golpe:
+
+**La introducción (cuatro diapositivas, sin voz)** sitúa y nada más: el viaje
+dura más que una vida, la tripulación duerme, usted lleva dormido desde la
+partida, su cápsula acaba de abrirse antes de tiempo. **No dice por qué se
+viaja.** Esa regla ya existía y una prueba la defiende (`prueba-intro.mjs`
+rechaza "Tierra", "recursos", "agotamiento" y "habitable" en estas líneas):
+contarlo aquí dejaría los registros opcionales sin razón de ser. La primera
+versión de esta reescritura lo contaba y la prueba la paró.
+
+**La apertura (seis líneas de la IA)** es el cambio de fondo. Antes era una
+anomalía biométrica: la IA no podía verificar su identidad y había que
+rellenar una ficha. Era un trámite, y un trámite no justifica treinta
+preguntas sobre uno mismo. Ahora dice lo que dice el canon: se detectó a bordo
+un organismo no catalogado capaz de parecer tripulante, el protocolo obliga a
+borrar la memoria de identidad de todos porque es lo único que el intruso no
+puede falsificar, y por eso usted no recuerda quién es y la nave tampoco lo
+sabe. Las preguntas pasan a ser el mecanismo de la ficción.
+
+**Lo administrativo sobrevive, la identidad no.** Es lo que permite que la IA
+diga "su taquilla" o "su banco de trabajo" sin contradecirse, y de paso explica
+por qué el primer módulo pregunta edad, estudios y contrato en un terminal
+mientras el resto pregunta por uno mismo a través de objetos. Se dice una vez,
+al entrar en el primer módulo.
+
+**Los ocho registros opcionales** llevan el mundo, repartido:
+
+| registro | qué cuenta |
+|---|---|
+| Diario 1 | la causa: la carrera tecnológica, la escasez, la guerra por lo que quedaba |
+| Mesa de instrumentos | la misión: no sólo encontrar sitio, entender por qué el anterior dejó de servir |
+| Diario 2 | la tripulación mixta: de las doce plazas no todas las ocupan personas nacidas |
+| Ventana | el viaje, y el cristal gastado a la altura de la frente |
+| Diario 3 | los tres candidatos |
+| Muestras | semillas y tierra: empezar de cero, literalmente |
+| Cápsulas | **rastro**: un ciclo de apertura y cierre que nadie programó en la séptima cápsula |
+| Pertenencias | **rastro**: la lona desatada por un lado y vuelta a atar con otro nudo |
+
+Los dos rastros son todo lo que se ve del intruso, y los dos están en el último
+módulo, donde ya se ha entendido el resto. Ninguno es necesario para terminar.
+
+**Los puentes de cada objeto** se reescribieron con el borrado. Antes decían
+"esto me recuerda a quién era yo", que presupone recordar; ahora dicen que no
+se recuerda y que el objeto es lo único que queda: *"La cerré yo antes de
+dormirme. No recuerdo qué guardé, ni por qué."* Siguen sin nombrar el
+constructo que se va a medir, por el motivo que explica `01-instrumentos.md`.
+
+**Lo que no se tocó:** ni un enunciado, ni una opción de respuesta, ni una
+instrucción de instrumento. Son material del instrumento y son exactamente lo
+que el estudio compara. Comprobado al reescribir: las cinco instrucciones de
+instrumento quedan idénticas carácter a carácter.
+
+**La voz.** 29 líneas locutadas, de las que 21 cambian o son nuevas. Los ocho
+registros opcionales siguen fuera de la voz, por la decisión de Jorge del 1 de
+diciembre: los lee quien juega. El generador los nombra en cada ejecución como
+excluidos, para que no parezca un olvido.
+
+
 ## Qué escribe quién
 
 Jorge escribe el canon: el mundo, la guerra, qué son exactamente los

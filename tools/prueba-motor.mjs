@@ -106,7 +106,11 @@ console.log("\n3. Transito entre salas");
 obj("Puerta").click();
 ok($(".destino"), "hay pantalla de transito al cruzar la puerta");
 ok($(".destino")?.textContent === "Sala común", "nombra el destino: " + $(".destino")?.textContent);
-ok(document.body.textContent.includes("sala común"), "la IA comenta el traslado");
+// Del guion, no escrito aqui: la frase se reescribio con la narrativa y la
+// prueba se puso roja por una mayuscula, no porque la IA dejara de hablar.
+const DICHO_AL_LLEGAR = Object.values(GU.salas).find(x => x.nombre === "Sala común")?.transito?.texto || "";
+ok(DICHO_AL_LLEGAR && document.body.textContent.includes(DICHO_AL_LLEGAR),
+   "la IA comenta el traslado: " + DICHO_AL_LLEGAR);
 $(".btn-primario").click();
 ok($(".sala-titulo")?.textContent === "Sala común", "la sala lleva su nombre visible: " + $(".sala-titulo")?.textContent);
 

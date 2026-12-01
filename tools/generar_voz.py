@@ -160,8 +160,17 @@ def slug(texto, limite=48):
     return t[:limite] or "linea"
 
 
-def sintetizar(texto, voz, perfil, destino: Path, forzar=False):
-    if destino.exists() and not forzar:
+def sintetizar(texto, voz, perfil, destino: Path, forzar=False, firma_vieja=None):
+    # Se rehace si el texto ha cambiado, aunque el mp3 ya este.
+    #
+    # Antes bastaba con que el archivo existiera para saltarlo. Eso convertia
+    # una reescritura del guion en una trampa silenciosa: se ejecutaba --todo,
+    # no se generaba nada, y en el juego esas lineas se quedaban mudas, porque
+    # voz.js calla cuando la firma del manifiesto no cuadra con el texto. El
+    # fallo era correcto (mejor mudo que decir la version vieja) pero la causa
+    # no se veia por ninguna parte.
+    cambiado = firma_vieja is not None and firma_vieja != firma(texto)
+    if destino.exists() and not forzar and not cambiado:
         return False
     destino.parent.mkdir(parents=True, exist_ok=True)
     crudo = destino.with_suffix(".aiff")
@@ -325,11 +334,22 @@ def main():
                  "Instaladas en espanol:\n  " + "\n  ".join(instaladas))
 
     lineas = lineas_de_la_ia()
-    manifiesto, nuevas = {}, 0
+    # Las firmas de la tanda anterior, para saber que texto ha cambiado.
+    viejo = {}
+    if MANIFIESTO.exists():
+        try: viejo = json.loads(MANIFIESTO.read_text(encoding="utf-8"))
+        except Exception: viejo = {}
+    manifiesto, nuevas, rehechas = {}, 0, 0
     for lid, texto, perfil in lineas:
         destino = SALIDA / perfil / f"{lid}.mp3"
-        if sintetizar(texto, VOZ_IA, perfil, destino, forzar=args.forzar):
+        antes = (viejo.get(lid) or {}).get("firma")
+        existia = destino.exists()
+        if sintetizar(texto, VOZ_IA, perfil, destino,
+                      forzar=args.forzar, firma_vieja=antes):
             nuevas += 1
+            if existia and antes and antes != firma(texto):
+                rehechas += 1
+                print(f"  ~ texto cambiado, rehecha: {lid}")
         manifiesto[lid] = {"archivo": str(destino.relative_to(RAIZ)),
                            "perfil": perfil, "firma": firma(texto)}
     # Audio que ya no corresponde a ninguna linea. Pasa cada vez que se decide
@@ -347,7 +367,8 @@ def main():
     MANIFIESTO.parent.mkdir(parents=True, exist_ok=True)
     MANIFIESTO.write_text(json.dumps(manifiesto, ensure_ascii=False, indent=2) + "\n",
                           encoding="utf-8")
-    print(f"{len(lineas)} lineas, {nuevas} generadas. Manifiesto en {MANIFIESTO}")
+    print(f"{len(lineas)} lineas, {nuevas} generadas "
+          f"({rehechas} por texto cambiado). Manifiesto en {MANIFIESTO}")
     return
 
 

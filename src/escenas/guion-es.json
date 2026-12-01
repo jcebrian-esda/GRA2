@@ -28,7 +28,7 @@
           "fondo": "video",
           "origen": "nuevo",
           "lineas": [
-            "Este viaje empezó hace mucho más tiempo del que cabe en una vida.",
+            "El viaje dura más de lo que dura una vida.",
             "Por eso la tripulación duerme."
           ]
         },
@@ -37,8 +37,7 @@
           "fondo": "video",
           "origen": "nuevo",
           "lineas": [
-            "Usted lleva dormido desde entonces.",
-            "Su cápsula acaba de abrirse."
+            "Usted lleva dormido desde que la nave partió."
           ]
         },
         {
@@ -55,7 +54,8 @@
           "fondo": "video",
           "origen": "nuevo",
           "lineas": [
-            "Algo ha cambiado mientras dormía."
+            "Su cápsula acaba de abrirse.",
+            "Antes de tiempo."
           ]
         }
       ]
@@ -66,40 +66,40 @@
         {
           "id": "ap01",
           "voz": "ia_fuerte",
-          "origen": "VASSIP-adaptado",
+          "origen": "nuevo",
           "texto": "Bienvenido a bordo. Su periodo de hibernación ha finalizado."
         },
         {
           "id": "ap02",
           "voz": "ia_fuerte",
-          "origen": "VASSIP",
-          "texto": "Iniciando protocolos rutinarios post-criosueño."
+          "origen": "nuevo",
+          "texto": "Se ha activado el protocolo de contención. No es un simulacro."
         },
         {
           "id": "ap03",
           "efecto": "alarma_ambar_on",
           "voz": "ia_fuerte",
-          "origen": "VASSIP",
-          "texto": "Aviso: se ha detectado una anomalía durante el proceso."
+          "origen": "nuevo",
+          "texto": "Durante el trayecto se detectó a bordo un organismo no catalogado, capaz de adoptar la apariencia de un tripulante."
         },
         {
           "id": "ap04",
           "voz": "ia_fuerte",
-          "origen": "VASSIP",
-          "texto": "El sistema de identificación biométrica no ha podido verificar su identidad."
+          "origen": "nuevo",
+          "texto": "El protocolo obliga a borrar la memoria de identidad de toda la tripulación. También la suya. Es lo único que el intruso no puede falsificar."
         },
         {
           "id": "ap05",
           "voz": "ia_fuerte",
           "origen": "nuevo",
-          "texto": "Su ficha de tripulante ha quedado incompleta. Debo reconstruirla antes de autorizar su acceso al resto de la nave."
+          "texto": "Por eso no recuerda quién es. Yo tampoco lo sé: su ficha quedó vacía."
         },
         {
           "id": "ap06",
           "efecto": "alarma_ambar_off",
           "voz": "ia_fuerte",
           "origen": "nuevo",
-          "texto": "El procedimiento es rutinario. Comencemos."
+          "texto": "Vamos a reconstruirla entre los dos. Yo pregunto, usted responde. Comencemos."
         }
       ]
     },
@@ -109,14 +109,14 @@
         {
           "id": "ci01",
           "voz": "ia_fuerte",
-          "origen": "VASSIP-adaptado",
-          "texto": "Verificación completada."
+          "origen": "nuevo",
+          "texto": "Expediente reconstruido."
         },
         {
           "id": "ci02",
           "voz": "ia_fuerte",
           "origen": "nuevo",
-          "texto": "Procesando el expediente."
+          "texto": "Procesando."
         },
         {
           "id": "ci03",
@@ -169,32 +169,32 @@
   },
   "trasfondo": {
     "nota": "Contexto del mundo. No se cuenta de golpe: se reparte en los registros opcionales.",
-    "premisa": "La Tierra quedó inhabitable por agotamiento de recursos. La nave viaja en busca de un planeta habitable. La tripulación duerme en criosueño durante el trayecto."
+    "premisa": "La carrera tecnológica agotó los recursos de la Tierra y acabó en una guerra por lo que quedaba. Esta nave busca un planeta habitable para empezar de cero sin repetirlo. La tripulación, humana y sintética a partes iguales e indistinguible a simple vista, duerme en criosueño. Durante el trayecto se detectó a bordo un organismo no catalogado capaz de adoptar la apariencia de un tripulante, y el protocolo de contención borró la memoria de identidad de todos: es la única medida que el intruso no puede falsificar. De ahí que el juego pregunte quién es uno."
   },
   "contenidos_opcionales": {
     "nota": "Textos breves. Se leen en pantalla y los narra la voz de la IA en perfil suave. Ninguno es necesario para terminar.",
     "diario_1": {
       "titulo": "Diario de a bordo, entrada 1",
       "voz": "ia_suave",
-      "texto": "La Tierra dejó de poder sostenernos. No hubo un desastre, solo un agotamiento largo y previsible que nadie quiso detener a tiempo. Esta nave partió con el único encargo que quedaba: encontrar un mundo donde volver a empezar.",
+      "texto": "La Tierra no se acabó de golpe. Primero vino la carrera: cada avance pedía más de lo que quedaba, y cada escasez justificaba el avance siguiente. Cuando ya no hubo bastante para todos, hubo guerra por lo poco que había. Esta nave salió después de eso.",
       "id": "co-diario_1"
     },
     "mesa_1": {
       "titulo": "Mesa de instrumentos",
       "voz": "ia_suave",
-      "texto": "Superficie de trabajo del módulo. Aquí la tripulación analiza las muestras y los datos que recoge la nave durante el trayecto. Buena parte de lo que sabemos sobre los planetas candidatos salió de esta mesa.",
+      "texto": "Aquí se analizan las muestras y los datos que la nave recoge por el camino. El encargo no era sólo encontrar un sitio donde vivir: era entender por qué el anterior dejó de servir, para no montar lo mismo otra vez.",
       "id": "co-mesa_1"
     },
     "diario_2": {
       "titulo": "Diario de a bordo, entrada 2",
       "voz": "ia_suave",
-      "texto": "El viaje es más largo que una vida, así que la tripulación duerme. Cada cierto tiempo despierta a una persona para revisar los sistemas y volver a dormirla. Nadie recuerda bien cuántas veces le ha tocado.",
+      "texto": "De las doce plazas, no todas las ocupan personas nacidas. Las máquinas que piensan vinieron de la misma carrera que vació el planeta, y se las embarcó para lo que a nadie le apetecía hacer. Mismo uniforme, mismo turno, misma cápsula. Dejó de anotarse quién era qué hace mucho.",
       "id": "co-diario_2"
     },
     "ventana_2": {
       "titulo": "Ventana de observación",
       "voz": "ia_suave",
-      "texto": "Fuera no hay gran cosa que mirar. A esta velocidad las estrellas apenas se mueven, y la que buscamos todavía no es más que un punto entre otros muchos.",
+      "texto": "Fuera no hay gran cosa que mirar. A esta velocidad las estrellas apenas se mueven, y la que buscamos todavía no es más que un punto entre otros muchos. Aun así, el cristal está gastado a la altura de la frente.",
       "id": "co-ventana_2"
     },
     "diario_3": {
@@ -206,19 +206,19 @@
     "capsulas_4": {
       "titulo": "Ventanilla de criogenización",
       "voz": "ia_suave",
-      "texto": "Desde el pasillo se ven once cápsulas alineadas al otro lado del cristal, todas con la luz verde de funcionamiento estable. La duodécima es la suya, y está abierta.",
+      "texto": "Once cápsulas alineadas al otro lado del cristal, todas con la luz verde. La duodécima es la suya, y está abierta. En el registro de la séptima hay un ciclo de apertura y cierre que nadie programó, fechado meses antes de que le despertaran a usted.",
       "id": "co-capsulas_4"
     },
     "muestras_3": {
       "titulo": "Contenedor de muestras",
       "voz": "ia_suave",
-      "texto": "Semillas, esquejes y tierra, todo lo que cabía de un planeta entero en un contenedor sellado. Si alguno de los candidatos resulta viable, esto es lo primero que bajará.",
+      "texto": "Semillas, esquejes y tierra: lo que cupo de un planeta entero en un contenedor sellado. Si alguno de los candidatos resulta viable, esto es lo primero que bajará. Empezar de cero, literalmente.",
       "id": "co-muestras_3"
     },
     "pertenencias_4": {
       "titulo": "Pertenencias sin reclamar",
       "voz": "ia_suave",
-      "texto": "Un bulto cubierto con una lona, atado y etiquetado. Pertenecía a alguien que no llegó a subir a bordo. Nadie lo ha abierto desde entonces.",
+      "texto": "Un bulto cubierto con una lona, atado y etiquetado a nombre de alguien que no llegó a subir a bordo. Lleva ahí desde el despegue. La lona está desatada por un lado y vuelta a atar con otro nudo.",
       "id": "co-pertenencias_4"
     }
   },
@@ -266,7 +266,13 @@
           "id": "s1_01",
           "voz": "ia_fuerte",
           "origen": "nuevo",
-          "texto": "Módulo de criogenización. Su ficha de tripulante está en el terminal de registro."
+          "texto": "Módulo de criogenización. Su expediente administrativo sobrevivió al borrado; su identidad, no."
+        },
+        {
+          "id": "s1_02",
+          "voz": "ia_fuerte",
+          "origen": "nuevo",
+          "texto": "Confírmelo en el terminal y seguimos."
         }
       ],
       "objetos": [
@@ -277,7 +283,7 @@
           "descripcion": "Siete campos de su expediente",
           "intro": {
             "voz": "ia_fuerte",
-            "texto": "Terminal de registro. Confirme la información de su expediente.",
+            "texto": "Terminal de registro. Esto es lo que consta de usted en los archivos de la nave. Confírmelo.",
             "id": "obj-terminal-intro"
           },
           "pantallas": 3,
@@ -337,13 +343,13 @@
           "id": "s2_01",
           "voz": "ia_fuerte",
           "origen": "nuevo",
-          "texto": "Registro básico restaurado. Falta el resto del expediente."
+          "texto": "Registro básico restaurado. Falta lo que no cabe en una ficha."
         },
         {
           "id": "s2_02",
           "voz": "ia_fuerte",
           "origen": "nuevo",
-          "texto": "En la estantería quedaron efectos personales de la tripulación. Cada uno guarda parte de la verificación."
+          "texto": "Quedaron efectos personales de la tripulación. Los objetos no se borran, y a veces devuelven más que un archivo."
         }
       ],
       "objetos": [
@@ -354,11 +360,12 @@
           "descripcion": "Diez preguntas",
           "intro": {
             "voz": "ia_fuerte",
-            "texto": "Una taza de la que alguien bebió durante años. El nombre del asa se ha ido borrando con los lavados.",
-            "id": "obj-taza-intro"
+            "texto": "Una taza con un nombre casi borrado en el asa. Alguien bebió de ella cada día durante años.",
+            "id": "obj-taza-intro",
+            "origen": "nuevo"
           },
           "puente": {
-            "texto": "Bebí de ella cada mañana durante años. Esto me recuerda a quién era yo.",
+            "texto": "No recuerdo haber bebido de ella. Pero la sostengo como si llevara años haciéndolo.",
             "id": "obj-taza-puente"
           },
           "pantallas": 1,
@@ -376,11 +383,12 @@
           "descripcion": "Diez preguntas",
           "intro": {
             "voz": "ia_fuerte",
-            "texto": "Réplica a escala de una sonda de exploración, con una antena pegada con cinta después de alguna caída.",
-            "id": "obj-maqueta-intro"
+            "texto": "Réplica a escala de una sonda de exploración. La antena está pegada con cinta: alguien la reparó a mano en vez de pedir otra.",
+            "id": "obj-maqueta-intro",
+            "origen": "nuevo"
           },
           "puente": {
-            "texto": "La monté pieza a pieza, hace mucho. Esto me evoca recuerdos de mí mismo.",
+            "texto": "Alguien prefirió repararla a pedir otra. Me gustaría saber si fui yo.",
             "id": "obj-maqueta-puente"
           },
           "pantallas": 1,
@@ -398,11 +406,12 @@
           "descripcion": "Diez preguntas",
           "intro": {
             "voz": "ia_fuerte",
-            "texto": "Un arcón con las iniciales de otro tripulante. Pesa poco: casi nadie pudo traer gran cosa.",
-            "id": "obj-arcon-intro"
+            "texto": "Un arcón con las iniciales de un tripulante. Pesa poco. El límite de equipaje fue el mismo para todos.",
+            "id": "obj-arcon-intro",
+            "origen": "nuevo"
           },
           "puente": {
-            "texto": "Lo que uno decide traerse consigo dice algo de uno. Esto me recuerda a quién era yo.",
+            "texto": "Lo que uno elige traerse dice algo de uno. Ojalá recordara qué elegí.",
             "id": "obj-arcon-puente"
           },
           "pantallas": 1,
@@ -456,7 +465,7 @@
       "transito": {
         "voz": "ia_fuerte",
         "origen": "nuevo",
-        "texto": "Avanzando a la sala común. Es donde la tripulación pasaba las horas de guardia.",
+        "texto": "Sala común. Es donde la tripulación pasaba las horas de guardia.",
         "id": "sala2-transito"
       },
       "descripcion": {
@@ -473,7 +482,7 @@
           "id": "s3_01",
           "voz": "ia_fuerte",
           "origen": "nuevo",
-          "texto": "Laboratorio de la nave. Aquí trabajaba usted antes de entrar en criosueño."
+          "texto": "Laboratorio. Según el archivo, trabajaba usted aquí. Veamos si el archivo tiene razón."
         },
         {
           "id": "s3_02",
@@ -491,10 +500,11 @@
           "intro": {
             "voz": "ia_fuerte",
             "texto": "Su banco de trabajo, con los proyectos a medio terminar tal como los dejó.",
-            "id": "obj-banco-intro"
+            "id": "obj-banco-intro",
+            "origen": "nuevo"
           },
           "puente": {
-            "texto": "Lo dejé todo a medias, con la idea de volver. Esto me devuelve a cómo era yo trabajando.",
+            "texto": "Esto lo dejé a medias, con la idea de volver. No recuerdo cómo era yo entonces.",
             "id": "obj-banco-puente"
           },
           "pantallas": 1,
@@ -540,7 +550,7 @@
       "transito": {
         "voz": "ia_fuerte",
         "origen": "nuevo",
-        "texto": "Avanzando al laboratorio. Su puesto de trabajo antes del criosueño.",
+        "texto": "Laboratorio. Su puesto de trabajo antes del criosueño.",
         "id": "sala3-transito"
       },
       "descripcion": {
@@ -563,7 +573,7 @@
           "id": "s4_02",
           "voz": "ia_fuerte",
           "origen": "nuevo",
-          "texto": "Contraste de memoria. Necesito comprobar sus recuerdos de la vida anterior a la misión."
+          "texto": "Queda cómo vivía su trabajo. Eso no figura en ninguna ficha, así que hay que preguntarlo."
         }
       ],
       "objetos": [
@@ -574,11 +584,12 @@
           "descripcion": "Nueve preguntas",
           "intro": {
             "voz": "ia_fuerte",
-            "texto": "Su taquilla. Dentro sigue lo poco que le dejaron traer de la Tierra, tal como lo guardó antes de dormirse.",
-            "id": "obj-taquilla-intro"
+            "texto": "Su taquilla. Dentro sigue lo poco que le dejaron traer de la Tierra, tal como la cerró antes de dormirse.",
+            "id": "obj-taquilla-intro",
+            "origen": "nuevo"
           },
           "puente": {
-            "texto": "La cerré yo antes de dormirme. Esto me evoca recuerdos de mí mismo.",
+            "texto": "La cerré yo antes de dormirme. No recuerdo qué guardé, ni por qué.",
             "id": "obj-taquilla-puente"
           },
           "instruccion": {
@@ -603,10 +614,11 @@
           "intro": {
             "voz": "ia_fuerte",
             "texto": "El registro de turnos de su último puesto, archivado antes del despegue.",
-            "id": "obj-registro_turnos-intro"
+            "id": "obj-registro_turnos-intro",
+            "origen": "nuevo"
           },
           "puente": {
-            "texto": "Cada línea de aquí fue un día entero. Esto me devuelve a cómo eran mis días.",
+            "texto": "Cada línea de aquí fue un día entero de mi vida. No recuerdo ninguno.",
             "id": "obj-registro_turnos-puente"
           },
           "pantallas": 1,
@@ -651,7 +663,7 @@
       "transito": {
         "voz": "ia_fuerte",
         "origen": "nuevo",
-        "texto": "Avanzando al camarote. Última parada de la verificación.",
+        "texto": "Camarote de tripulación. Última parada.",
         "id": "sala4-transito"
       },
       "descripcion": {
