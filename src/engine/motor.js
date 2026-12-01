@@ -31,6 +31,10 @@ let tramoPendiente = 0;  // siguiente tramo sin consumir de la sala
 // Si la descripcion de la sala esta desplegada. Se reinicia al cambiar de
 // sala: cada modulo se describe solo cuando se pide.
 let describiendo = false;
+// Al entrar en un modulo se describe antes de nada, si el ajuste esta
+// encendido. Primero la descripcion, al cerrarla la narrativa: no compiten por
+// el mismo sitio, van en orden. Ver docs/00-accesibilidad.md.
+const entraDescribiendo = () => !!document.getElementById("aj-descripcion")?.checked;
 // El objeto cuenta su historia y DESPUES pregunta, con un boton de por medio.
 // Antes la narrativa y los items compartian pantalla, y entonces la ficcion se
 // lee como parte del enunciado: justo la frontera que este estudio necesita
@@ -156,7 +160,8 @@ function pintarApertura() {
     // juego: la IA de a bordo no sabe que esto se llama VASSIP.
     v.el("h1", { texto: "Verificación de tripulante" }),
     v.dialogoIA(sec("apertura").lineas),
-    v.botones([{ texto: "Continuar", primario: true, accion: () => { fase = "sala"; pintar(); } }])
+    v.botones([{ texto: "Continuar", primario: true,
+                 accion: () => { fase = "sala"; describiendo = entraDescribiendo(); pintar(); } }])
   );
   v.foco();
 }
@@ -166,7 +171,11 @@ function pintarSala() {
   fondoDeSala();
   const listo = objetosCompletados(s);
   const primeraVez = !S.salas_vistas.includes(s.numero);
-  if (primeraVez) { S.salas_vistas.push(s.numero); alm.guardar(S); }
+  // La sala no se da por vista mientras se esta describiendo. Si se diera, al
+  // cerrar la descripcion la narrativa de entrada ya estaria consumida y la
+  // banda saldria vacia: quien activa la descripcion se quedaria sin lo que
+  // dice la IA, que es justo el fallo que esto venia a arreglar.
+  if (primeraVez && !describiendo) { S.salas_vistas.push(s.numero); alm.guardar(S); }
 
   v.limpiar();
   const c = v.contenido();
@@ -188,8 +197,12 @@ function pintarSala() {
     if (!esc.sinMovimiento())
       for (const q of Object.values(puntos)) esc.precargar(q?.pasos);
     c.append(v.puntosDelPlano(objetos, puntos, elegir));
-    const describir = desc.larga
-      ? v.botones([{ texto: describiendo ? "Ocultar la descripción" : "Describir el módulo",
+    // El boton existe solo con el ajuste encendido. A quien ve el plano no le
+    // aporta nada y le alarga la partida; a quien no lo ve, le hace falta desde
+    // el primer modulo. Ver docs/00-accesibilidad.md.
+    const quiereDesc = !!document.getElementById("aj-descripcion")?.checked;
+    const describir = (desc.larga && quiereDesc)
+      ? v.botones([{ texto: describiendo ? "Continuar" : "Describir el módulo",
                      accion: () => { describiendo = !describiendo; pintar(); } }])
       : null;
     const lineas = describiendo ? [{ texto: desc.larga }] : (dicho || []);
@@ -371,7 +384,7 @@ function anunciarHito(bloqueId) {
 function avanzarSala() {
   const dejando = salaActual();
   iSala++;
-  describiendo = false;
+  describiendo = entraDescribiendo();
   tramoPendiente = 0;
   if (iSala >= SALAS().length) { fase = "cierre"; return pintar(); }
   // Tránsito explícito: sin él, cruzar la puerta es saltar de una imagen a otra
@@ -446,6 +459,7 @@ function retomar() {
     .filter(o => o.accion === "items" && S.tramoDeObjeto[o.id] != null)
     .reduce((n, o) => n + o.pantallas, 0);
   fase = "sala";
+  describiendo = entraDescribiendo();
 }
 
 function empezarDeNuevo() {
@@ -515,13 +529,18 @@ function ajustes() {
     const c = document.getElementById("aj-contraste").checked;
     const m = document.getElementById("aj-movimiento").checked;
     const a = document.getElementById("aj-audio").checked;
+    const desc = document.getElementById("aj-descripcion").checked;
     document.documentElement.dataset.texto = t;
     document.documentElement.dataset.contraste = c ? "alto" : "normal";
     ini.fondo(CFG, m);
-    S.ajustes = { texto: t, contraste: c, movimiento: m, audio: a, cambios: (S.ajustes.cambios || 0) + 1 };
+    S.ajustes = { texto: t, contraste: c, movimiento: m, audio: a, descripcion: desc,
+                  cambios: (S.ajustes.cambios || 0) + 1 };
     alm.guardar(S);
+    // Si se enciende estando dentro de un modulo, se describe ya, sin esperar
+    // al siguiente: quien lo activa es porque lo necesita ahora.
+    if (fase === "sala" && !objetoActivo) { describiendo = desc; pintar(); }
   };
-  for (const id of ["aj-texto", "aj-contraste", "aj-movimiento", "aj-audio", "aj-volumen"])
+  for (const id of ["aj-texto", "aj-contraste", "aj-movimiento", "aj-audio", "aj-volumen", "aj-descripcion"])
     document.getElementById(id).addEventListener("change", aplica);
   if (matchMedia("(prefers-reduced-motion: reduce)").matches)
     document.getElementById("aj-movimiento").checked = true;
