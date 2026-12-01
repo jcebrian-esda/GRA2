@@ -39,7 +39,7 @@ const sfx = await import(path.join(RAIZ, "src/engine/sonido.js"));
 
 console.log("\nLos archivos");
 const dir = path.join(RAIZ, "assets/audio/efectos");
-for (const n of ["paso1", "paso2", "objeto", "puerta"]) {
+for (const n of ["objeto", "puerta"]) {
   const f = path.join(dir, n + ".mp3");
   L(fs.existsSync(f) && fs.statSync(f).size > 1000,
     `${n}.mp3 ${fs.existsSync(f) ? Math.round(fs.statSync(f).size / 1024) + " KB" : "NO ESTÁ"}`);
@@ -54,9 +54,8 @@ console.log("\nDetrás de una pantalla de ítems, nada");
 sfx.silencio(true);
 const antes = sonados.length;
 L(sfx.efecto("objeto") === false, "el aviso no suena");
-sfx.pisadas(900);
-await esperar(500);
-L(sonados.length === antes, "ni las pisadas: donde se mide, no se decora");
+L(sfx.efecto("obj-taza") === false, "ni el de un objeto: donde se mide, no se decora");
+L(sonados.length === antes, "y no se crea ningún audio");
 sfx.silencio(false);
 
 console.log("\nSin sonido, nada tampoco");
@@ -66,47 +65,37 @@ L(sfx.efecto("puerta") === false, "la compuerta calla");
 L(sonados.length === antes2, "y no se crea ningún audio");
 localStorage.setItem("gra2.sonido", "si");
 
-console.log("\nLas pisadas alternan");
-const antes3 = sonados.length;
-sfx.pisadas(900);
-await esperar(900);
-const pasos = sonados.slice(antes3).filter(s => s.includes("paso"));
-L(pasos.length >= 2, `suenan ${pasos.length} pisadas en un recorrido de 0,9 s`);
-L(new Set(pasos).size > 1, "y no es siempre la misma muestra");
+// Las pisadas se quitaron el 1 de diciembre: un paso grabado se repite
+// identico y el oido lo caza a la tercera, con lo que delataba el recorrido en
+// vez de hacerlo creible. Se comprueba que no han vuelto por la puerta de
+// atras, porque "lo quitamos" es facil de deshacer sin querer.
+console.log("\nLas pisadas, fuera");
+L(!fs.existsSync(path.join(dir, "paso1.mp3")) && !fs.existsSync(path.join(dir, "paso2.mp3")),
+  "no quedan archivos de pisada");
+L(typeof sfx.pisadas !== "function", "ni función que las dispare");
 
-console.log("\nUn sonido por objeto");
-const guion = JSON.parse(fs.readFileSync(path.join(RAIZ, "src/escenas/guion-es.json"), "utf8"));
-const manifiesto = JSON.parse(fs.readFileSync(path.join(dir, "manifiesto.json"), "utf8"));
-const interactuables = [];
-for (const s of Object.values(guion.salas))
-  for (const o of s.objetos || []) interactuables.push(o);
-
-// La puerta tiene el suyo aparte, que es el de la compuerta.
-const propios = interactuables.filter(o => o.accion !== "avanzar" || !/^puerta[123]$/.test(o.id));
-const sinSonido = propios.filter(o => !manifiesto.includes("obj-" + o.id));
-L(sinSonido.length === 0,
-  sinSonido.length ? `sin sonido propio: ${sinSonido.map(o => o.id).join(", ")}`
-                   : `los ${propios.length} objetos tienen sonido propio`);
-
-// Y que no haya dos objetos compartiendo archivo: si dos suenan igual, el
-// sonido deja de decir cual se ha abierto, que era el motivo de hacerlos.
-const archivos = propios.map(o => "obj-" + o.id);
-L(new Set(archivos).size === archivos.length, "ninguno comparte archivo con otro");
-
-// Todos al mismo pico. Que un objeto suene mas fuerte que otro es empujar al
-// jugador hacia unos items y no hacia otros.
-const gen = fs.readFileSync(path.join(RAIZ, "tools/generar_sonidos.py"), "utf8");
-L(/PICO_OBJETO\s*=\s*-18\.0/.test(gen), "y todos salen al mismo pico");
-
-// Si a uno le faltara el sonido, suena el generico en vez de dejar un hueco.
-L(/respaldo: "objeto"/.test(fs.readFileSync(path.join(RAIZ, "src/engine/motor.js"), "utf8")),
-  "y si faltara alguno, suena el genérico");
+console.log("\nTambién suenan los objetos que sólo se leen");
+// Estaba solo en la rama de los objetos que presentan su historia antes de
+// preguntar, asi que los ocho que solo se leen (diarios, ventana, muestras,
+// pertenencias, capsulas, mesa) se abrian en silencio: se pulsaba una cosa y
+// no respondia nada.
+const motorTxt = fs.readFileSync(path.join(RAIZ, "src/engine/motor.js"), "utf8");
+const abrir = motorTxt.slice(motorTxt.indexOf("function abrirContenido"),
+                             motorTxt.indexOf("function abrirContenido") + 1600);
+L(/sfx\.efecto\("obj-" \+ o\.id/.test(abrir),
+  "abrirContenido también dispara el sonido del objeto");
+const soloLeer = [];
+for (const s2 of Object.values(guion.salas))
+  for (const o of s2.objetos || []) if (o.accion === "leer") soloLeer.push(o.id);
+const sinSon = soloLeer.filter(id => !manifiesto.includes("obj-" + id));
+L(sinSon.length === 0,
+  sinSon.length ? `sin sonido: ${sinSon.join(", ")}` : `los ${soloLeer.length} de leer tienen el suyo`);
 
 console.log("\nEl motor");
 const motor = fs.readFileSync(path.join(RAIZ, "src/engine/motor.js"), "utf8");
 L(/sfx\.silencio\(true\)/.test(motor), "manda callar al entrar en los ítems");
 L(/sfx\.silencio\(false\)/.test(motor), "y lo levanta al volver al módulo");
-L(/sfx\.pisadas\(/.test(motor), "pisadas durante el recorrido");
+L(!/sfx\.pisadas\(/.test(motor), "el motor ya no dispara pisadas");
 L(/sfx\.efecto\("puerta"\)/.test(motor), "la compuerta al abrir la puerta");
 L(/sfx\.efecto\("obj-" \+ o\.id/.test(motor), "y el sonido propio de cada objeto");
 L(/sfx\.ajustar\(\{ volumen/.test(motor), "y sigue el control de volumen");

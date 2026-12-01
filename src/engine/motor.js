@@ -339,10 +339,6 @@ function viajarA(o, alLlegar) {
   //   2. Los fotogramas sueltos, si quedara alguno de la tuberia vieja.
   //   3. El acercamiento por CSS, que no necesita ningun archivo.
   if (p.video) {
-    // Las pisadas van aqui y no pegadas al video: el clip es mudo a proposito,
-    // para que el sonido respete el interruptor sin tener que recodificar
-    // treinta y ocho archivos el dia que se cambie de idea.
-    sfx.pisadas(1400);
     return esc.recorridoEnVideo(p.video, alLlegar, { fin: p.cerca });
   }
   if (p.pasos?.length) return esc.recorrido(p.pasos, p.x, p.y, 620, alLlegar);
@@ -401,11 +397,9 @@ function volverAlModulo(o, alFinal) {
     // se queda el jugador: hay que decirselo para que el relevo no parpadee.
     const n = puestosDeSala()?.puestos?.length || 1;
     const fin = puestosDeSala()?.fondos?.[(iPuesto() + 1) % n] || null;
-    sfx.pisadas(1400);
     esc.recorridoEnVideo(traslado, destino, { fin });
   };
   if (!vuelta || esc.sinMovimiento()) return seguir();
-  sfx.pisadas(1400 / VUELTA_MAS_RAPIDA);
   esc.recorridoEnVideo(vuelta, seguir,
                        { velocidad: VUELTA_MAS_RAPIDA, fin: fondoDePuesto() });
 }
@@ -543,6 +537,13 @@ function abrirContenido(o) {
   esc.imagen(cerca || salaActual().fondo || null);
   if (cerca) esc.luz("llegada", 0.5, 0.5); else esc.apagarLuz();
   document.body.classList.toggle("en-escena", !!cerca);
+  // El sonido del objeto suena tambien aqui. Estaba solo en la rama de los
+  // objetos que presentan su historia antes de preguntar, asi que los ocho que
+  // solo se leen (diarios, ventana, muestras, pertenencias, capsulas, mesa) se
+  // abrian en silencio: se pulsaba una cosa y no respondia.
+  sfx.silencio(false);
+  sfx.efecto("obj-" + o.id, { respaldo: "objeto" });
+
   // Esto NO lo locuta la voz del juego. Un diario, una ficha o un registro son
   // documentos que el jugador lee; no los esta diciendo la IA. Quien no pueda
   // leerlos los oye con su lector de pantalla, igual que la descripcion del

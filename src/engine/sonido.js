@@ -5,9 +5,9 @@
 // - Detras de una pantalla de items no suena nada. Donde se mide, no se
 //   decora: un ruido mientras alguien decide cuanto se parece a una frase es
 //   una variable que el estudio no controla.
-// - Ningun sonido es el unico canal. Todos acompañan algo que ya se ve: la
-//   pisada va con el recorrido, el aviso con el objeto abriendose, la
-//   compuerta con la puerta subiendo. Quien no los oiga no se pierde nada.
+// - Ningun sonido es el unico canal. Todos acompañan algo que ya se ve: el
+//   aviso con el objeto abriendose, la compuerta con la puerta subiendo.
+//   Quien no los oiga no se pierde nada.
 // - Siguen el interruptor de sonido que se elige en la puerta, el mismo que
 //   la musica. No se inventa un segundo interruptor para lo mismo.
 //
@@ -55,7 +55,7 @@ function existe(nombre) {
 }
 
 export function precargar() {
-  for (const n of ["paso1", "paso2", "objeto", "puerta"]) cargar(n);
+  for (const n of ["objeto", "puerta"]) cargar(n);
 }
 
 export function efecto(nombre, { volumen: v, respaldo } = {}) {
@@ -76,16 +76,11 @@ export function efecto(nombre, { volumen: v, respaldo } = {}) {
   } catch { return false; }
 }
 
-// Las pisadas del recorrido. Van repartidas a lo largo del clip, alternando
-// las dos muestras: con una sola repetida suena a metralleta, que es lo que
-// delata que es un archivo y no alguien andando.
+// Las pisadas se quitaron el 1 de diciembre. Jorge, al jugarlo: "son
+// repetitivas y no suman nada". Tenia razon y el motivo es de fondo: un paso
+// grabado se repite identico, y el oido lo caza a la segunda o tercera vez,
+// con lo que lo que deberia hacer el recorrido mas creible lo delata. Un
+// recorrido de camara sin pisadas se lee como una camara moviendose, que es
+// lo que es; con pisadas de archivo se lee como un bucle.
 //
-// Con movimiento reducido no hay recorrido, asi que tampoco pisadas: sonarian
-// sin que nada se moviera.
-export function pisadas(ms) {
-  if (callado || !quiereSonido() || sinMovimiento()) return;
-  const cada = 340;
-  const cuantas = Math.max(1, Math.round((ms - 120) / cada));
-  for (let i = 0; i < cuantas; i++)
-    setTimeout(() => efecto(i % 2 ? "paso2" : "paso1", { volumen: 0.85 }), 110 + i * cada);
-}
+// Los sonidos de los objetos se quedan: esos suenan una vez cada uno.

@@ -41,8 +41,6 @@ SALIDA = RAIZ / "assets" / "audio" / "efectos"
 # por recorrido y tiene que quedar debajo; la puerta pasa una vez por modulo y
 # es un acontecimiento.
 PICOS = {
-    "paso1":  -20.0,
-    "paso2":  -20.0,
     "objeto": -18.0,
     "puerta": -15.0,
 }
@@ -55,18 +53,10 @@ def env(caida):
     """Envolvente de percusion: ataque instantaneo y caida exponencial."""
     return f"volume='exp(-t*{caida})':eval=frame"
 
-# Pisada sobre plancha metalica: un golpe grave de la bota y encima el
-# repique agudo de la chapa. Dos variantes para que al encadenarlas no suene
-# a metralleta, que es lo que delata un solo archivo repetido.
-def pisada(agudo, grave, caida, dur=0.22):
-    return (
-        f"anoisesrc=d={dur}:c=pink:a=0.8[n];"
-        f"sine=f={grave}:d={dur}[s];"
-        f"[n]highpass=f=200,lowpass=f={agudo},{env(caida)}[na];"
-        f"[s]{env(caida * 1.5)}[sa];"
-        f"[na][sa]amix=inputs=2:weights=1 0.7"
-    )
-
+# Las pisadas se quitaron el 1 de diciembre. Un paso grabado se repite
+# identico y el oido lo caza a la segunda o tercera vez: lo que deberia hacer
+# el recorrido mas creible acababa delatandolo. Se deja escrito para que a
+# nadie le parezca un olvido.
 
 # --- un sonido por objeto, por familias ---
 #
@@ -161,11 +151,6 @@ OBJETOS = {
 }
 
 SONIDOS = {
-    # Las dos pisadas, con la derecha un pelo mas grave y mas lenta: nadie
-    # pisa dos veces exactamente igual.
-    "paso1": pisada(agudo=2800, grave=78, caida=24),
-    "paso2": pisada(agudo=2400, grave=68, caida=20),
-
     # Aviso de consola al tocar un objeto: dos tonos cortos, el segundo mas
     # agudo. Es el sonido de "recibido", no de alarma.
     "objeto": (
