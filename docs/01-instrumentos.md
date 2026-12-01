@@ -130,7 +130,8 @@ Decisiones de formato y por qué:
 - **`inverso` viaja con el ítem**, no en una tabla aparte. La corrección se deduce
   del banco.
 - **`tramos`** parte el BFI-2-S en tres grupos de diez dentro de la misma sala y la
-  misma escala, solo para el ritmo.
+  misma escala: reparte qué ítems le tocan a cada objeto y en qué orden. Lo que
+  no hace es decidir cuántos se ven a la vez (ver más abajo).
 - **`aclaracion`** solo la usa el UWES, cuyos puntos llevan etiqueta y precisión de
   frecuencia.
 - El `numero` conserva la numeración original del instrumento, que es la que usan
@@ -154,6 +155,61 @@ cliente es uso comercial y exige licenciar los tres por separado. Ver
 `docs/decisiones/2026-11-29-configuracion-por-despliegue.md`.
 
 Los tres se citan en la pantalla de créditos.
+
+
+## Una pregunta por pantalla (1 de diciembre de 2026)
+
+**En los tres instrumentos, cada ítem se presenta solo, con sus opciones, y se
+avanza con «Siguiente». En la ficha sociodemográfica, no.**
+
+Hasta ahora cada objeto entregaba su tramo entero: diez frases del BFI-2-S en
+una lista, con sus escalas una debajo de otra. Funcionaba, pero pedía leer,
+elegir y bajar diez veces antes de que pasara nada en el juego, y eso se parece
+más a rellenar un formulario que a jugar.
+
+La ficha del terminal se queda agrupada, y no por descuido. Ahí no hay preguntas
+con opciones: hay campos de un formulario (identificador, edad, estudios), y
+partirlos en siete pantallas de un campo cada una empeora la tarea en vez de
+mejorarla. Lo que decide en el código es si la sala tiene escala de respuesta,
+que es justo lo que separa un instrumento de un registro administrativo.
+
+Dos consecuencias que importan para el estudio:
+
+- **El orden no se toca.** El reparto por tramos sigue mandando qué ítems le
+  tocan a cada objeto y en qué orden salen. El participante elige en qué orden
+  abre los objetos, no en qué orden responde dentro de uno. El UWES obliga
+  además a respetar el orden original.
+- **La instrucción del instrumento se ve en todas las preguntas**, no solo en la
+  primera. En el cuestionario en papel encabeza la página y se tiene delante
+  mientras se responde; enseñarla una vez y quitarla dejaría las otras nueve sin
+  marco de respuesta, que no es la misma prueba.
+
+Y una que mejora el dato sin coste: el tiempo de respuesta pasa a medirse por
+ítem de verdad. Antes todos los de una pantalla compartían el instante de
+inicio, así que el tiempo del primero era el único interpretable.
+
+
+## El puente entre el objeto y sus preguntas (1 de diciembre de 2026)
+
+Al pulsar un objeto con preguntas, la IA describe lo que es y a continuación
+aparecía el banco de ítems. Entre una cosa y otra no había nada: la descripción
+no llevaba a ninguna parte y las preguntas salían porque sí.
+
+Ahora cada objeto con preguntas lleva un `puente`: una frase de quien juega, no
+de la nave, del tipo «Esto me recuerda a quién era yo». Enlaza el objeto con lo
+que viene.
+
+Tres restricciones sobre ese texto:
+
+- **No es del instrumento.** No lleva `origen: "instrumento"` porque no lo es, y
+  por eso mismo no puede sustituir ni reformular la instrucción del instrumento.
+- **No se narra.** No lleva campo `voz`, así que el generador de voz lo deja
+  fuera solo: la narración en voz alta es únicamente de la IA.
+- **No nombra el constructo.** Las seis frases hablan de recordar quién era uno,
+  en el mismo registro en las cuatro salas. Una frase que dijera «esto me hace
+  pensar en de qué soy capaz» justo antes de la escala de autoeficacia creativa
+  sería un cebo del constructo que la condición tradicional no tiene, y eso es
+  exactamente la clase de diferencia que este estudio existe para no tener.
 
 
 ## Dónde va la instrucción de cada instrumento (1 de diciembre de 2026)

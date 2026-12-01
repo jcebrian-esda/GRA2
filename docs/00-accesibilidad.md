@@ -87,6 +87,14 @@ entre salas es automático y la respuesta se da en reposo.
 
 - Instrucciones repetibles: siempre hay forma de volver a ver o escuchar la
   instrucción de la escala sin perder las respuestas.
+- **Una pregunta por pantalla** en los tres instrumentos (1 de diciembre de
+  2026). Reduce la carga de lectura y hace que el foco caiga siempre en el mismo
+  sitio, y con lector de pantalla evita recorrer diez `fieldset` para saber
+  cuántos quedan: el indicador de progreso dice «pregunta 4 de 10». La ficha
+  sociodemográfica sigue agrupada, porque ahí partir siete campos en siete
+  pantallas es más trabajo, no menos. Ver `docs/01-instrumentos.md`.
+- La instrucción del instrumento acompaña a **todas** las preguntas, no solo a la
+  primera, por el mismo motivo por el que en papel encabeza la página.
 - Las anclas de la escala están visibles junto a los ítems, no solo al principio
   del bloque. Con tres instrumentos y tres escalas distintas (5, 6 y 7 puntos),
   esto es crítico.
