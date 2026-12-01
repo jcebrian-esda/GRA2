@@ -12,21 +12,30 @@ instrumento con el que se puede recoger datos.
 
 ## 1. Lo que queda por tu parte
 
-### 1.1 La voz
+### 1.1 Elegir la voz
 
-Ejecutar `python3 tools/generar_voz.py --muestras`, escuchar las tres y elegir
-una. Con la elegida genero las 91 líneas. Decidido ya que la narración es sólo
-para la IA de a bordo, no para enunciados ni opciones, y que nace apagada: ver
-`00-accesibilidad.md`, que explica por qué no se puede detectar un lector de
-pantalla y por qué no hay que intentarlo.
+En tu Terminal, no aquí: `say` sólo existe en macOS y yo trabajo en un Linux
+dentro de tu máquina.
 
-### 1.2 Los logotipos de financiación
+```
+cd ~/GRATest && python3 tools/generar_voz.py --muestras
+```
 
-Están en `sites.google.com/unizar.es/gaepis/inicio`. Hay que bajarlos y
-comprobar la resolución; si son versiones de pantalla, pedir los originales.
-El texto de financiación ya está en Créditos.
+Te lista las voces en español que tenga instalado el Mac y hace una muestra de
+cada una en los tres perfiles: `ia_fuerte` (la IA en narrativa), `ia_suave` (la
+IA en momentos de menos presencia) y `limpia` (la que lee las descripciones de
+los módulos). Quedan en `data/audio/_muestras/`.
 
-### 1.3 Subir los commits pendientes
+Hay que elegir **dos**: una para la IA y otra para las descripciones. Pueden
+ser la misma, pero conviene que no lo sean: quien enciende la descripción y la
+narración a la vez oye dos cosas distintas y distinguirlas ayuda.
+
+Si falta `ffmpeg`, el guion lo dice: `brew install ffmpeg`.
+
+**Generar las 42 líneas va después de reescribir la narrativa** (2.3), o habrá
+que volver a generarlas. Elegir la voz se puede hacer ya.
+
+### 1.2 Subir los commits pendientes
 
 Los dos repositorios ya existen y Pages sirve el juego en
 `https://jcebrian-esda.github.io/GRA2/`. Lo que no puedo hacer yo es el push:
@@ -40,7 +49,7 @@ sh ~/GRATest/tools/subir.sh
 Eso sube el juego. El proyecto de Unity es otro repositorio
 (`jcebrian-esda/unity`) y se sube aparte desde esa carpeta.
 
-### 1.4 Borrar las filas de prueba
+### 1.3 Borrar las filas de prueba
 
 `PRUEBA-01` y `PRUEBA-02` siguen en las dos pestañas de la hoja.
 
@@ -92,9 +101,10 @@ Las imágenes han cambiado todas, así que conviene repetirla antes del piloto.
 
 ## 2bis. Lo que queda de antes
 
-- **Las 91 líneas de voz**, en cuanto haya voz elegida (1.1). Ojo: la narrativa
-  se reescribe, así que las voces se generan **después**, o habrá que
-  regenerarlas.
+- **Las 42 líneas de voz**, en cuanto haya voz elegida (1.1) y la narrativa
+  reescrita (2.3). En ese orden, o habrá que regenerarlas.
+- **Conectar la narración al motor.** El interruptor de ajustes existe y guarda
+  su estado, pero no hay nada que suene: no está construido.
 - **Cronometrar.** Ya no antes de construir, pero sí en cuanto haya experiencia
   completa. Todo lo de arriba suma minutos y nadie ha medido una partida
   entera.
@@ -125,7 +135,7 @@ estudio quiere hacer.
    regenerarla entera.
 4. Movimiento y sonido (2.2).
 5. Repetir la auditoría (2.5), prueba con VoiceOver y piloto cronometrado.
-6. Logotipos (1.2) y borrar las filas de prueba (1.4), en cualquier momento.
+6. Borrar las filas de prueba (1.3), en cualquier momento.
 
 ---
 
@@ -160,6 +170,14 @@ estudio quiere hacer.
   `aria-hidden`, así que quien escuchaba oía menos de lo que los demás leían.
 - `playwright` queda declarado como dependencia. No estaba, así que la
   auditoría de accesibilidad no era reproducible por nadie.
+- **El generador de voz locutaba justo lo que estaba prohibido locutar.**
+  Recorría el banco de ítems y hacía audio de cada enunciado y cada opción de
+  respuesta, que es lo que la decisión del 30 de noviembre prohíbe. Las "91
+  líneas" de esta lista eran eso; las de verdad son 42.
+- **La instrucción del instrumento se presentaba como dicha por la IA**, dentro
+  del marco rotulado "IA de a bordo". Estaba en la pantalla correcta y
+  atribuida al personaje equivocado. Ahora se pinta fuera de la consola.
+- Los logotipos de financiación quedan como están, por decisión de Jorge.
 - **El juego dice que es de ordenador.** `00-accesibilidad.md` afirmaba desde
   hacía tiempo que el acceso desde móvil "se detecta y se pide cambiar de
   dispositivo", y no se detectaba: no había una sola línea que lo hiciera. Ya
