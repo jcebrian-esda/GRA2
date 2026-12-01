@@ -54,22 +54,29 @@ El canon narrativo, en `04-narrativa.md`.
 
 En orden, porque cada uno depende del anterior:
 
-### 2.1 Una sola escena de Unity con los cuatro módulos
+### 2.1 Decidir qué pasa con los rótulos en móvil
 
-**La geometría y la luz están hechas** (`GRA2_Nave.cs`, menú
-`GRA2 > Nave > 1 Montar la nave entera`). Cuatro módulos de proa a popa, de
-z=0 a z=72, unidos por pasillos de dos celdas. Cada vano lleva marco y panel
-por separado, que es lo que permitirá animar la apertura sin modelar nada. Con
-la nave montada ya se ve, desde el módulo 1, el vano del 2 y la luz del 3 al
-fondo: eso es justo lo que cuatro escenas separadas no podían fingir.
+**Es tuya, no mía.** Los rótulos se dimensionan en `rem`, que es una medida
+absoluta, mientras que su posición es una fracción de la imagen. En un móvil de
+390 px cada rótulo ocupa una porción enorme del cuadro. Acortarlos a palabras
+clave arregló el escritorio del todo y bajó el móvil de nueve parejas que se
+pisaban a tres, pero esas tres son puntos que están de verdad juntos en la
+imagen y no se arreglan escribiendo menos.
 
-La escena nueva no toca `GRA2_Planos.cs`. El juego sigue sirviendo los renders
-de las cuatro escenas viejas hasta que esta tubería esté entera; el cambio se
-hace de golpe.
+Las tres salidas que veo, y lo que cuesta cada una:
 
-Lo que falta aquí: animar el panel de la puerta, colocar los objetos de cada
-módulo en la escena única, y volver a sacar los 85 encuadres desde ella.
-Ver `02-direccion-visual.md`.
+1. **Encoger la letra en pantallas estrechas.** Barato, pero baja de los 12 px
+   y eso es un problema de legibilidad, justo en el formato que el estudio
+   quiere defender.
+2. **Separar el punto del objeto al que señala.** Rompe lo único que hace que
+   pulsar sobre la imagen tenga sentido.
+3. **En pantallas estrechas, lista en vez de puntos sobre la imagen.** La lista
+   ya existe y es accesible. Pero entonces la condición gamificada se vive
+   distinta según el aparato, y eso es una diferencia que el estudio no mide y
+   podría confundir con el formato.
+
+Mientras no se decida, `tools/prueba-rotulos.mjs` lo deja como aviso con el
+motivo escrito, no como fallo: suspender ahí sólo enseñaría a ignorar el rojo.
 
 ### 2.2 Las posiciones del jugador
 
@@ -94,6 +101,17 @@ Pedido por Jorge: que ahí se entienda que la nave la tripulan también máquina
 pensantes. Sin figuras, que no las hay en el kit: un puesto de carga, una pieza
 de repuesto, un terminal con dos protocolos.
 
+### 2.6 Repetir la auditoría de accesibilidad
+
+No se ha podido: la descarga del navegador de `playwright` está bloqueada por
+red tanto en tu máquina como en mi entorno. Desde tu terminal:
+
+```
+cd ~/GRATest && npx playwright install chromium && node tools/auditoria.mjs
+```
+
+Las imágenes han cambiado todas, así que conviene repetirla antes del piloto.
+
 ---
 
 ## 2bis. Lo que queda de antes
@@ -104,6 +122,8 @@ de repuesto, un terminal con dos protocolos.
 - **Cronometrar.** Ya no antes de construir, pero sí en cuanto haya experiencia
   completa. Todo lo de arriba suma minutos y nadie ha medido una partida
   entera.
+
+---
 
 ---
 
@@ -123,14 +143,13 @@ estudio quiere hacer.
 
 ## 4. El orden que propongo
 
-1. Animar la puerta y colocar los objetos en la escena única (2.1), que es lo
-   que desbloquea volver a sacar los encuadres.
-2. Las posiciones del jugador (2.2), que se exportan en la misma pasada.
+1. Decidir lo de los rótulos en móvil (2.1), que es tuyo y bloquea el piloto.
+2. Las posiciones del jugador (2.2).
 3. La narrativa reescrita (2.4) y el objeto de cyborgs (2.5).
 4. La voz (1.1), **después** de la narrativa: generarla antes obliga a
    regenerarla entera.
 5. Movimiento y sonido (2.3).
-6. Prueba con VoiceOver, y piloto cronometrado con el juego ya terminado.
+6. Repetir la auditoría (2.6), prueba con VoiceOver y piloto cronometrado.
 7. Logotipos (1.2) y borrar las filas de prueba (1.4), en cualquier momento.
 
 ---
@@ -149,7 +168,23 @@ estudio quiere hacer.
   estaban iluminando un agujero. Girado sobre X, el tercio superior pasa de
   24,9 a 38,8 de luz media, casi igual que la imagen entera (42,3). 85 renders
   rehechos.
-- La nave entera en una escena, cerrada e iluminada (ver 2.1).
+- La nave entera en una escena, cerrada e iluminada.
+- **El juego ya se renderiza desde la nave entera.** La tubería nueva produce
+  los mismos nombres de archivo que la vieja y los mismos 19 puntos
+  interactuables, ni uno más ni uno menos, así que el juego no se entera del
+  cambio. Lo que cambia es que al mirar por un vano se ve el módulo siguiente,
+  porque está ahí. 94 imágenes, 7,3 MB.
+- **Las puertas se abren.** Dos hojas que se juntan en el centro y suben tres
+  metros hasta desaparecer sobre el techo. Tres fotogramas por puerta,
+  encuadrados desde el mismo sitio que su primer plano para que no haya salto,
+  y sin luz de viaje, porque la cámara no se mueve: se mueve la puerta. El
+  rótulo dice "Puerta cerrada", que es lo que hace que verla abrirse se lea
+  como consecuencia de haberla pulsado.
+- Rótulos en palabras clave, y el nombre accesible dice lo que se ve en cada
+  vista: en la lista la descripción estaba en pantalla pero marcada
+  `aria-hidden`, así que quien escuchaba oía menos de lo que los demás leían.
+- `playwright` queda declarado como dependencia. No estaba, así que la
+  auditoría de accesibilidad no era reproducible por nadie.
 
 ## Cerrado el 30 de noviembre
 

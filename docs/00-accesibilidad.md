@@ -616,3 +616,46 @@ para quien depende del texto es información falsa sobre lo único que tiene.
 
 Regla que se queda: **cuando cambie un objeto del plano, se revisa su texto en
 el guion.** Nadie lo habría notado mientras nadie dependiera del texto.
+
+---
+
+## Dos hallazgos del 1 de diciembre
+
+### El rótulo se mide en rem y se coloca en fracciones
+
+Los rótulos de los objetos se dimensionan en `rem`, que es una medida absoluta,
+mientras que su posición es una fracción de la imagen. En una pantalla ancha un
+rótulo ocupa una porción pequeña del cuadro; en un móvil de 390 px ocupa una
+porción enorme, y los rótulos se pisan unos a otros.
+
+Medido antes de tocar nada: nueve parejas solapadas a 390 px en las cuatro
+salas, dos a 1280 px. Acortarlos a palabras clave dejó el escritorio limpio y
+el móvil en tres.
+
+Esto no es cosmética. El estudio compara dos formatos de presentación, y si uno
+de los dos se degrada en móvil, parte de la diferencia que mida será del
+aparato y no del formato. Lo comprueba `tools/prueba-rotulos.mjs`, que lee el
+tamaño del propio CSS en vez de llevarlo escrito aparte.
+
+Las tres parejas que quedan a 390 px están pendientes de una decisión de diseño
+que no es técnica (ver `08-que-queda.md`, 2.1), así que ahí la prueba avisa y
+no suspende: suspender por algo que nadie va a arreglar hoy enseña a ignorar el
+rojo.
+
+### El nombre accesible dice lo que se ve, y eso corta por los dos lados
+
+La regla es que quien escucha oiga lo mismo que los demás leen. Se aplicó en
+una dirección y no en la otra.
+
+Sobre la imagen, el rótulo es sólo la etiqueta, así que el nombre accesible es
+sólo la etiqueta: decir más daría a quien usa lector de pantalla información
+que nadie tiene.
+
+En la vista de lista pasaba lo contrario y pasó desapercibido un tiempo: ahí la
+descripción **sí** está en pantalla, debajo de la etiqueta, pero iba marcada
+`aria-hidden` y no la sustituía nada. Quien veía leía dos líneas y quien
+escuchaba oía una. `nombreDe(o, enPantalla)` distingue ahora las dos vistas.
+
+La lección, para no repetirla: `aria-hidden` sobre algo visible sólo es
+correcto si otra cosa lo dice. Marcarlo y no sustituirlo es quitar información,
+no evitar duplicarla.
