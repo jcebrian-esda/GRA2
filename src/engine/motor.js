@@ -17,6 +17,7 @@ import * as alm from "./almacen.js";
 import * as ini from "./inicio.js";
 import * as esc from "./escena.js";
 import * as voz from "./voz.js";
+import * as sfx from "./sonido.js";
 
 let CFG, BANCO, GUION, PUNTOS, S;
 let tIni = {}, tOpcionales = 0;
@@ -252,6 +253,7 @@ function pintarApertura() {
 }
 
 function pintarSala() {
+  sfx.silencio(false);
   const s = salaActual();
   fondoDeSala();
   const listo = objetosCompletados(s);
@@ -336,7 +338,13 @@ function viajarA(o, alLlegar) {
   //   1. El clip de 30 fps renderizado en Unity desde donde esta plantado.
   //   2. Los fotogramas sueltos, si quedara alguno de la tuberia vieja.
   //   3. El acercamiento por CSS, que no necesita ningun archivo.
-  if (p.video) return esc.recorridoEnVideo(p.video, alLlegar);
+  if (p.video) {
+    // Las pisadas van aqui y no pegadas al video: el clip es mudo a proposito,
+    // para que el sonido respete el interruptor sin tener que recodificar
+    // treinta y ocho archivos el dia que se cambie de idea.
+    sfx.pisadas(900);
+    return esc.recorridoEnVideo(p.video, alLlegar);
+  }
   if (p.pasos?.length) return esc.recorrido(p.pasos, p.x, p.y, 620, alLlegar);
   esc.viajar(p.x, p.y);
   setTimeout(alLlegar, 620);
@@ -351,6 +359,7 @@ function viajarA(o, alLlegar) {
 function abrirPuertaY(o, alSeguir) {
   const p = puntosDeSala()?.[o.id];
   if (!p?.abre?.length || esc.sinMovimiento()) return alSeguir();
+  sfx.efecto("puerta");
   esc.secuencia(p.abre, 540, alSeguir);
 }
 
@@ -397,6 +406,8 @@ function pintarPantallaItems() {
     // objeto y nada dentro salvo dos botones se ve hueco, y la consola es
     // para lo que se responde, no para lo que se lee.
     dentro.push(v.dialogoIA([o.intro]));
+    sfx.silencio(false);
+    sfx.efecto("objeto");
     voz.decir(o.intro);
     dentro.push(v.botones([{
       texto: "Responder preguntas", primario: true,
@@ -412,6 +423,7 @@ function pintarPantallaItems() {
 
   // Detras de una pantalla de items no suena nada. Donde se mide, no se decora.
   voz.callar();
+  sfx.silencio(true);
 
   // Pantalla de preguntas: las instrucciones van aqui, pegadas a los items,
   // que es donde estan en el formulario en papel. Ver docs/01-instrumentos.md.
@@ -710,6 +722,7 @@ function ajustes() {
     // nadie: movias el mando y no pasaba nada.
     const vol = Number(document.getElementById("aj-volumen").value) / 100;
     voz.ajustar({ audio: a, volumen: vol });
+    sfx.ajustar({ volumen: vol });
     document.documentElement.dataset.texto = t;
     document.documentElement.dataset.contraste = c ? "alto" : "normal";
     ini.fondo(CFG, m);
@@ -750,6 +763,7 @@ function ajustes() {
   // no falla ni avisa, simplemente no suena. El texto sigue en pantalla.
   await voz.cargar();
   voz.firmar(textosLocutables());
+  sfx.precargar();
 
   const pid = idParticipante(CFG);
   S = alm.recuperar() || alm.nuevaSesion(pid);

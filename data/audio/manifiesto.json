@@ -49,46 +49,6 @@
     "perfil": "ia_fuerte",
     "firma": "27a645fc55dd"
   },
-  "co-diario_1": {
-    "archivo": "data/audio/ia_suave/co-diario_1.mp3",
-    "perfil": "ia_suave",
-    "firma": "2cda4bd5b03c"
-  },
-  "co-mesa_1": {
-    "archivo": "data/audio/ia_suave/co-mesa_1.mp3",
-    "perfil": "ia_suave",
-    "firma": "eaeefa891d13"
-  },
-  "co-diario_2": {
-    "archivo": "data/audio/ia_suave/co-diario_2.mp3",
-    "perfil": "ia_suave",
-    "firma": "8bbff00cc9d0"
-  },
-  "co-ventana_2": {
-    "archivo": "data/audio/ia_suave/co-ventana_2.mp3",
-    "perfil": "ia_suave",
-    "firma": "09d9175dc6f3"
-  },
-  "co-diario_3": {
-    "archivo": "data/audio/ia_suave/co-diario_3.mp3",
-    "perfil": "ia_suave",
-    "firma": "97781f0f8ed9"
-  },
-  "co-capsulas_4": {
-    "archivo": "data/audio/ia_suave/co-capsulas_4.mp3",
-    "perfil": "ia_suave",
-    "firma": "6c0a557d8e21"
-  },
-  "co-muestras_3": {
-    "archivo": "data/audio/ia_suave/co-muestras_3.mp3",
-    "perfil": "ia_suave",
-    "firma": "8969305b6640"
-  },
-  "co-pertenencias_4": {
-    "archivo": "data/audio/ia_suave/co-pertenencias_4.mp3",
-    "perfil": "ia_suave",
-    "firma": "a5726cdb22a3"
-  },
   "s1_01": {
     "archivo": "data/audio/ia_fuerte/s1_01.mp3",
     "perfil": "ia_fuerte",

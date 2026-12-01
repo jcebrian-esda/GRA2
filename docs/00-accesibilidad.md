@@ -703,6 +703,50 @@ el guion.** Nadie lo habría notado mientras nadie dependiera del texto.
 
 ---
 
+## Los efectos de sonido (1 de diciembre)
+
+Pisadas durante el recorrido, un aviso de consola al abrir un objeto y el
+servomotor de la compuerta. Tres reglas, las mismas de siempre:
+
+- **Detrás de una pantalla de ítems no suena nada.** Donde se mide, no se
+  decora. Un ruido mientras alguien decide cuánto se parece a una frase es una
+  variable que el estudio no controla, y afectaría sólo a la condición
+  gamificada.
+- **Ningún sonido es el único canal.** Todos acompañan algo que ya se ve: la
+  pisada va con el recorrido, el aviso con el objeto abriéndose, la compuerta
+  con la puerta subiendo. Quien no los oiga no se pierde información.
+- **Siguen el interruptor de sonido que se elige en la puerta**, el mismo que
+  la música. No se inventa un segundo interruptor para lo mismo.
+
+Están **sintetizados**, no descargados, y eso no es un atajo:
+
+- Lo descargado obliga a atribuir, a revisar condiciones y a confiar en que el
+  repositorio de origen siga ahí dentro de dos años. Esto se regenera desde
+  `tools/generar_sonidos.py`.
+- Este documento pide que el estímulo sea idéntico para todos los
+  participantes. Un archivo generado una vez y servido como archivo lo cumple
+  sin depender del sistema de nadie.
+- Son sonidos de nave: pisadas sobre metal, servomotores y avisos de consola.
+  Eso es ruido filtrado y tonos, que es justo lo que ffmpeg sabe hacer.
+
+Dos decisiones de nivelado que se tomaron midiendo:
+
+**Por pico, no por sonoridad media.** `loudnorm` mide sonoridad integrada, y
+en un golpe de 0,26 segundos casi todo es la cola muda, que arrastra la media
+hacia abajo. Normalizados "igual" los cuatro, la puerta salía entre 9 y 15 dB
+por encima de las pisadas.
+
+**Y con picos distintos a propósito:** la pisada a -20 dBFS, el aviso a -18 y
+la compuerta a -15. Una pisada suena dos o tres veces por recorrido y tiene
+que quedar debajo; la compuerta pasa una vez por módulo y es un
+acontecimiento.
+
+El clip del recorrido va **mudo**, y las pisadas se disparan aparte. Si el
+sonido fuese dentro del vídeo, apagarlo obligaría a recodificar los treinta y
+ocho archivos.
+
+---
+
 ## La apertura por bloques y la pantalla del resultado (1 de diciembre)
 
 Dos cambios pedidos por Jorge el 1 de diciembre por la tarde, con sus límites.
