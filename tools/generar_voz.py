@@ -48,17 +48,31 @@ VOZ_IA = None
 VOZ_ACCESIBILIDAD = None
 VELOCIDAD = 175          # palabras por minuto
 
+# Los tres perfiles terminan igual, normalizados al mismo volumen.
+#
+# Antes no: "limpia" se normalizaba y los dos de la IA llevaban una ganancia
+# fija (volume=1.6 y 1.2). Medido sobre las muestras, eso dejaba la voz de la
+# IA entre 14 y 20 dB por debajo de la de las descripciones, y la diferencia
+# cambiaba ademas segun la voz: con Grandpa el perfil ia_fuerte salia 6 dB mas
+# bajo que con Monica. Dos consecuencias malas: quien encienda narracion y
+# descripcion oye dos volumenes distintos y tiene que ir tocando el control,
+# y al elegir voz se juzgaria mas alta como mejor, que es un sesgo del
+# procesado y no de la voz.
+NORMALIZA = "loudnorm=I=-18:TP=-2:LRA=9"
+
 PERFILES = {
     "ia_fuerte": ("highpass=f=220,lowpass=f=5200,"
                   "chorus=0.6:0.9:50|60:0.4|0.32:0.25|0.4:2|1.3,"
                   "aphaser=type=t:speed=1.2:decay=0.35,"
                   "acompressor=threshold=-18dB:ratio=4,"
-                  "aecho=0.8:0.85:28:0.22,volume=1.6"),
+                  "aecho=0.8:0.85:28:0.22,"
+                  + NORMALIZA),
     "ia_suave":  ("highpass=f=180,lowpass=f=6800,"
                   "chorus=0.7:0.9:45:0.25:0.3:1.6,"
-                  "acompressor=threshold=-16dB:ratio=3,volume=1.2"),
+                  "acompressor=threshold=-16dB:ratio=3,"
+                  + NORMALIZA),
     "limpia":    ("highpass=f=85,acompressor=threshold=-18dB:ratio=2.5,"
-                  "loudnorm=I=-18:TP=-2:LRA=9"),
+                  + NORMALIZA),
 }
 
 # La frase de muestra lleva tildes a proposito: sin ellas una voz en espanol
