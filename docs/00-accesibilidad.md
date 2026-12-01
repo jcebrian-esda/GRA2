@@ -566,12 +566,46 @@ detrás, eso no se hace.
 
 Lo que sí se puede hacer, y es lo que corresponde:
 
-- **La narración nace apagada.** Quien la necesita la enciende; quien ya tiene
-  un lector de pantalla no se la encuentra puesta.
+- **No nace apagada: se pregunta en la puerta.** Corregido el 1 de diciembre,
+  a propuesta de Jorge. Ver abajo.
 - **El interruptor dice para quién es.** No "Leer en voz alta" a secas, sino
   algo que deje claro que no hace falta si ya se usa un lector de pantalla.
 - **Nunca es el único canal.** Todo lo que diga la voz está en el DOM como
   texto, así que el lector de pantalla llega a lo mismo por su cuenta.
+
+### Por qué no nace apagada (1 de diciembre)
+
+La versión anterior de este documento decía que la narración nacía apagada, y
+el motivo era bueno: a quien usa lector de pantalla no se le puede soltar una
+segunda voz encima sin avisar, y menos obligarle a buscar el botón que la calla
+mientras las dos hablan.
+
+Jorge señaló lo que ese razonamiento no miraba: **apagada significa que casi
+nadie la oye**, porque casi nadie abre el panel de accesibilidad. Y entonces la
+narración no existe como parte de la experiencia, con lo que grabarla es
+trabajo tirado y, peor, la condición gamificada pierde un canal que se suponía
+que tenía.
+
+Las dos cosas se arreglan a la vez preguntándolo en la puerta, que es algo que
+el juego ya hacía por otro motivo: la primera pantalla pregunta si se entra con
+sonido o sin él, porque el navegador exige un gesto antes de dejar sonar nada.
+La narración sigue ahora esa elección. Eso cumple las tres condiciones que
+hacían falta:
+
+1. La elección es **explícita**, no un valor por defecto que nadie ve.
+2. Se toma **antes de que suene nada**, así que no hay emboscada posible.
+3. La pantalla **dice que el sonido incluye una voz** y avisa a quien use
+   lector de pantalla de que entre sin sonido, con ese botón justo al lado y no
+   escondido tras un menú.
+
+Se cambia en cualquier momento desde Accesibilidad, y al retomar una partida el
+panel refleja lo elegido en vez de sus valores de fábrica, que era otro fallo:
+quien apagase la voz y volviese al día siguiente veía el panel diciendo que
+estaba encendida mientras seguía callada.
+
+La elección queda registrada (`ajustes.sonidoInicial`), así que al analizar se
+sabrá qué proporción de participantes oyó la narración, que es mejor dato que
+"casi ninguno".
 
 Para quién es la narración entonces: baja visión sin lector de pantalla,
 dificultades de lectura, cansancio visual, o simple preferencia. No es un

@@ -12,8 +12,8 @@
 //   lector de pantalla lo lea.
 // - La flecha es decoracion y va aria-hidden: el nombre accesible del boton
 //   sigue siendo la palabra, porque un boton que se llame "→" no dice nada.
-// - Se puede llegar hasta la sala sin raton ni audio. La narracion nace
-//   apagada, asi que la mayoria recorrera esto en silencio.
+// - Se puede llegar hasta la sala sin raton ni audio. Quien entre sin sonido
+//   recorrera esto en silencio, y tiene que poder.
 //
 //   node tools/prueba-apertura.mjs
 

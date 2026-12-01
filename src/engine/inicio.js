@@ -38,6 +38,11 @@ export function pintarAviso({ onEntrar }) {
       v.el("p", { class: "distintivo", texto: "Antes de entrar" }),
       v.el("h1", { texto: "Este juego tiene sonido" }),
       v.el("p", { texto: "Puedes entrar con él o sin él. Se cambia cuando quieras, también a mitad de partida." }),
+      // Decir aqui que el sonido incluye la voz, y decirlo ANTES de que suene
+      // nada, es lo que permite que la narracion venga encendida sin emboscar
+      // a nadie: quien no la quiera tiene el otro boton al lado, no escondido
+      // detras de un menu que habria que buscar con dos voces hablando encima.
+      v.el("p", { texto: "Con sonido, una voz lee en alto lo que dice la inteligencia artificial de la nave. Si ya usas un lector de pantalla, entra sin sonido: si no, hablarían los dos a la vez. Nunca lee las preguntas ni las opciones de respuesta." }),
       v.el("p", { texto: "El juego tiene además opciones de accesibilidad: tamaño del texto, contraste alto, movimiento reducido y narración en voz alta. Están en Accesibilidad, en el menú, y se pueden tocar en cualquier momento sin perder lo respondido." }),
       v.el("div", { class: "acciones" }, [
         v.el("button", { type: "button", class: "btn btn-primario",

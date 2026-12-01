@@ -178,9 +178,9 @@ function entrarEnLaNave() {
 //   bloque aparece entero; lo que se escalona son los bloques.
 // - No avanza solo pasado un tiempo. Quien lee despacio no tiene que correr, y
 //   quien ya lo ha leido no tiene que esperar.
-// - No espera a que acabe el audio para dejar avanzar. La narracion nace
-//   apagada, asi que la mayoria no oira nada; y quien la tenga encendida
-//   mandara sobre ella y no al reves. Avanzar corta la linea en curso.
+// - No espera a que acabe el audio para dejar avanzar. Quien entro sin sonido
+//   no oira nada, y quien entro con el manda sobre la voz y no al reves.
+//   Avanzar corta la linea en curso.
 let bloqueApertura = 0;
 
 function pintarApertura() {
@@ -585,8 +585,21 @@ function aviso() {
     onEntrar: conSonido => {
       esc.gestoHecho();
       esc.sonido(conSonido);
-      S.ajustes = { ...S.ajustes, sonidoInicial: conSonido };
+      // La narracion sigue a lo que se ha elegido en la puerta.
+      //
+      // Nacia apagada, y el motivo era bueno: a quien usa lector de pantalla
+      // no se le puede soltar una segunda voz encima sin avisar. Pero apagada
+      // significa que casi nadie la oye, porque casi nadie abre el panel de
+      // accesibilidad, y entonces la narracion no existe como parte de la
+      // experiencia. Las dos cosas se arreglan preguntandolo en la puerta, que
+      // es lo que esta pantalla ya hacia: la eleccion es explicita, se toma
+      // antes de que suene nada, dice que el sonido incluye la voz, y el boton
+      // de entrar sin sonido esta al lado y no escondido en un menu.
+      S.ajustes = { ...S.ajustes, sonidoInicial: conSonido, audio: conSonido };
       alm.guardar(S);
+      const cb = document.getElementById("aj-audio");
+      if (cb) cb.checked = conSonido;
+      voz.ajustar({ audio: conSonido, volumen: (S.ajustes.volumen ?? 0.8) });
       fase = "inicio";
       pintar();
     }
@@ -647,6 +660,18 @@ function ajustes() {
     // al siguiente: quien lo activa es porque lo necesita ahora.
     if (fase === "sala" && !objetoActivo) { describiendo = desc; pintar(); }
   };
+  // Al retomar una partida, los controles tienen que enseñar lo que se eligio,
+  // no sus valores de fabrica: si alguien apago la voz y vuelve al dia
+  // siguiente, el panel diria que esta encendida y la voz seguiria callada.
+  const g = S.ajustes || {};
+  if (g.texto) document.getElementById("aj-texto").value = g.texto;
+  document.getElementById("aj-contraste").checked = !!g.contraste;
+  document.getElementById("aj-movimiento").checked = !!g.movimiento;
+  document.getElementById("aj-audio").checked = !!g.audio;
+  document.getElementById("aj-descripcion").checked = !!g.descripcion;
+  if (g.volumen != null) document.getElementById("aj-volumen").value = Math.round(g.volumen * 100);
+  voz.ajustar({ audio: !!g.audio, volumen: g.volumen ?? 0.8 });
+
   for (const id of ["aj-texto", "aj-contraste", "aj-movimiento", "aj-audio", "aj-volumen", "aj-descripcion"])
     document.getElementById(id).addEventListener("change", aplica);
   if (matchMedia("(prefers-reduced-motion: reduce)").matches)

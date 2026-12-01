@@ -2,9 +2,10 @@
 //
 // Reglas, todas con motivo (ver docs/00-accesibilidad.md):
 //
-// - Nace apagada. No se puede saber desde una página si hay un lector de
+// - No se detecta nada. No se puede saber desde una página si hay un lector de
 //   pantalla activo, y los intentos que existen son huellas digitales
-//   encubiertas. Así que no se detecta nada: quien la quiere, la enciende.
+//   encubiertas. Se pregunta en la puerta, antes de que suene nada, y la
+//   narración sigue esa elección.
 // - Nunca es el único canal. Todo lo que dice está en el DOM como texto, así
 //   que esto no informa de nada, sólo lo dice en voz alta.
 // - Sólo habla la IA. Ni enunciados de ítems, ni opciones, ni instrucciones de

@@ -78,6 +78,24 @@ voz2.ajustar({ audio: true });
 L(voz2.decir({ id: "ap01", texto: TEXTO }) === false, "no suena");
 L(true, "y no ha lanzado excepción al cargar");
 
+console.log("\nLa elección se toma en la puerta");
+const inicio = fs.readFileSync(path.join(RAIZ, "src/engine/inicio.js"), "utf8");
+const html = fs.readFileSync(path.join(RAIZ, "index.html"), "utf8");
+const motorTxt = fs.readFileSync(path.join(RAIZ, "src/engine/motor.js"), "utf8");
+// Nacia apagada, y casi nadie abre el panel de accesibilidad, asi que la
+// narracion no existia para casi nadie. Ahora sigue a lo elegido en la
+// pantalla de sonido. Eso solo es legitimo si ahi se dice que el sonido
+// incluye la voz, y se dice ANTES de que suene nada.
+L(/una voz lee en alto/.test(inicio), "el aviso dice que con sonido hay una voz");
+L(/lector de pantalla/.test(inicio), "y avisa a quien use lector de pantalla");
+L(/Entrar sin sonido/.test(inicio), "con el botón de entrar sin sonido al lado");
+L(/audio: conSonido/.test(motorTxt), "la narración sigue a esa elección");
+L(/Se enciende o se apaga con la elección de sonido/.test(html),
+  "y el panel de accesibilidad lo explica");
+// Y que al retomar una partida el panel enseñe lo elegido, no lo de fabrica.
+L(/aj-audio"\)\.checked = !!g\.audio/.test(motorTxt),
+  "al retomar, el panel refleja lo que se eligió");
+
 console.log("\nEl motor");
 const motor = fs.readFileSync(path.join(RAIZ, "src/engine/motor.js"), "utf8");
 const items = motor.slice(motor.indexOf("function pintarPantallaItems"),
