@@ -55,7 +55,9 @@ MANIFIESTO = SALIDA / "manifiesto.json"
 # sale el texto y lo lee su propio lector de pantalla, a su velocidad, con su
 # voz, pudiendo releerlo y sin solaparse con nada. Grabarlas seria darle una
 # version peor de lo que ya tiene.
-VOZ_IA = None
+# Elegida el 1 de diciembre de 2026 por Jorge. El nombre va exactamente como
+# lo imprime `say -v '?'`, parentesis incluidos: es lo que say espera.
+VOZ_IA = "Grandpa (Español (España))"
 VELOCIDAD = 175          # palabras por minuto
 
 # Los tres perfiles terminan igual, normalizados al mismo volumen.
@@ -245,6 +247,12 @@ def main():
     if not VOZ_IA:
         sys.exit("Falta elegir voz. Ejecuta --muestras, escuchalas, y escribe\n"
                  "VOZ_IA arriba con el nombre exacto que imprime `say -v '?'`.")
+    # Que la voz elegida este instalada en ESTE Mac. Si no, say falla linea a
+    # linea con un error poco claro despues de haber generado media tanda.
+    instaladas = [n for n, _ in voces_en_espanol()]
+    if VOZ_IA not in instaladas:
+        sys.exit(f"La voz {VOZ_IA!r} no esta instalada en este Mac.\n"
+                 "Instaladas en espanol:\n  " + "\n  ".join(instaladas))
 
     lineas = lineas_de_la_ia()
     manifiesto, nuevas = {}, 0

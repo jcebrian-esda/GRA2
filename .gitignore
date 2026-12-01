@@ -22,7 +22,14 @@ analysis/output/
 
 # Audio de narracion generado, que se puede rehacer. La musica del menu NO:
 # es un asset del juego y sin ella el inicio no suena.
-data/audio/*.mp3
+# El audio de la narracion SI entra en git, y a proposito: el juego se sirve
+# desde GitHub Pages, asi que un mp3 que no este en el repositorio no existe en
+# la web. Son 36 archivos de unos 60 KB. Distinto de los PNG de abajo, que son
+# intermedios y se convierten a WebP antes de servirse.
+#
+# Lo que no entra son las muestras de voz: medio centenar de clips de
+# candidatas que solo sirvieron para elegir una vez.
+data/audio/_muestras/
 data/audio/*.wav
 !assets/audio/
 
