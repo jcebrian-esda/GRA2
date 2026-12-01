@@ -421,14 +421,25 @@ function abrirPuertaY(o, alSeguir) {
 // pantalla de transito con su boton. Quien pide movimiento reducido lo pide
 // por mareo, y un travelling de cinco segundos es exactamente lo que no debe
 // recibir.
+// Mientras se cruza no se admite otro clic. Sin esto, la salida sigue en el
+// DOM detras del video y un segundo clic vuelve a entrar aqui: se encadenan
+// dos avances y el participante se salta un modulo entero, o sea un
+// instrumento completo. No es un problema de estetica, es un agujero en los
+// datos. Lo encontro la auditoria del 1 de diciembre, que al recorrer el juego
+// se salto la sala comun sin que nada fallara a la vista.
+let cruzando = false;
+
 function cruzarAlSiguiente(o) {
+  if (cruzando) return;
   const cruce = puestosDeSala()?.cruce;
   if (!cruce || esc.sinMovimiento()) return abrirPuertaY(o, avanzarSala);
+  cruzando = true;
   sfx.efecto("puerta");
   const siguiente = SALAS()[iSala + 1];
   const llegada = (siguiente?.plano && PUNTOS?.salas?.[siguiente.plano]?.fondos?.[0])
                   || siguiente?.fondo || null;
   esc.recorridoEnVideo(cruce, () => {
+    cruzando = false;
     dichoAlLlegar = siguiente?.transito || null;
     avanzarSala({ directo: true });
   }, { fin: llegada });

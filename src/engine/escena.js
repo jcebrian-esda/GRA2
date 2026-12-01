@@ -251,9 +251,11 @@ export function recorridoEnVideo(src, alTerminar, { velocidad = 1, fin = null } 
   // Pase lo que pase se sigue: un clip que no carga no puede dejar al
   // participante mirando una pantalla quieta sin forma de continuar.
   let hecho = false;
+  let red = null;
   const acabar = () => {
     if (hecho) return;
     hecho = true;
+    if (red) { clearTimeout(red); red = null; }
     // El relevo, en este orden: primero se pone debajo la imagen en la que
     // termina el clip, y solo despues se quita el video. Al reves se veia un
     // parpadeo, porque entre quitar el video y tener la imagen cargada hay un
@@ -272,7 +274,21 @@ export function recorridoEnVideo(src, alTerminar, { velocidad = 1, fin = null } 
   v.addEventListener("error", acabar, { once: true });
   // Red de seguridad: si el navegador no dispara "ended" (pasa), el recorrido
   // no puede quedarse colgado para siempre.
-  setTimeout(acabar, 4000);
+  //
+  // Pero la red tiene que ser mas larga que el clip, y antes eran cuatro
+  // segundos fijos, medidos cuando el clip mas largo duraba 1,4. El cruce
+  // entre salas dura casi ocho, asi que la red saltaba a mitad de camino y
+  // cortaba el plano: exactamente el salto que el cruce venia a quitar.
+  //
+  // Se arranca con un valor prudente y, en cuanto el navegador dice cuanto
+  // dura el clip, se ajusta a su duracion con margen.
+  const margen = 1500;
+  red = setTimeout(acabar, 6000);
+  v.addEventListener("loadedmetadata", () => {
+    if (hecho || !isFinite(v.duration) || v.duration <= 0) return;
+    clearTimeout(red);
+    red = setTimeout(acabar, (v.duration * 1000) / (velocidad || 1) + margen);
+  }, { once: true });
   capa.append(v);
   // La vuelta se reproduce algo mas deprisa que la ida: uno se acerca a mirar
   // algo despacio y se retira de un paso. Ademas recorta medio segundo por

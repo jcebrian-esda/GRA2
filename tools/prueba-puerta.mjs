@@ -86,7 +86,20 @@ L(!/texto:\s*"Entrar"/.test(cruzar), "sin boton Entrar en el cruce");
 L(/esc\.secuencia\(\s*p\.abre/.test(motor), "reproduce p.abre con esc.secuencia");
 L(/precargar\(\s*q\?\.abre\s*\)/.test(motor), "precarga los fotogramas de apertura");
 
+// Dos cosas que rompieron el cruce sin que nada fallara a la vista, y que
+// solo se vieron recorriendo el juego entero.
+console.log("\nEl cruce no se corta ni se puede encadenar");
+L(/let cruzando = false/.test(motor) && /if \(cruzando\) return/.test(motor),
+  "un segundo clic en la salida durante el cruce no hace nada");
+L(/cruzando = false/.test(motor.slice(motor.indexOf("recorridoEnVideo(cruce"))),
+  "y se vuelve a admitir cuando el cruce termina");
+
 const escena = fs.readFileSync(path.join(RAIZ, "src/engine/escena.js"), "utf8");
+// La red de seguridad eran 4000 ms fijos, medidos cuando el clip mas largo
+// duraba 1,4 s. El cruce dura casi ocho: la red saltaba a mitad de camino.
+L(!/setTimeout\(acabar, 4000\)/.test(escena), "la red de seguridad ya no son 4 s fijos");
+L(/loadedmetadata/.test(escena) && /v\.duration/.test(escena),
+  "se ajusta a la duracion real del clip");
 L(/export function secuencia/.test(escena), "escena.js exporta secuencia");
 // La apertura no es un desplazamiento: barrer la luz de viaje aqui mentiria.
 const cuerpo = escena.slice(escena.indexOf("export function secuencia"),
