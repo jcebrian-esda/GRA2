@@ -257,7 +257,7 @@
       "objetos": [
         {
           "id": "terminal",
-          "etiqueta": "Terminal de registro",
+          "etiqueta": "Terminal",
           "accion": "items",
           "descripcion": "Siete campos de su expediente",
           "intro": {
@@ -269,7 +269,7 @@
         },
         {
           "id": "diario1",
-          "etiqueta": "Terminal de registro de a bordo",
+          "etiqueta": "Registro",
           "accion": "leer",
           "descripcion": "Consultar el registro de la nave",
           "contenido": "diario_1",
@@ -277,7 +277,7 @@
         },
         {
           "id": "mesa1",
-          "etiqueta": "Mesa de instrumentos",
+          "etiqueta": "Instrumental",
           "accion": "leer",
           "descripcion": "Superficie de trabajo del módulo",
           "contenido": "mesa_1",
@@ -333,7 +333,7 @@
       "objetos": [
         {
           "id": "taza",
-          "etiqueta": "Taza con un nombre borrado",
+          "etiqueta": "Taza",
           "accion": "items",
           "descripcion": "Diez preguntas",
           "intro": {
@@ -349,7 +349,7 @@
         },
         {
           "id": "maqueta",
-          "etiqueta": "Maqueta de sonda",
+          "etiqueta": "Maqueta",
           "accion": "items",
           "descripcion": "Diez preguntas",
           "intro": {
@@ -365,7 +365,7 @@
         },
         {
           "id": "arcon",
-          "etiqueta": "Arcón personal",
+          "etiqueta": "Arcón",
           "accion": "items",
           "descripcion": "Diez preguntas",
           "intro": {
@@ -381,7 +381,7 @@
         },
         {
           "id": "diario2",
-          "etiqueta": "Terminal de registro de a bordo",
+          "etiqueta": "Registro",
           "accion": "leer",
           "descripcion": "Otra entrada del registro",
           "contenido": "diario_2",
@@ -389,7 +389,7 @@
         },
         {
           "id": "ventana2",
-          "etiqueta": "Ventana de observación",
+          "etiqueta": "Ventana",
           "accion": "leer",
           "descripcion": "Mirar al exterior",
           "contenido": "ventana_2",
@@ -450,7 +450,7 @@
       "objetos": [
         {
           "id": "banco",
-          "etiqueta": "Banco de trabajo",
+          "etiqueta": "Banco",
           "accion": "items",
           "descripcion": "Ocho preguntas",
           "intro": {
@@ -467,7 +467,7 @@
         },
         {
           "id": "muestras",
-          "etiqueta": "Contenedor de muestras",
+          "etiqueta": "Muestras",
           "accion": "leer",
           "descripcion": "Lo que se trajo de la Tierra",
           "contenido": "muestras_3",
@@ -475,7 +475,7 @@
         },
         {
           "id": "diario3",
-          "etiqueta": "Terminal de registro de a bordo",
+          "etiqueta": "Registro",
           "accion": "leer",
           "descripcion": "La última entrada del registro",
           "contenido": "diario_3",
@@ -528,7 +528,7 @@
       "objetos": [
         {
           "id": "taquilla",
-          "etiqueta": "Taquilla personal",
+          "etiqueta": "Taquilla",
           "accion": "items",
           "descripcion": "Nueve preguntas",
           "intro": {
@@ -550,7 +550,7 @@
         },
         {
           "id": "registro_turnos",
-          "etiqueta": "Registro de turnos",
+          "etiqueta": "Turnos",
           "accion": "items",
           "descripcion": "Ocho preguntas",
           "intro": {
@@ -562,7 +562,7 @@
         },
         {
           "id": "pertenencias",
-          "etiqueta": "Pertenencias sin reclamar",
+          "etiqueta": "Pertenencias",
           "accion": "leer",
           "descripcion": "Una caja metálica grande, cerrada",
           "contenido": "pertenencias_4",
@@ -570,7 +570,7 @@
         },
         {
           "id": "capsulas4",
-          "etiqueta": "Ventanilla de criogenización",
+          "etiqueta": "Cápsulas",
           "accion": "leer",
           "descripcion": "Ver las cápsulas desde el pasillo",
           "contenido": "capsulas_4",
@@ -578,7 +578,7 @@
         },
         {
           "id": "puerta4",
-          "etiqueta": "Terminal de salida",
+          "etiqueta": "Salida",
           "accion": "avanzar",
           "descripcion": "Finalizar la verificación"
         }

@@ -161,13 +161,17 @@ export function botones(lista) {
 
 // Nombre accesible de un objeto. Es el mismo se dibuje como lista o sobre el
 // plano, y es lo que oye quien no ve la imagen.
-// El nombre accesible dice lo mismo que el rotulo visible, ni mas ni menos:
-// la etiqueta y el estado. La descripcion salio del rotulo (no ayudaba a
-// decidir) y sale tambien de aqui, porque si no se ve, tampoco se oye: lo
-// contrario daria a quien usa lector de pantalla una informacion que nadie mas
-// tiene, y eso tambien es una asimetria.
-function nombreDe(o) {
+// El nombre accesible dice lo mismo que se ve, ni mas ni menos. Sobre la
+// imagen el rotulo es solo la etiqueta, asi que eso es lo que se oye: decir
+// mas daria a quien usa lector de pantalla una informacion que nadie tiene.
+//
+// En la lista pasa lo contrario y durante un tiempo paso desapercibido: ahi la
+// descripcion SI esta en pantalla, debajo de la etiqueta, pero iba marcada
+// aria-hidden y no la sustituia nadie. Resultado: el que veia leia dos lineas
+// y el que escuchaba oia una. Por eso "enPantalla".
+function nombreDe(o, enPantalla = false) {
   const partes = [o.etiqueta];
+  if (enPantalla && o.descripcion) partes.push(o.descripcion);
   if (o.hecho) partes.push("ya visitado");
   if (o.desactivado) partes.push("disponible al completar la verificación de este módulo");
   return partes.join(". ");
@@ -264,7 +268,7 @@ export function objetosDeSala(objetos, alElegir) {
     const b = el("button", {
       type: "button",
       class: (o.hecho ? "hecho " : "") + (o.accion === "items" ? "con-items" : ""),
-      "aria-label": nombreDe(o),
+      "aria-label": nombreDe(o, true),
       onclick: () => alElegir(o)
     }, [
       el("span", { class: "etiqueta", "aria-hidden": "true", texto: o.etiqueta }),

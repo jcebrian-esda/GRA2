@@ -89,7 +89,13 @@ ok($$(".punto").every(b => b.getAttribute("aria-label")), "cada objeto conserva 
 
 console.log("\n4. Al pulsar un objeto, se viaja hasta el");
 const escena = $("#escena");
-const destino = $$(".punto").find(b => (b.getAttribute("aria-label") || "").startsWith("Terminal de registro"));
+// Por el id del guion, no por la redaccion del rotulo: ver prueba-motor.
+const ETQ_TERMINAL = (() => {
+  const salas = Object.values(guion.salas);
+  for (const s of salas) for (const o of s.objetos || []) if (o.id === "terminal") return o.etiqueta;
+  throw new Error("no hay objeto terminal en el guion");
+})();
+const destino = $$(".punto").find(b => (b.getAttribute("aria-label") || "").startsWith(ETQ_TERMINAL));
 ok(destino, "el terminal de registro tiene su punto en el plano");
 destino.click();
 // Hay dos formas de viajar y las dos valen: con fotogramas renderizados por

@@ -41,6 +41,17 @@ const resolver = () => { for (const i of $$("fieldset.item input")) {
     if (i.type==="radio") { if(!document.querySelector(`input[name="${i.name}"]:checked`)) i.click(); }
     else { i.value="12"; i.dispatchEvent(new window.Event("input",{bubbles:true})); } } };
 const GU = JSON.parse(fs.readFileSync(path.join(RAIZ,"src/escenas/guion-es.json"),"utf8"));
+// El rotulo del objeto "terminal" del guion. Se lee del guion en vez de
+// escribirlo aqui: atar la prueba a la redaccion la rompe cada vez que se
+// cambia una palabra, que es justo lo que paso al acortarlos a palabras clave.
+const ETQ = (id) => {
+  for (const sa of Object.values(GU.salas))
+    for (const o of sa.objetos || []) if (o.id === id) return o.etiqueta;
+  throw new Error("no hay objeto " + id + " en el guion");
+};
+const TERMINAL = ETQ("terminal");
+const AVANZAN = [...new Set(Object.values(GU.salas)
+  .flatMap(sa => (sa.objetos || []).filter(o => o.accion === "avanzar").map(o => o.etiqueta)))];
 
 window.HTMLMediaElement.prototype.play=function(){return Promise.resolve()};
 window.HTMLMediaElement.prototype.load=function(){};
@@ -61,27 +72,27 @@ $(".btn-primario").click();
 ok($(SEL), "la sala 1 muestra sus objetos");
 ok($$(SEL).length === 4, `4 objetos (hay ${$$(SEL).length})`);
 ok(obj("Puerta").disabled, "la puerta esta bloqueada hasta completar la verificacion");
-ok(obj("Terminal de registro"), "el terminal de registro esta presente");
-const etq = obj("Terminal de registro").getAttribute("aria-label");
+ok(obj(TERMINAL), "el terminal de registro esta presente");
+const etq = obj(TERMINAL).getAttribute("aria-label");
 // El nombre accesible dice lo mismo que el rotulo visible, ni mas ni menos.
 // Antes arrastraba la descripcion ("Siete campos de su expediente"): no
 // ayudaba a decidir, se quito del rotulo, y si no se ve tampoco se oye, o
 // quien usa lector de pantalla tendria una informacion que nadie mas tiene.
-ok(etq.startsWith("Terminal de registro"), "el nombre accesible es la etiqueta: " + etq);
+ok(etq.startsWith(TERMINAL), "el nombre accesible es la etiqueta: " + etq);
 ok(!etq.includes("Siete campos"), "y no arrastra la descripcion que ya no se ve");
 
 console.log("\n2. Un objeto cuenta su historia y despues abre preguntas");
-obj("Terminal de registro").click();
+obj(TERMINAL).click();
 ok($$("fieldset.item").length === 0, "al abrirlo no hay items todavia");
 ok(!$(".consola-panel"), "ni panel de consola: lo que se lee no va en la consola");
 const aPreguntas = $$("button").find(x => /Responder preguntas/.test(x.textContent));
 ok(aPreguntas, "hay un boton para pasar a las preguntas");
 aPreguntas.click();
-ok($(".consola-panel")?.getAttribute("aria-label") === "Terminal de registro",
+ok($(".consola-panel")?.getAttribute("aria-label") === TERMINAL,
    "y entonces los items salen en el panel del objeto: " + $(".consola-panel")?.getAttribute("aria-label"));
 for (let i=0;i<4 && !$(SEL);i++){ resolver(); const b=$(".btn-primario"); if(b&&!b.disabled) b.click(); }
 ok($(SEL), "al terminar vuelve a la sala");
-ok(obj("Terminal de registro").classList.contains("hecho"), "el objeto queda marcado como hecho");
+ok(obj(TERMINAL).classList.contains("hecho"), "el objeto queda marcado como hecho");
 ok(!obj("Puerta").disabled, "la puerta ya esta habilitada");
 
 console.log("\n3. Transito entre salas");
@@ -127,8 +138,13 @@ resolver(); $(".btn-primario").click();
 ok(!obj("Puerta").disabled, "con los tres hechos, la puerta se abre");
 
 console.log("\n4. Contenido opcional conviviendo con objetos de preguntas");
-obj("Ventana de observación").click();
-ok($("h2")?.textContent === "Ventana de observación", "abre el contenido opcional");
+// El encabezado del contenido no es el rotulo del objeto: el rotulo es la
+// palabra clave que se ve en la imagen, y el titulo es el del texto que se
+// abre. Confundirlos ataba la prueba a que coincidieran por casualidad.
+const VENTANA = ETQ("ventana2");
+const TITULO_VENTANA = GU.contenidos_opcionales["ventana_2"].titulo;
+obj(VENTANA).click();
+ok($("h2")?.textContent === TITULO_VENTANA, "abre el contenido opcional: " + TITULO_VENTANA);
 $(".btn-primario").click();
 ok($(SEL), "vuelve a la sala");
 
@@ -138,7 +154,10 @@ while (g++ < 300) {
   if ($(SEL)) {
     const pend = $$(SEL).find(b=>b.classList.contains("con-items") && !b.classList.contains("hecho") && !b.disabled);
     if (pend) { pend.click(); continue; }
-    const pu = $$(SEL).find(b=>/Puerta|Terminal de salida/.test(b.getAttribute("aria-label")));
+    // Los objetos que hacen avanzar, segun el guion. Antes iban escritos aqui
+    // a mano ("Puerta|Terminal de salida") y al acortar los rotulos el ultimo
+    // dejo de encontrarse: el recorrido se paraba y la prueba culpaba al envio.
+    const pu = $$(SEL).find(b=>AVANZAN.some(e=>(b.getAttribute("aria-label")||"").startsWith(e)));
     if (pu && !pu.disabled) { pu.click(); if ($(".destino")) $(".btn-primario").click(); continue; }
     break;
   }
