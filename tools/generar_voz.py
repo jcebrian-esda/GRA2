@@ -55,9 +55,13 @@ MANIFIESTO = SALIDA / "manifiesto.json"
 # sale el texto y lo lee su propio lector de pantalla, a su velocidad, con su
 # voz, pudiendo releerlo y sin solaparse con nada. Grabarlas seria darle una
 # version peor de lo que ya tiene.
-# Elegida el 1 de diciembre de 2026 por Jorge. El nombre va exactamente como
-# lo imprime `say -v '?'`, parentesis incluidos: es lo que say espera.
-VOZ_IA = "Grandpa (Español (España))"
+# Elegida el 1 de diciembre de 2026 por Jorge, despues de probar Grandpa y
+# cambiarla al oirla: Grandpa acentua mal las palabras con tilde, y con 28
+# lineas eso no suena a personaje sintetico, suena a sintetizador malo. Monica
+# es la voz clasica de español de España, hecha para leer texto.
+#
+# El nombre va exactamente como lo imprime `say -v '?'`, parentesis incluidos.
+VOZ_IA = "Mónica (Español (España))"
 VELOCIDAD = 175          # palabras por minuto
 
 # Los tres perfiles terminan igual, normalizados al mismo volumen.
@@ -95,7 +99,10 @@ MODULACIONES = {
 }
 
 # Elegido tras comparar. Cambiar aquí y volver a generar con --todo --forzar.
-MODULACION = "leve"
+# Fuerte, elegido con Monica delante. Con Grandpa sonaba a exceso, pero lo que
+# sobraba era la suma: procesado pesado sobre una voz que ya acentuaba raro.
+# Con una voz clara debajo, el coro y el eco dan caracter sin deformar.
+MODULACION = "fuerte"
 NIVELES_IA = MODULACIONES[MODULACION]
 
 PERFILES = {
