@@ -99,6 +99,17 @@ L(!!$(SALA), "y termina en la sala");
 
 // El texto entra de una vez: si alguien metiera un efecto de maquina de
 // escribir, el primer bloque empezaria con menos texto del que acaba teniendo.
+console.log("\nSin cartel encima del plano");
+// La apertura es ya el juego, no una portada. Sin "en-escena", .principal
+// pintaba su columna oscura de 46rem en medio de la nave y se veia un cuadro
+// negro flotando con el titulo dentro.
+const motorApe = fs.readFileSync(path.join(RAIZ, "src/engine/motor.js"), "utf8");
+const ape = motorApe.slice(motorApe.indexOf("function pintarApertura"),
+                           motorApe.indexOf("function pintarSala"));
+L(/classList\.add\("en-escena"\)/.test(ape), "la apertura va a pantalla completa");
+L(/class: "visualmente-oculto", texto: "Verificación de tripulante"/.test(ape),
+  "y el título queda en el árbol sin verse, para no romper la estructura");
+
 console.log("\nSin efecto de máquina de escribir");
 L(textos[0] === apertura[0].texto, "el primer bloque aparece completo desde el principio");
 const motor = fs.readFileSync(path.join(RAIZ, "src/engine/motor.js"), "utf8");

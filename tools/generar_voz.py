@@ -72,15 +72,41 @@ VELOCIDAD = 175          # palabras por minuto
 # procesado y no de la voz.
 NORMALIZA = "loudnorm=I=-18:TP=-2:LRA=9"
 
+# Cuánto se procesa la voz de la IA. De menos a más:
+#
+#   nada    La voz tal cual, solo nivelada. Suena a quien se eligió.
+#   leve    Un apagado de agudos y compresión. Se nota "de altavoz" sin
+#           dejar de ser la misma voz.
+#   medio   Lo anterior más un coro ligero, que es lo que da el aire sintético
+#           sin deformar. Sin eco ni phaser.
+#   fuerte  Lo que había el 1 de diciembre: coro ancho, phaser, eco y banda
+#           estrecha. Es el que sonaba "muy diferente a lo que hay ahora".
+MODULACIONES = {
+    "nada":   NORMALIZA,
+    "leve":   "highpass=f=140,lowpass=f=7000,acompressor=threshold=-18dB:ratio=3," + NORMALIZA,
+    "medio":  ("highpass=f=170,lowpass=f=6200,"
+               "chorus=0.7:0.9:40:0.22:0.25:1.4,"
+               "acompressor=threshold=-18dB:ratio=3.5," + NORMALIZA),
+    "fuerte": ("highpass=f=220,lowpass=f=5200,"
+               "chorus=0.6:0.9:50|60:0.4|0.32:0.25|0.4:2|1.3,"
+               "aphaser=type=t:speed=1.2:decay=0.35,"
+               "acompressor=threshold=-18dB:ratio=4,"
+               "aecho=0.8:0.85:28:0.22," + NORMALIZA),
+}
+
+# Elegido tras comparar. Cambiar aquí y volver a generar con --todo --forzar.
+MODULACION = "leve"
+NIVELES_IA = MODULACIONES[MODULACION]
+
 PERFILES = {
-    "ia_fuerte": ("highpass=f=220,lowpass=f=5200,"
-                  "chorus=0.6:0.9:50|60:0.4|0.32:0.25|0.4:2|1.3,"
-                  "aphaser=type=t:speed=1.2:decay=0.35,"
-                  "acompressor=threshold=-18dB:ratio=4,"
-                  "aecho=0.8:0.85:28:0.22,"
-                  + NORMALIZA),
+    # El carácter sintético lo ponía tanto procesado que la voz dejaba de
+    # parecer la que se eligió. Jorge lo dijo al oírlo: "muy diferente a lo que
+    # hay ahora, modulada en exceso". Lo que más deformaba era el eco y el
+    # phaser; la banda estrecha (220-5200) hacía además que sonase a radio.
+    #
+    # Hay tres niveles para comparar con --perfiles. El que se usa es MODULACION.
+    "ia_fuerte": NIVELES_IA,
     "ia_suave":  ("highpass=f=180,lowpass=f=6800,"
-                  "chorus=0.7:0.9:45:0.25:0.3:1.6,"
                   "acompressor=threshold=-16dB:ratio=3,"
                   + NORMALIZA),
 }
@@ -161,6 +187,11 @@ def lineas_de_la_ia():
                 # que si es suya.
                 if nodo.get("origen") == "instrumento":
                     pass
+                elif ruta.startswith("/contenidos_opcionales/"):
+                    # Diarios, fichas y registros: documentos que el jugador
+                    # lee, no cosas que diga la IA. Quien no pueda leerlos los
+                    # oye con su lector de pantalla.
+                    fuera.append((ruta, nodo["voz"]))
                 elif nodo["voz"] in NO_LOCUTADAS:
                     fuera.append((ruta, nodo["voz"]))
                 elif nodo["voz"] not in PERFILES:
@@ -211,6 +242,8 @@ def firma(texto):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--muestras", action="store_true")
+    ap.add_argument("--perfiles", action="store_true",
+                    help="la voz elegida en los cuatro niveles de procesado")
     ap.add_argument("--todo", action="store_true")
     ap.add_argument("--forzar", action="store_true")
     args = ap.parse_args()
@@ -221,6 +254,24 @@ def main():
     if not shutil.which("ffmpeg"):
         sys.exit("Falta ffmpeg, que es lo que aplica el procesado de cada perfil.\n"
                  "Instalalo con:  brew install ffmpeg")
+
+    if args.perfiles:
+        if not VOZ_IA:
+            sys.exit("Falta elegir voz. Ejecuta --muestras primero.")
+        d = SALIDA / "_perfiles"
+        frase = ("Detecto una anomalía en la cámara de criogenización. "
+                 "Identifíquese, tripulante.")
+        print(f"La voz {VOZ_IA} en los cuatro niveles:")
+        for nombre, cadena in MODULACIONES.items():
+            PERFILES["_tmp"] = cadena
+            sintetizar(frase, VOZ_IA, "_tmp", d / f"{nombre}.mp3", forzar=True)
+            print(f"  {nombre}")
+        PERFILES.pop("_tmp", None)
+        print(f"\nEn {d}. Escuchalos en orden:")
+        print("  cd ~/GRATest/data/audio/_perfiles")
+        print("  for f in nada leve medio fuerte; do echo $f; afplay $f.mp3; done")
+        print(f"\nAhora mismo el juego usa: {MODULACION}")
+        return
 
     if args.muestras:
         voces = voces_en_espanol()

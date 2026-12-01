@@ -105,6 +105,11 @@ L(/aj-volumen/.test(motor) && /voz\.ajustar\(\{ audio: a, volumen: vol \}\)/.tes
   "lee el control de volumen, que antes no leía nadie");
 L(/voz\.decir\(lineas\[i\]\)/.test(motor), "dice el bloque de apertura que está a la vista");
 L(/voz\.decir\(s\.transito\)/.test(motor), "y la línea de cruzar la puerta");
+// Un diario no lo dice la IA: lo lee el jugador.
+const abrir = motor.slice(motor.indexOf("function abrirContenido"),
+                          motor.indexOf("function abrirContenido") + 1400);
+L(/voz\.callar\(\)/.test(abrir) && !/voz\.decir\(cont\)/.test(abrir),
+  "y calla al abrir un contenido opcional, que no lo dice ella");
 
 console.log(malas ? `\n${malas} fallos.` : "\nTodo correcto.");
 process.exit(malas ? 1 : 0);

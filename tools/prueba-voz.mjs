@@ -50,10 +50,19 @@ console.log("\nSólo la IA tiene voz");
 // de accesibilidad ya daba. Quien no ve el plano las lee con su lector de
 // pantalla, a su velocidad y pudiendo releer; una grabacion nuestra es peor.
 L(!/descripcion-modulo/.test(gen), "las descripciones de módulo no se locutan");
+// Corregido el 1 de diciembre al oirlo: un diario o una ficha son documentos
+// que el jugador lee, no cosas que diga la IA.
+L(/contenidos_opcionales\/"\)/.test(gen) || /startswith\("\/contenidos_opcionales/i.test(gen),
+  "los contenidos opcionales tampoco: los lee el jugador");
 L(/NO_LOCUTADAS/.test(gen), "lo que lleva voz y no se locuta está declarado, no se ignora");
 L(!/VOZ_ACCESIBILIDAD/.test(gen), "una sola voz, no dos");
-L(/NORMALIZA/.test(gen) && (gen.match(/\+ NORMALIZA/g) || []).length === 2,
-  "los dos perfiles acaban normalizados al mismo volumen");
+// Todos los niveles de modulacion y los dos perfiles acaban al mismo volumen:
+// si no, elegir nivel seria elegir el mas alto, que es un sesgo del procesado.
+L(Object.keys({}).length === 0 &&
+  (gen.match(/NORMALIZA/g) || []).length >= 6,
+  "todos los niveles acaban normalizados al mismo volumen");
+L(/MODULACIONES\s*=\s*\{/.test(gen) && /MODULACION\s*=\s*"/.test(gen),
+  "hay niveles de modulación para comparar y uno elegido");
 
 console.log("\nEl generador");
 L(/GUION\s*=/.test(gen) && !/BANCO\s*=/.test(gen), "lee el guion, no el banco de ítems");

@@ -30,6 +30,7 @@ analysis/output/
 # Lo que no entra son las muestras de voz: medio centenar de clips de
 # candidatas que solo sirvieron para elegir una vez.
 data/audio/_muestras/
+data/audio/_perfiles/
 data/audio/*.wav
 !assets/audio/
 

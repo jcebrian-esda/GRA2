@@ -185,6 +185,10 @@ let bloqueApertura = 0;
 
 function pintarApertura() {
   fondoDeSala();
+  // La apertura es ya el juego, no una portada: escena a pantalla completa y
+  // la banda encima. Sin esto, .principal pintaba su columna oscura de 46rem
+  // en medio del plano y se veia un cuadro negro flotando sobre la nave.
+  document.body.classList.add("en-escena");
   const lineas = sec("apertura").lineas;
   const i = Math.min(bloqueApertura, lineas.length - 1);
   const ultimo = i >= lineas.length - 1;
@@ -193,7 +197,10 @@ function pintarApertura() {
   v.contenido().append(
     // Dentro de la ficcion el encabezado es el procedimiento, no el nombre del
     // juego: la IA de a bordo no sabe que esto se llama VASSIP.
-    v.el("h1", { texto: "Verificación de tripulante" }),
+    // El titulo se mantiene en el arbol pero no a la vista: quita el cartel de
+    // encima del plano sin dejar la pantalla sin encabezado, que romperia la
+    // estructura de titulos que la auditoria comprueba.
+    v.el("h1", { class: "visualmente-oculto", texto: "Verificación de tripulante" }),
     v.banda([lineas[i]], "IA de a bordo",
       v.botones([{
         texto: ultimo ? "Continuar" : "Siguiente",
@@ -429,7 +436,12 @@ function abrirContenido(o) {
   esc.imagen(cerca || salaActual().fondo || null);
   if (cerca) esc.luz("llegada", 0.5, 0.5); else esc.apagarLuz();
   document.body.classList.toggle("en-escena", !!cerca);
-  voz.decir(cont);
+  // Esto NO lo locuta la voz del juego. Un diario, una ficha o un registro son
+  // documentos que el jugador lee; no los esta diciendo la IA. Quien no pueda
+  // leerlos los oye con su lector de pantalla, igual que la descripcion del
+  // modulo y por el mismo motivo. Se locuto por error el 1 de diciembre y lo
+  // corrigio Jorge al oirlo.
+  voz.callar();
   v.limpiar();
   v.contenido().append(
     v.consolaFlotante(cont.titulo, [
