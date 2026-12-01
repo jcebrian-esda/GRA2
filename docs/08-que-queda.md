@@ -1,6 +1,6 @@
 # Qué queda
 
-Estado a 30 de noviembre de 2026, por la tarde. Lista viva: cuando algo se
+Estado a 1 de diciembre de 2026, por la mañana. Lista viva: cuando algo se
 cierra, se borra de aquí y se escribe donde le toque.
 
 El juego se recorre entero a pantalla completa, con desplazamiento renderizado
@@ -26,16 +26,19 @@ Están en `sites.google.com/unizar.es/gaepis/inicio`. Hay que bajarlos y
 comprobar la resolución; si son versiones de pantalla, pedir los originales.
 El texto de financiación ya está en Créditos.
 
-### 1.3 Publicar en GitHub
+### 1.3 Subir los commits pendientes
 
-Repositorio público, ya sin nada que lo bloquee. Falta decidir cómo: instalar
-`gh` y entrar con tu cuenta, o crear el repositorio vacío y pasar la URL.
+Los dos repositorios ya existen y Pages sirve el juego en
+`https://jcebrian-esda.github.io/GRA2/`. Lo que no puedo hacer yo es el push:
+el entorno desde el que trabajo permite clonar y traer, no subir. Así que cada
+tanto hay que ejecutar, en tu terminal:
 
-Dos cosas que decidir al publicar: que el proyecto de Unity es **otro**
-repositorio (125 MB), y que si el juego se sirve con Pages, la URL del endpoint
-queda pública de hecho. En realidad ya lo está, porque cualquiera que abra las
-herramientas del navegador la ve, pero conviene pensar cómo filtrarías
-respuestas falsas antes de abrir la recogida.
+```
+sh ~/GRATest/tools/subir.sh
+```
+
+Eso sube el juego. El proyecto de Unity es otro repositorio
+(`jcebrian-esda/unity`) y se sube aparte desde esa carpeta.
 
 ### 1.4 Borrar las filas de prueba
 
@@ -51,49 +54,41 @@ El canon narrativo, en `04-narrativa.md`.
 
 En orden, porque cada uno depende del anterior:
 
-### 2.1 El objeto cuenta y luego pregunta
+### 2.1 Una sola escena de Unity con los cuatro módulos
 
-Hoy el objeto enseña su texto narrativo y **debajo, en la misma pantalla,
-aparecen los ítems**. Van separados: primero la narrativa del objeto, un botón
-de "Responder preguntas", y entonces el test.
+**La geometría y la luz están hechas** (`GRA2_Nave.cs`, menú
+`GRA2 > Nave > 1 Montar la nave entera`). Cuatro módulos de proa a popa, de
+z=0 a z=72, unidos por pasillos de dos celdas. Cada vano lleva marco y panel
+por separado, que es lo que permitirá animar la apertura sin modelar nada. Con
+la nave montada ya se ve, desde el módulo 1, el vano del 2 y la luz del 3 al
+fondo: eso es justo lo que cuatro escenas separadas no podían fingir.
 
-No es sólo orden. Mezclar la ficción con el enunciado hace que la ficción se
-lea como parte del ítem, y eso es exactamente lo que el estudio no quiere:
-cuanto más limpia esté la frontera, más defendible es que los dos formatos
-preguntan lo mismo.
+La escena nueva no toca `GRA2_Planos.cs`. El juego sigue sirviendo los renders
+de las cuatro escenas viejas hasta que esta tubería esté entera; el cambio se
+hace de golpe.
 
-Aquí entra también mover la instrucción del BFI-2 a la pantalla del test
-(ver `01-instrumentos.md`).
+Lo que falta aquí: animar el panel de la puerta, colocar los objetos de cada
+módulo en la escena única, y volver a sacar los 85 encuadres desde ella.
+Ver `02-direccion-visual.md`.
 
-### 2.2 La descripción del módulo como ajuste
-
-Apagada por defecto. Encendida: primero la descripción, al cerrarla la
-narrativa, y el botón disponible para releer. Desde el primer módulo.
-Ver `00-accesibilidad.md`.
-
-### 2.3 Una sola escena de Unity con los cuatro módulos
-
-Con puertas de verdad (panel animado dentro del marco), para que cruzar una
-puerta enseñe lo que hay al otro lado. Ver `02-direccion-visual.md`.
-
-### 2.4 Las posiciones del jugador
+### 2.2 Las posiciones del jugador
 
 Varias por sala, cambiando al terminar con un objeto. Obliga a exportar los
 puntos por posición y a ampliar la prueba de cobertura.
 
-### 2.5 Movimiento y sonido
+### 2.3 Movimiento y sonido
 
 Clip de vídeo por recorrido (decidido el 30 de noviembre), pisadas, cabeceo de
 cámara, y el sonido de las puertas. Las reglas del sonido no cambian: detrás de
 un ítem no suena nada, ningún sonido es el único canal, y todo respeta el
 interruptor de audio.
 
-### 2.6 La narrativa reescrita
+### 2.4 La narrativa reescrita
 
 Textos de objetos y registros sobre el canon. Jorge escribe el canon, yo
 escribo los textos.
 
-### 2.7 Un objeto de cyborgs en el módulo de personalidad
+### 2.5 Un objeto de cyborgs en el módulo de personalidad
 
 Pedido por Jorge: que ahí se entienda que la nave la tripulan también máquinas
 pensantes. Sin figuras, que no las hay en el kit: un puesto de carga, una pieza
@@ -128,14 +123,33 @@ estudio quiere hacer.
 
 ## 4. El orden que propongo
 
-1. Voz (1.1), que desbloquea las 91 líneas.
-2. Publicar en GitHub (1.3).
-3. Efectos de sonido (2.1).
-4. Prueba con VoiceOver.
-5. Piloto cronometrado.
-6. Logotipos (1.2), que puede ir en cualquier momento.
+1. Animar la puerta y colocar los objetos en la escena única (2.1), que es lo
+   que desbloquea volver a sacar los encuadres.
+2. Las posiciones del jugador (2.2), que se exportan en la misma pasada.
+3. La narrativa reescrita (2.4) y el objeto de cyborgs (2.5).
+4. La voz (1.1), **después** de la narrativa: generarla antes obliga a
+   regenerarla entera.
+5. Movimiento y sonido (2.3).
+6. Prueba con VoiceOver, y piloto cronometrado con el juego ya terminado.
+7. Logotipos (1.2) y borrar las filas de prueba (1.4), en cualquier momento.
 
 ---
+
+## Cerrado el 1 de diciembre
+
+- El objeto cuenta su historia y **después** pregunta, con un botón de por
+  medio. La instrucción del BFI-2 se movió a la pantalla del test.
+- La descripción del módulo es un ajuste de accesibilidad, va antes de la
+  narrativa y está desde el primer módulo.
+- **El techo no existía.** Se colocaba girado 180 grados sobre Y, y un plano
+  horizontal girado sobre su propio eje vertical sigue mirando hacia arriba:
+  desde dentro se veía su cara trasera, que no se dibuja. Llevaba así desde el
+  primer día, el tercio superior negro de los planos era literalmente la nada,
+  y los plafones que se pusieron el 30 de noviembre para "iluminar el techo"
+  estaban iluminando un agujero. Girado sobre X, el tercio superior pasa de
+  24,9 a 38,8 de luz media, casi igual que la imagen entera (42,3). 85 renders
+  rehechos.
+- La nave entera en una escena, cerrada e iluminada (ver 2.3).
 
 ## Cerrado el 30 de noviembre
 
