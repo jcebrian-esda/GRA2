@@ -587,9 +587,19 @@ Lo que hay ahora:
 - **El render lleva `alt`** con la descripción corta del módulo.
 - **Cada sala tiene una descripción larga**, espacial, en `guion-es.json`: qué
   hay a la izquierda, qué al fondo, a qué altura está cada cosa.
-- **Un botón "Describir el módulo"** en la banda, en cada sala. Está para todo
-  el mundo, no escondido para lectores de pantalla: esconderlo sería dar a unos
-  lo que no tienen otros, que es la asimetría que ya quitamos de los rótulos.
+- **Un ajuste de accesibilidad, "Describir el módulo".** Corregido el
+  1 de diciembre. Nace apagado. Mientras está apagado no hay botón ni
+  descripción, porque a quien ve el plano no le aporta nada y le alarga la
+  partida. Cuando se enciende, aparece desde el primer módulo y en todos.
+- **Con el ajuste encendido, el orden es: primero la descripción, después la
+  narrativa.** Al entrar en un módulo se da la descripción espacial; al
+  cerrarla, aparece lo que dice la IA. El botón sigue disponible para releerla.
+
+  **Esto corrige un fallo que señaló Jorge el 1 de diciembre.** La primera
+  versión hacía que la descripción **sustituyera** a lo que dice la IA en la
+  misma banda. O sea: quien necesitaba la descripción perdía las instrucciones.
+  Las dos cosas competían por el mismo sitio en vez de convivir, y la que
+  perdía era siempre la de quien no ve.
 - La narración en voz alta, cuando esté, lee también esa descripción.
 
 Entregarlo como texto y no como pista de audio no es un atajo: es mejor. Lo lee

@@ -154,3 +154,26 @@ cliente es uso comercial y exige licenciar los tres por separado. Ver
 `docs/decisiones/2026-11-29-configuracion-por-despliegue.md`.
 
 Los tres se citan en la pantalla de créditos.
+
+
+## Dónde va la instrucción de cada instrumento (1 de diciembre de 2026)
+
+**En la pantalla del test, justo encima de los ítems. Nunca en boca de la IA.**
+
+Hasta ahora, la instrucción del BFI-2 la decía la IA al entrar en el módulo de
+personalidad: *"Este cuestionario consta de 30 frases. Lea cada frase con
+atención y marque la alternativa que refleje mejor su acuerdo o desacuerdo con
+ella. Cada frase empieza con: Yo soy alguien."* Un módulo antes de contestar,
+dicha por un personaje, y mezclada con la ficción.
+
+Eso está mal por dos motivos. Para quien juega, la instrucción llega demasiado
+pronto y se olvida. Para el estudio, la instrucción **forma parte del
+instrumento validado**: va donde va en el formulario en papel, que es pegada a
+los ítems, y con las mismas palabras.
+
+Así que se mueve, no se borra. Quitarla sin más dejaría el instrumento sin su
+instrucción, que es exactamente el tipo de diferencia entre formatos que este
+estudio existe para no tener.
+
+El encabezado del ítem ("Yo soy alguien…") se queda además en cada ítem, como
+está ahora.
