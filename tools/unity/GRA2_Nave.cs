@@ -140,8 +140,14 @@ public static class GRA2_Nave
     }
 
     // t = 0 cerrada, t = 1 abierta del todo. Las dos hojas suben a la vez.
+    public static bool HayPuerta(int n) => GameObject.Find($"Puerta_{n}_izq") != null;
+
     public static void AbrirPuerta(int n, float t)
     {
+        // La salida del ultimo modulo es un terminal, no una puerta de hojas.
+        // Avisar de eso en cada render llenaba la consola de advertencias que
+        // no son un problema, y entonces las que si lo son no se ven.
+        if (!HayPuerta(n)) return;
         float y = PUERTA_RECORRIDO * Mathf.Clamp01(t);
         foreach (var lado in new[] { "izq", "der" })
         {
@@ -843,8 +849,13 @@ public static class GRA2_Nave
     //
     // La curva es una Bezier con el vano como punto de control: en linea
     // recta la camara se comia el marco al entrar de lado.
-    public const float CRUCE_SEG = 4.2f;
-    public static int CuadrosCruce => Mathf.RoundToInt(FPS * CRUCE_SEG);
+    // Se fija la VELOCIDAD, no la duracion. Con una duracion fija cada cruce
+    // salia a un ritmo distinto, porque el puesto de llegada no esta a la
+    // misma distancia en las tres salas; y el primero salia a casi cinco
+    // metros por segundo, que no es andar, es correr.
+    public const float CRUCE_VELOCIDAD = 2.6f;      // metros por segundo
+    public static int CuadrosDe(float metros) =>
+        Mathf.Clamp(Mathf.RoundToInt(FPS * metros / CRUCE_VELOCIDAD), FPS, FPS * 12);
 
     public static string NombreCruce(string png) =>
         System.IO.Path.GetFileNameWithoutExtension(png) + "__cruce";
@@ -896,7 +907,7 @@ public static class GRA2_Nave
         l2.type = LightType.Point; l2.color = new Color(0.42f, 0.6f, 0.78f);
         l2.intensity = 2.2f; l2.range = 7f;
 
-        int n = CuadrosCruce;
+        int n = CuadrosDe(largoTotal);
         for (int i = 0; i < n; i++)
         {
             float t = (i + 1) / (float)n;
@@ -926,7 +937,10 @@ public static class GRA2_Nave
             // El vaiven de andar, mas marcado que en un traslado corto porque
             // son cuatro segundos de camino.
             float sobre = Mathf.Sin(t * Mathf.PI);
-            float fase = t * Mathf.PI * 2f * PASOS_POR_RECORRIDO * 3f;
+            // Dos pasos por segundo, que es la cadencia de andar. Atado al
+            // tiempo y no al numero de cuadros: si no, un cruce largo daria
+            // los mismos pasos que uno corto, a camara lenta.
+            float fase = (n / (float)FPS) * t * Mathf.PI * 2f * 2f;
             pos.y += Mathf.Sin(fase) * 0.035f * sobre;
             pos += (giro * Vector3.right) * (Mathf.Sin(fase * 0.5f) * 0.022f * sobre);
 
@@ -993,6 +1007,24 @@ public static class GRA2_Nave
         return 0.5f * ((2f * p1) + (-p0 + p2) * u
              + (2f * p0 - 5f * p1 + 4f * p2 - p3) * u2
              + (-p0 + 3f * p1 - 3f * p2 + p3) * u3);
+    }
+
+    [MenuItem("GRA2/Nave/6 Renderizar solo los cruces")]
+    public static void RenderizarCruces()
+    {
+        if (GameObject.Find("Nave") == null) Montar();
+        var planes = GRA2_Planos.Planos();
+        var cam = Camera.main;
+        int cuadros = 0;
+        var t0 = System.DateTime.UtcNow;
+        for (int m = 0; m < planes.Length - 1; m++)
+        {
+            GRA2_Planos.DZ = new Vector3(0, 0, ZModulo(m));
+            cuadros += RenderCruce(cam, planes[m], m, Puestos(planes[m + 1], m + 1)[0]);
+        }
+        GRA2_Planos.DZ = Vector3.zero;
+        var seg = (System.DateTime.UtcNow - t0).TotalSeconds;
+        Debug.Log($"Cruces renderizados: {cuadros} fotogramas en {seg / 60:0.0} minutos.");
     }
 
     public static string NombreTraslado(string png, int de, int a) =>
@@ -1107,7 +1139,14 @@ public static class GRA2_Nave
                 texto.Append((q > 0 ? ", " : "") + $"\"{q}-{otro}\": \"assets/video/"
                            + NombreTraslado(p.png, q, otro) + ".mp4\"");
             }
-            texto.Append("},\n      \"puestos\": [\n");
+            texto.Append("}");
+            // El cruce a la sala siguiente, cuando la hay: es de la sala, no
+            // de un puesto, porque arranca en el primer plano de la puerta y
+            // ese encuadre es el mismo se mire desde donde se mire.
+            if (m < planes.Length - 1 && p.puertaId != null)
+                texto.Append(",\n      \"cruce\": \"assets/video/"
+                           + NombreCruce(p.png) + ".mp4\"");
+            texto.Append(",\n      \"puestos\": [\n");
 
             for (int q = 0; q < puestos.Length; q++)
             {

@@ -54,11 +54,35 @@ for (const { sala, o } of puertas) {
   L((p.abre || []).some(r => /abre100\./.test(r)), "el ultimo es la apertura completa");
 }
 
+// --- El cruce de una sala a la siguiente, de una pieza ---
+//
+// La apertura por fotogramas sigue existiendo, pero solo para quien pide
+// movimiento reducido. El camino normal es un unico clip: primer plano de la
+// puerta, se abre, se cruza el pasillo y se llega a la sala siguiente.
+console.log("\nEl cruce entre salas");
+const conCruce = Object.keys(puntos).filter(k => puntos[k].cruce);
+L(conCruce.length === 3, `tres salas con clip de cruce (hay ${conCruce.length})`);
+for (const k of conCruce) {
+  const f = path.join(RAIZ, puntos[k].cruce);
+  L(fs.existsSync(f), `existe ${puntos[k].cruce}`);
+}
+
 // Y que el motor los use. Se lee el fuente en vez de montar el DOM entero:
 // lo que puede romperse aqui es que alguien quite la llamada, no el pintado.
 const motor = fs.readFileSync(path.join(RAIZ, "src/engine/motor.js"), "utf8");
 console.log("\nEl motor");
-L(/abrirPuertaY\s*\(\s*o\s*,\s*avanzarSala\s*\)/.test(motor), "abre la puerta antes de avanzar");
+L(/abrirPuertaY\s*\(\s*o\s*,\s*avanzarSala\s*\)/.test(motor),
+  "sin clip, abre la puerta por fotogramas antes de avanzar");
+L(/function cruzarAlSiguiente/.test(motor), "hay un camino propio para cruzar de una pieza");
+const cruzar = motor.slice(motor.indexOf("function cruzarAlSiguiente"),
+                           motor.indexOf("// La vuelta del objeto al modulo"));
+L(/esc\.sinMovimiento\(\)/.test(cruzar),
+  "y con movimiento reducido no se reproduce: se vuelve al camino de antes");
+L(/recorridoEnVideo\(\s*cruce/.test(cruzar), "reproduce el clip del cruce");
+L(/directo:\s*true/.test(cruzar), "y entra en la sala sin pantalla de transito de por medio");
+// El boton "Entrar" era el cuarto corte del camino viejo. Que siga existiendo
+// para el camino sin movimiento, pero que el cruce no pase por el.
+L(!/texto:\s*"Entrar"/.test(cruzar), "sin boton Entrar en el cruce");
 L(/esc\.secuencia\(\s*p\.abre/.test(motor), "reproduce p.abre con esc.secuencia");
 L(/precargar\(\s*q\?\.abre\s*\)/.test(motor), "precarga los fotogramas de apertura");
 

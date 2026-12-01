@@ -56,6 +56,9 @@ const entraDescribiendo = () => !!document.getElementById("aj-descripcion")?.che
 // Antes la narrativa y los items compartian pantalla, y entonces la ficcion se
 // lee como parte del enunciado: justo la frontera que este estudio necesita
 // limpia para poder defender que los dos formatos preguntan lo mismo.
+// Lo que la IA dice al llegar a una sala por haber cruzado andando. Se consume
+// al pintar la sala: es de un viaje, no un estado de la sala.
+let dichoAlLlegar = null;
 let presentando = false;
 let objetoActivo = null; // objeto cuyas preguntas se están respondiendo
 let pantallaObjeto = 0;  // pantalla dentro de ese objeto
@@ -300,12 +303,17 @@ function pintarSala() {
   v.limpiar();
   const c = v.contenido();
   c.append(v.el("h1", { class: "sala-titulo", texto: s.nombre }));
-  const dicho = primeraVez ? s.entrada
+  // Lo que la IA decia en la pantalla de transito se dice aqui cuando se ha
+  // llegado andando, delante de lo que dice al entrar.
+  const alLlegar = dichoAlLlegar ? [dichoAlLlegar] : [];
+  dichoAlLlegar = null;
+  const dicho = primeraVez ? [...alLlegar, ...s.entrada]
+              : alLlegar.length ? alLlegar
               : listo ? [{ texto: "Verificación de este módulo completada." }] : null;
   // Solo suena lo que dice la IA la primera vez. El recordatorio de "modulo
   // completado" no se locuta porque no esta grabado: no es narrativa, es
   // estado, y se genera en el motor.
-  if (primeraVez && !describiendo) voz.decirVarias(s.entrada);
+  if (primeraVez && !describiendo) voz.decirVarias(dicho);
 
   const objetos = s.objetos.map(o => ({
     ...o,
@@ -352,7 +360,7 @@ function pintarSala() {
     // es lo que convierte esto en un sitio por el que uno se mueve y no en un
     // menu con fondo.
     viajarA(o, () => {
-      if (o.accion === "avanzar") return abrirPuertaY(o, avanzarSala);
+      if (o.accion === "avanzar") return cruzarAlSiguiente(o);
       if (o.accion === "items")  return abrirItems(o);
       return abrirContenido(o);
     });
@@ -390,6 +398,40 @@ function abrirPuertaY(o, alSeguir) {
   if (!p?.abre?.length || esc.sinMovimiento()) return alSeguir();
   sfx.efecto("puerta");
   esc.secuencia(p.abre, 540, alSeguir);
+}
+
+// Cruzar a la sala siguiente, en una sola toma.
+//
+// Esto eran cuatro cortes seguidos: el clip de acercarse a la puerta, tres
+// fotogramas de apertura a cinco imagenes por segundo, una pantalla fija del
+// pasillo con un boton "Entrar", y un corte a la sala nueva. Jorge lo describio
+// como que "de repente desaparece una escena para aparecer otra", y tenia
+// razon: no era falta de fluidez, es que no habia transicion, habia cuatro
+// saltos.
+//
+// Ahora el cruce es un unico clip que arranca justo donde termino el clip de
+// acercarse (el primer plano de la puerta), la abre, recorre el pasillo y
+// llega al primer puesto de la sala siguiente. Sin boton de por medio: el
+// boton era el cuarto corte.
+//
+// Lo que la IA decia al cruzar no se pierde. Se dice al llegar, en la banda de
+// la sala nueva, junto a lo que ya dice al entrar.
+//
+// Sin clip, o con movimiento reducido, se mantiene el camino de antes: la
+// pantalla de transito con su boton. Quien pide movimiento reducido lo pide
+// por mareo, y un travelling de cinco segundos es exactamente lo que no debe
+// recibir.
+function cruzarAlSiguiente(o) {
+  const cruce = puestosDeSala()?.cruce;
+  if (!cruce || esc.sinMovimiento()) return abrirPuertaY(o, avanzarSala);
+  sfx.efecto("puerta");
+  const siguiente = SALAS()[iSala + 1];
+  const llegada = (siguiente?.plano && PUNTOS?.salas?.[siguiente.plano]?.fondos?.[0])
+                  || siguiente?.fondo || null;
+  esc.recorridoEnVideo(cruce, () => {
+    dichoAlLlegar = siguiente?.transito || null;
+    avanzarSala({ directo: true });
+  }, { fin: llegada });
 }
 
 // La vuelta del objeto al modulo, en dos tramos encadenados.
@@ -629,12 +671,15 @@ function anunciarHito(bloqueId) {
   v.anunciar(h.texto);
 }
 
-function avanzarSala() {
+function avanzarSala(op = {}) {
   const dejando = salaActual();
   iSala++;
   describiendo = entraDescribiendo();
   tramoPendiente = 0;
   if (iSala >= SALAS().length) { fase = "cierre"; return pintar(); }
+  // Se ha llegado andando: la sala ya esta en pantalla al acabar el clip, y
+  // meter aqui una pantalla con un boton seria volver a cortar el camino.
+  if (op.directo) { fondoDeSala(); return pintar(); }
   // Tránsito explícito: sin él, cruzar la puerta es saltar de una imagen a otra
   // y no se percibe que uno se ha movido de sitio. Lo que se ve es el pasillo
   // del módulo del que se sale, no el destino: el destino se enseña al llegar.

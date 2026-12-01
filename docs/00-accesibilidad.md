@@ -863,3 +863,52 @@ escuchaba oía una. `nombreDe(o, enPantalla)` distingue ahora las dos vistas.
 La lección, para no repetirla: `aria-hidden` sobre algo visible sólo es
 correcto si otra cosa lo dice. Marcarlo y no sustituirlo es quitar información,
 no evitar duplicarla.
+
+
+## Auditoría del 1 de diciembre de 2026, en navegador
+
+`cdn.playwright.dev` está bloqueado por política de red, en la máquina de Jorge
+y en el entorno de Claude, así que `tools/auditoria.mjs` no se pudo ejecutar: no
+hay forma de instalar el navegador que necesita. En su lugar se escribió
+`tools/auditoria-navegador.js`, que se inyecta en un navegador de verdad (el
+integrado de Claude) y comprueba lo mismo salvo en un punto.
+
+Lo que cambia es el contraste. La de Playwright mide el píxel real que hay
+debajo de cada letra, en una captura con todo el texto en transparente. Ésta
+compone las capas que declara el CSS: colores, alfas y las paradas de los
+degradados. Donde debajo hay una foto (el render), no inventa un número: calcula
+con negro y con blanco debajo, que son los dos extremos posibles, y sólo avisa
+si las dos discrepan. **La de Playwright sigue siendo la buena**; ésta es el
+sustituto honrado mientras la descarga esté bloqueada.
+
+Recorrido: 18 pantallas (portada, menú, los tres paneles, consentimiento,
+introducción, las cuatro salas, presentación de objeto, cinco pantallas de
+preguntas, cierre). 379 comprobaciones.
+
+Encontró **tres incumplimientos, los tres en el panel de Accesibilidad**:
+
+- 2.5.8 objetivo: las casillas "Contraste alto", "Describir cada módulo" y
+  "Movimiento reducido" medían 369x31. Se pulsan por su etiqueta, y la etiqueta
+  de una sola línea no llegaba a 44 px de alto. Las de dos líneas sí, que es por
+  lo que la auditoría del 30 de noviembre no las vio: entonces se arreglaron el
+  deslizador y el desplegable, y las casillas quedaron fuera.
+- Y seis avisos 2.4.7: los controles de ese mismo panel no tenían marca de foco
+  propia y se quedaban con el anillo del navegador. Se ve, así que no es un
+  incumplimiento, pero dejaba dos formas distintas de decir "estás aquí" dentro
+  del mismo panel.
+
+Corregido lo uno y lo otro: `#ajustes label` con `min-height: 44px` y
+`#ajustes input:focus-visible` con la misma marca que el resto. Repetida sobre
+el panel: 39 comprobaciones, cero y cero.
+
+Dos avisos que salieron y **no** son fallos, anotados para que no se vuelvan a
+investigar:
+
+- `element.focus()` por código no dispara `:focus-visible` en Chrome para un
+  botón, así que medir el estilo después de enfocar da "no marca el foco" en
+  todo. La comprobación mira el CSS, no el estilo calculado.
+- En Chrome moderno toda regla CSS tiene `cssRules` (vacía) por el anidamiento,
+  así que recorrer las hojas con `if (r.cssRules) recurre` se salta todas las
+  reglas. Primero la regla, después los hijos.
+
+Pendiente, y no lo sustituye nada de esto: **el recorrido con VoiceOver**.

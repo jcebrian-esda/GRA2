@@ -684,6 +684,26 @@ body[data-fase="inicio"] #contenido > .panel-inicio { margin-top: 6vh; margin-bo
 #ajustes input[type="range"] { width: 100%; max-width: 16rem; }
 #ajustes select { padding: .5rem .6rem; }
 
+/* Las casillas se pulsan por su etiqueta, asi que lo que mide es la etiqueta.
+   La auditoria del 1 de diciembre encontro tres de una sola linea a 31 px de
+   alto: "Contraste alto", "Describir cada modulo" y "Movimiento reducido".
+   Las de dos lineas ya pasaban de sobra, que es por lo que no se vio antes. */
+#ajustes label {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+}
+
+/* Y su marca de foco. Sin esto quedaba el anillo del navegador, que se ve
+   pero no se parece en nada al del resto del juego: el mismo panel tenia dos
+   formas distintas de decir "estas aqui". */
+#ajustes input:focus-visible,
+#ajustes select:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}
+
 
 /* El clip del recorrido, encima del fondo mientras dura. Mismo encuadre que
    la imagen que tapa, asi que al quitarse no se nota el relevo. */
