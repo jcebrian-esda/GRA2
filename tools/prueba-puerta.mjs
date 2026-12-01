@@ -36,11 +36,14 @@ for (const { sala, o } of puertas) {
   L(/cerrad/i.test(o.etiqueta), `el rotulo dice que esta cerrada: ${JSON.stringify(o.etiqueta)}`);
 
   // La clave de puntos.json es el nombre de escena, no el numero de sala.
-  const clave = Object.keys(puntos).find(k => puntos[k][o.id]);
+  // El punto vive ahora dentro del puesto del jugador. Se mira el primero:
+  // los fotogramas de apertura son los mismos desde donde se mire, porque la
+  // camara no se mueve, se mueve la puerta.
+  const clave = Object.keys(puntos).find(k => (puntos[k].puestos || [])[0]?.[o.id]);
   L(!!clave, "tiene punto en puntos.json");
   if (!clave) continue;
 
-  const p = puntos[clave][o.id];
+  const p = puntos[clave].puestos[0][o.id];
   L(Array.isArray(p.abre) && p.abre.length >= 3, `trae ${p.abre?.length ?? 0} fotogramas de apertura`);
   for (const r of p.abre || []) {
     const f = path.join(RAIZ, r);

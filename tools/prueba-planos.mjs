@@ -22,7 +22,14 @@ for (const [clave, sala] of Object.entries(guion.salas)) {
   const ultimo = clave === Object.keys(guion.salas).slice(-1)[0];
   ok(ultimo || fs.existsSync(path.join(RAIZ, pasillo)),
      `${clave}: el pasillo de salida existe${ultimo ? " (el ultimo modulo no tiene)" : ` (${pasillo})`}`);
-  const p = puntos.salas[sala.plano] || {};
+  // Un objeto tiene que verse desde los dos puestos: si falta en uno, desde
+  // ahi no se puede pulsar y la sala se vuelve una trampa.
+  const bloque = puntos.salas[sala.plano] || {};
+  const puestos = bloque.puestos || [bloque];
+  const p = Object.fromEntries(
+    Object.keys(puestos[0] || {})
+      .filter(id => puestos.every(q => q && q[id]))
+      .map(id => [id, puestos[0][id]]));
   const faltan = sala.objetos.filter(o => !p[o.id]).map(o => o.id);
   ok(faltan.length === 0, `${clave}: ${sala.objetos.length} objetos colocados${faltan.length ? " — faltan " + faltan.join(", ") : ""}`);
   for (const o of sala.objetos) {

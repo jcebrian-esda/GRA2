@@ -71,10 +71,43 @@ function transitoDe(sala) {
   return f ? f.replace(/\.webp$/, "__transito.webp") : null;
 }
 
-// Los puntos interactuables del plano de esta sala, si los hay.
-function puntosDeSala() {
+// Donde esta plantado el jugador dentro del modulo.
+//
+// Hasta ahora cada modulo se veia desde un unico sitio, siempre el mismo, y
+// eso hace que la sala se lea como un decorado: uno va a un objeto, vuelve, y
+// el plano es exactamente el de antes. Se cambia de puesto al terminar con un
+// objeto, asi que la sala se ve distinta cada vez que se vuelve a ella.
+//
+// Vive en la sesion, no en una variable suelta, para que al retomar una
+// partida el jugador siga donde estaba y no reaparezca en la puerta.
+function puestosDeSala() {
   const s = salaActual();
   return (PUNTOS?.salas && s?.plano) ? PUNTOS.salas[s.plano] : null;
+}
+
+function iPuesto() {
+  const s = salaActual();
+  const n = puestosDeSala()?.puestos?.length || 1;
+  return ((S.puestos?.[s?.numero] || 0) % n + n) % n;
+}
+
+function cambiarDePuesto() {
+  const s = salaActual();
+  const n = puestosDeSala()?.puestos?.length || 1;
+  if (n < 2 || !s) return;
+  S.puestos = { ...(S.puestos || {}), [s.numero]: (iPuesto() + 1) % n };
+  alm.guardar(S);
+}
+
+// Los puntos interactuables del plano, desde donde esta el jugador.
+function puntosDeSala() {
+  return puestosDeSala()?.puestos?.[iPuesto()] || null;
+}
+
+// El render del modulo desde donde esta el jugador.
+function fondoDePuesto() {
+  const f = puestosDeSala()?.fondos;
+  return (f && f[iPuesto()]) || salaActual()?.fondo || null;
 }
 
 // Con plano, el render va dentro de la sala y no de fondo: si estuviera en los
@@ -91,7 +124,7 @@ function descripcionDe(sala) {
 }
 
 function fondoDeSala() {
-  esc.imagen(salaActual()?.fondo || null, descripcionDe(salaActual()).corta);
+  esc.imagen(fondoDePuesto(), descripcionDe(salaActual()).corta);
 }
 
 function responder(id, valor) {
@@ -251,7 +284,13 @@ function pintarSala() {
   if (puntos) {
     esc.luz("ambiente", 0.5, 0.42);
     if (!esc.sinMovimiento())
-      for (const q of Object.values(puntos)) { esc.precargar(q?.pasos); esc.precargar(q?.abre); }
+      for (const q of Object.values(puntos)) {
+        esc.precargar(q?.pasos); esc.precargar(q?.abre);
+        // El clip del recorrido pesa unos 100 KB y tiene que empezar en cuanto
+        // se pulsa: si se baja en ese momento, se ve el paron justo donde el
+        // juego promete movimiento.
+        esc.precargarVideo(q?.video);
+      }
     c.append(v.puntosDelPlano(objetos, puntos, elegir));
     // El boton existe solo con el ajuste encendido. A quien ve el plano no le
     // aporta nada y le alarga la partida; a quien no lo ve, le hace falta desde
@@ -292,8 +331,12 @@ function viajarA(o, alLlegar) {
   const p = puntosDeSala()?.[o.id];
   if (!p || esc.sinMovimiento()) return alLlegar();
   document.querySelector(".capa-puntos")?.classList.add("yendo");
-  // Con fotogramas, el movimiento lo lleva Unity. Sin ellos, el acercamiento
-  // por CSS de siempre: asi un punto sin renderizar no rompe nada.
+  // Tres escalones, de mejor a peor, para que ninguna pieza que falte deje al
+  // participante sin poder avanzar:
+  //   1. El clip de 30 fps renderizado en Unity desde donde esta plantado.
+  //   2. Los fotogramas sueltos, si quedara alguno de la tuberia vieja.
+  //   3. El acercamiento por CSS, que no necesita ningun archivo.
+  if (p.video) return esc.recorridoEnVideo(p.video, alLlegar);
   if (p.pasos?.length) return esc.recorrido(p.pasos, p.x, p.y, 620, alLlegar);
   esc.viajar(p.x, p.y);
   setTimeout(alLlegar, 620);
@@ -416,6 +459,10 @@ function pintarPantallaItems() {
       if (!S.objetos_hechos.includes(o.id)) S.objetos_hechos.push(o.id);
       objetoActivo = null;
       presentando = false;
+      // Al terminar con un objeto el jugador se mueve a otro sitio del modulo.
+      // Sin esto, volver a la sala devuelve exactamente el plano de antes y la
+      // nave se lee como un decorado y no como un lugar.
+      cambiarDePuesto();
       alm.guardar(S);
       anunciarHito(salaActual().bloque);
       pintarSala();
@@ -450,6 +497,7 @@ function abrirContenido(o) {
     v.botones([{ texto: "Volver al módulo", primario: true, accion: () => {
       tOpcionales += Date.now() - t0;
       S.tiempo_en_opcionales_ms = tOpcionales;
+      cambiarDePuesto();
       S.n_contenidos_abiertos = S.contenidos_abiertos.length;
       alm.guardar(S);
       pintarSala();

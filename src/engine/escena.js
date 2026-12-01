@@ -219,6 +219,54 @@ export function precargar(lista) {
   } catch { /* se juega igual */ }
 }
 
+// --- el recorrido en video ---
+//
+// Tres imagenes por recorrido son cinco por segundo, y eso no se lee como
+// moverse sino como un pase de diapositivas. El clip va a 30 y pesa unos
+// 100 KB, que es menos que las tres imagenes que sustituye.
+//
+// El <video> se crea aparte y se pone encima del fondo mientras dura; al
+// acabar se quita y queda la imagen del primer plano, que es exactamente el
+// ultimo fotograma del clip, asi que no hay salto.
+const precargados = new Map();
+
+export function precargarVideo(src) {
+  if (!src || precargados.has(src) || sinMovimiento()) return;
+  try {
+    const v = document.createElement("video");
+    v.preload = "auto"; v.muted = true; v.playsInline = true; v.src = src;
+    precargados.set(src, v);
+  } catch { /* se juega igual */ }
+}
+
+export function recorridoEnVideo(src, alTerminar) {
+  const capa = document.getElementById("escena");
+  if (!capa || !src || sinMovimiento()) return alTerminar();
+  let v;
+  try {
+    v = document.createElement("video");
+  } catch { return alTerminar(); }
+  v.className = "video-recorrido";
+  v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = src;
+  // Pase lo que pase se sigue: un clip que no carga no puede dejar al
+  // participante mirando una pantalla quieta sin forma de continuar.
+  let hecho = false;
+  const acabar = () => {
+    if (hecho) return;
+    hecho = true;
+    try { v.remove(); } catch { /* ya no estaba */ }
+    alTerminar();
+  };
+  v.addEventListener("ended", acabar, { once: true });
+  v.addEventListener("error", acabar, { once: true });
+  // Red de seguridad: si el navegador no dispara "ended" (pasa), el recorrido
+  // no puede quedarse colgado para siempre.
+  setTimeout(acabar, 4000);
+  capa.append(v);
+  const p = v.play();
+  if (p && p.catch) p.catch(acabar);
+}
+
 // Una secuencia de fotogramas sin viaje: la camara no se mueve, se mueve algo
 // dentro del cuadro. Es lo que abre las puertas. No lleva luz de viaje a
 // proposito: barrer la luz aqui diria "te estas desplazando", y no es cierto.

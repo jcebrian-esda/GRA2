@@ -685,6 +685,15 @@ body[data-fase="inicio"] #contenido > .panel-inicio { margin-top: 6vh; margin-bo
 #ajustes select { padding: .5rem .6rem; }
 
 
+/* El clip del recorrido, encima del fondo mientras dura. Mismo encuadre que
+   la imagen que tapa, asi que al quitarse no se nota el relevo. */
+.video-recorrido {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
 /* El botón de avance de la apertura. La flecha va aparte del texto y marcada
    aria-hidden: un botón cuyo nombre accesible fuese "→" no dice nada. */
 .btn-flecha { display: inline-flex; align-items: center; gap: .55rem; }

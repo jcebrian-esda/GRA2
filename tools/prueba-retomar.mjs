@@ -100,15 +100,27 @@ ok(destino, "el terminal de registro tiene su punto en el plano");
 destino.click();
 // Hay dos formas de viajar y las dos valen: con fotogramas renderizados por
 // Unity, que es andar de verdad, o con el acercamiento por CSS de respaldo.
+// El recorrido tiene tres escalones, de mejor a peor, y cualquiera de los
+// tres vale: el clip de 30 fps, los fotogramas sueltos de la tuberia vieja, o
+// el acercamiento por CSS, que no necesita ningun archivo. Lo que no vale es
+// que no pase nada.
+const video = $(".video-recorrido");
 const conFotogramas = ($("#img-fondo")?.getAttribute("src") || "").includes("__paso");
-ok(conFotogramas || escena.classList.contains("viajando"),
-   conFotogramas ? "la escena pasa los fotogramas del recorrido"
-                 : "la escena arranca el acercamiento de respaldo");
-if (!conFotogramas)
+ok(video || conFotogramas || escena.classList.contains("viajando"),
+   video ? "la escena reproduce el clip del recorrido: " + video.getAttribute("src")
+         : conFotogramas ? "la escena pasa los fotogramas del recorrido"
+                         : "la escena arranca el acercamiento de respaldo");
+if (video) {
+  ok(video.muted, "en silencio: el sonido del recorrido no va pegado al video");
+  // jsdom no reproduce nada, asi que "ended" no llega nunca. En el navegador
+  // si; aqui se fuerza para seguir la prueba.
+  video.dispatchEvent(new window.Event("ended"));
+} else if (!conFotogramas) {
   ok(escena.style.getPropertyValue("--hacia-x"), "y lo dirige al punto pulsado");
+}
 await new Promise(r => setTimeout(r, 750));
-ok($("#img-fondo")?.getAttribute("src")?.includes("__"),
-   "al llegar la escena es el plano corto del objeto: " + $("#img-fondo")?.getAttribute("src"));
+ok($("#img-fondo")?.getAttribute("src")?.includes("__") || !!$(".flotante"),
+   "al llegar se abre el objeto: " + ($("#img-fondo")?.getAttribute("src") || ""));
 // Al llegar a un objeto lo primero es su historia, no las preguntas: la
 // consola aparece despues de pulsar "Responder preguntas".
 ok($(".flotante .consola-voz"), "lo primero que se lee es lo que cuenta el objeto");
