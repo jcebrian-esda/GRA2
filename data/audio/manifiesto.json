@@ -7,37 +7,37 @@
   "ap02": {
     "archivo": "data/audio/ia_fuerte/ap02.mp3",
     "perfil": "ia_fuerte",
-    "firma": "5a7fadbd89da"
+    "firma": "ef1c160c54d0"
   },
   "ap03": {
     "archivo": "data/audio/ia_fuerte/ap03.mp3",
     "perfil": "ia_fuerte",
-    "firma": "dded26f8086b"
+    "firma": "460807381836"
   },
   "ap04": {
     "archivo": "data/audio/ia_fuerte/ap04.mp3",
     "perfil": "ia_fuerte",
-    "firma": "1a8ef5deb9e1"
+    "firma": "dee4630166c1"
   },
   "ap05": {
     "archivo": "data/audio/ia_fuerte/ap05.mp3",
     "perfil": "ia_fuerte",
-    "firma": "3cca4e9f3998"
+    "firma": "8816c9bc422d"
   },
   "ap06": {
     "archivo": "data/audio/ia_fuerte/ap06.mp3",
     "perfil": "ia_fuerte",
-    "firma": "c033694e1d9b"
+    "firma": "cf2ed7807fc6"
   },
   "ci01": {
     "archivo": "data/audio/ia_fuerte/ci01.mp3",
     "perfil": "ia_fuerte",
-    "firma": "3a3fea889850"
+    "firma": "2f7692bf5afa"
   },
   "ci02": {
     "archivo": "data/audio/ia_fuerte/ci02.mp3",
     "perfil": "ia_fuerte",
-    "firma": "35cd05b520be"
+    "firma": "6867c1b63edc"
   },
   "ci03": {
     "archivo": "data/audio/ia_fuerte/ci03.mp3",
@@ -52,47 +52,52 @@
   "s1_01": {
     "archivo": "data/audio/ia_fuerte/s1_01.mp3",
     "perfil": "ia_fuerte",
-    "firma": "d718cc54e288"
+    "firma": "5187920da3e4"
+  },
+  "s1_02": {
+    "archivo": "data/audio/ia_fuerte/s1_02.mp3",
+    "perfil": "ia_fuerte",
+    "firma": "00899e015dd2"
   },
   "obj-terminal-intro": {
     "archivo": "data/audio/ia_fuerte/obj-terminal-intro.mp3",
     "perfil": "ia_fuerte",
-    "firma": "23f00090f4ae"
+    "firma": "bc1009e8662d"
   },
   "s2_01": {
     "archivo": "data/audio/ia_fuerte/s2_01.mp3",
     "perfil": "ia_fuerte",
-    "firma": "0adf088c3838"
+    "firma": "49e76fb200f2"
   },
   "s2_02": {
     "archivo": "data/audio/ia_fuerte/s2_02.mp3",
     "perfil": "ia_fuerte",
-    "firma": "1bbda0acf288"
+    "firma": "1973648a668c"
   },
   "obj-taza-intro": {
     "archivo": "data/audio/ia_fuerte/obj-taza-intro.mp3",
     "perfil": "ia_fuerte",
-    "firma": "37092cda75c7"
+    "firma": "bde3c0d6ae95"
   },
   "obj-maqueta-intro": {
     "archivo": "data/audio/ia_fuerte/obj-maqueta-intro.mp3",
     "perfil": "ia_fuerte",
-    "firma": "ea05a524a5ca"
+    "firma": "e9d8d52cc0b4"
   },
   "obj-arcon-intro": {
     "archivo": "data/audio/ia_fuerte/obj-arcon-intro.mp3",
     "perfil": "ia_fuerte",
-    "firma": "58a61681746c"
+    "firma": "90389038c8d1"
   },
   "sala2-transito": {
     "archivo": "data/audio/ia_fuerte/sala2-transito.mp3",
     "perfil": "ia_fuerte",
-    "firma": "cf04a28a4a64"
+    "firma": "cb2d0d4231d2"
   },
   "s3_01": {
     "archivo": "data/audio/ia_fuerte/s3_01.mp3",
     "perfil": "ia_fuerte",
-    "firma": "91459fdd6018"
+    "firma": "40b7144e255a"
   },
   "s3_02": {
     "archivo": "data/audio/ia_suave/s3_02.mp3",
@@ -107,7 +112,7 @@
   "sala3-transito": {
     "archivo": "data/audio/ia_fuerte/sala3-transito.mp3",
     "perfil": "ia_fuerte",
-    "firma": "8e669754e4fd"
+    "firma": "3438bfbcce75"
   },
   "s4_01": {
     "archivo": "data/audio/ia_fuerte/s4_01.mp3",
@@ -117,12 +122,12 @@
   "s4_02": {
     "archivo": "data/audio/ia_fuerte/s4_02.mp3",
     "perfil": "ia_fuerte",
-    "firma": "d4cd06a946ac"
+    "firma": "3e641ddcf1cd"
   },
   "obj-taquilla-intro": {
     "archivo": "data/audio/ia_fuerte/obj-taquilla-intro.mp3",
     "perfil": "ia_fuerte",
-    "firma": "2cd9249fec6b"
+    "firma": "f5633cf22b8a"
   },
   "obj-taquilla-instruccion": {
     "archivo": "data/audio/ia_suave/obj-taquilla-instruccion.mp3",
@@ -137,6 +142,6 @@
   "sala4-transito": {
     "archivo": "data/audio/ia_fuerte/sala4-transito.mp3",
     "perfil": "ia_fuerte",
-    "firma": "8d3d7498747a"
+    "firma": "f50875cc47a5"
   }
 }
