@@ -43,64 +43,72 @@ respuestas falsas antes de abrir la recogida.
 
 ---
 
-## 2. Lo que puedo hacer yo
+## 2. La construcción del juego
 
-### 2.1 Efectos de sonido
+Decidido el 1 de diciembre: se construye la experiencia completa antes de
+pilotar. El porqué, en `decisiones/2026-12-01-un-juego-no-un-formulario.md`.
+El canon narrativo, en `04-narrativa.md`.
 
-Empiezan en la primera sala, no antes, para que no se solapen con la música del
-menú. Ya hay criterio de procedencia (Pixabay con atribución, como la música),
-así que dejan de estar bloqueados. Tres reglas:
+En orden, porque cada uno depende del anterior:
 
-1. **Detrás de un ítem no suena nada.** La misma regla que la luz en
-   movimiento. Pisadas al viajar, sí; un sonido al pulsar un objeto, sí.
-   Ojo: dentro de las salas también hay ítems, así que "empezar en la primera
-   sala" no basta por sí solo.
-2. **Ningún sonido puede ser el único canal.** Todo sonido duplica algo que ya
-   se ve.
-3. **Respetan el interruptor de audio** que ya existe.
+### 2.1 El objeto cuenta y luego pregunta
 
-### 2.2 Las 91 líneas de voz
+Hoy el objeto enseña su texto narrativo y **debajo, en la misma pantalla,
+aparecen los ítems**. Van separados: primero la narrativa del objeto, un botón
+de "Responder preguntas", y entonces el test.
 
-En cuanto haya voz elegida (1.1).
+No es sólo orden. Mezclar la ficción con el enunciado hace que la ficción se
+lea como parte del ítem, y eso es exactamente lo que el estudio no quiere:
+cuanto más limpia esté la frontera, más defendible es que los dos formatos
+preguntan lo mismo.
+
+Aquí entra también mover la instrucción del BFI-2 a la pantalla del test
+(ver `01-instrumentos.md`).
+
+### 2.2 La descripción del módulo como ajuste
+
+Apagada por defecto. Encendida: primero la descripción, al cerrarla la
+narrativa, y el botón disponible para releer. Desde el primer módulo.
+Ver `00-accesibilidad.md`.
+
+### 2.3 Una sola escena de Unity con los cuatro módulos
+
+Con puertas de verdad (panel animado dentro del marco), para que cruzar una
+puerta enseñe lo que hay al otro lado. Ver `02-direccion-visual.md`.
+
+### 2.4 Las posiciones del jugador
+
+Varias por sala, cambiando al terminar con un objeto. Obliga a exportar los
+puntos por posición y a ampliar la prueba de cobertura.
+
+### 2.5 Movimiento y sonido
+
+Clip de vídeo por recorrido (decidido el 30 de noviembre), pisadas, cabeceo de
+cámara, y el sonido de las puertas. Las reglas del sonido no cambian: detrás de
+un ítem no suena nada, ningún sonido es el único canal, y todo respeta el
+interruptor de audio.
+
+### 2.6 La narrativa reescrita
+
+Textos de objetos y registros sobre el canon. Jorge escribe el canon, yo
+escribo los textos.
+
+### 2.7 Un objeto de cyborgs en el módulo de personalidad
+
+Pedido por Jorge: que ahí se entienda que la nave la tripulan también máquinas
+pensantes. Sin figuras, que no las hay en el kit: un puesto de carga, una pieza
+de repuesto, un terminal con dos protocolos.
 
 ---
 
-### 2.3 La fluidez del desplazamiento
+## 2bis. Lo que queda de antes
 
-Jorge lo nota a ojo y tiene razón: salta. No es un defecto, es aritmética. El
-viaje son cinco imágenes (el plano general, tres pasos y el primer plano) en
-unos 620 ms, o sea **unas ocho imágenes por segundo**. El cine va a 24. A ocho
-se percibe el movimiento, pero a saltos.
-
-Lo que se puede hacer, de menos a más trabajo:
-
-1. **Decodificar antes de pintar.** Parte del tirón puede no ser el número de
-   fotogramas sino el momento del repintado: cambiar `img.src` por una imagen
-   que todavía no está decodificada produce un parón. Ya se precargan, pero no
-   se espera a `decode()`. Es barato y hay que probarlo primero, porque si el
-   problema es ese, lo demás sobra.
-2. **Fundido entre fotogramas.** Encadenar en vez de cortar disimula los
-   huecos sin añadir ni una imagen. Barato, parcial.
-3. **Un clip de vídeo corto por objeto, en lugar de los tres pasos.**
-   **Decidido el 2026-11-30: esta es la vía.** Se prueban antes la 1 y la 2
-   porque son baratas y pueden bastar, pero el objetivo es el clip. Es la
-   respuesta técnicamente correcta y además la más ligera: un códec de vídeo
-   comprime la redundancia entre fotogramas, que es justo lo que tienen estas
-   secuencias, mientras que las imágenes sueltas no comparten nada. Llegar a
-   24 fps con imágenes sueltas serían unos 285 archivos y entre 8 y 26 MB;
-   diecinueve clips de medio segundo caben en unos 3 MB.
-
-**Ojo con el 3, porque contradice una regla escrita.** En la dirección visual
-pone que las escenas se renderizan a imágenes y no a vídeo, y eso se decidió
-por la accesibilidad: lo que se ve tiene que estar en el DOM. Pero esa regla
-es sobre **las salas**, que son contenido. El tránsito hacia un objeto es una
-transición, no contenido: no se mide nada en él, y con movimiento reducido ya
-se salta entero. Si se hace, hay que escribirlo ahí para que la regla no quede
-diciendo algo que ya no es cierto.
-
-Lo que NO es la respuesta es compilar el juego en Unity WebGL. Eso sacaría el
-contenido del DOM y se llevaría por delante toda la accesibilidad, que es el
-fundamento del proyecto.
+- **Las 91 líneas de voz**, en cuanto haya voz elegida (1.1). Ojo: la narrativa
+  se reescribe, así que las voces se generan **después**, o habrá que
+  regenerarlas.
+- **Cronometrar.** Ya no antes de construir, pero sí en cuanto haya experiencia
+  completa. Todo lo de arriba suma minutos y nadie ha medido una partida
+  entera.
 
 ---
 
