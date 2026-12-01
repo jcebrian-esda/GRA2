@@ -313,6 +313,18 @@ def main():
             nuevas += 1
         manifiesto[lid] = {"archivo": str(destino.relative_to(RAIZ)),
                            "perfil": perfil, "firma": firma(texto)}
+    # Audio que ya no corresponde a ninguna linea. Pasa cada vez que se decide
+    # que algo deja de locutarse, y si no se borra queda sirviendose por web un
+    # mp3 que nada reproduce. Se avisa y se borra, no se deja ahi en silencio.
+    vivos = {lid for lid, _, _ in lineas}
+    for carpeta in SALIDA.iterdir():
+        if not carpeta.is_dir() or carpeta.name.startswith("_"):
+            continue
+        for f in carpeta.glob("*.mp3"):
+            if f.stem not in vivos:
+                print(f"  - sobra y se borra: {f.relative_to(RAIZ)}")
+                f.unlink()
+
     MANIFIESTO.parent.mkdir(parents=True, exist_ok=True)
     MANIFIESTO.write_text(json.dumps(manifiesto, ensure_ascii=False, indent=2) + "\n",
                           encoding="utf-8")
