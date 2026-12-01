@@ -47,7 +47,13 @@ ok($$(".menu .btn").map(b=>b.textContent).join(" | ") === "Jugar | Cómo jugar |
 ok($("nav.menu")?.getAttribute("aria-label") === "Menú principal", "el menu tiene etiqueta accesible");
 ok(document.body.dataset.fase === "inicio", "el cuerpo marca la fase de inicio");
 ok($(".inicio .marca h1")?.textContent === "VASSIP", "el juego se llama VASSIP: " + $(".inicio .marca h1")?.textContent);
-ok($(".inicio .subtitulo")?.textContent === "Verificación de tripulante", "y debajo va el procedimiento");
+// La portada es solo el nombre, decidido el 1 de diciembre: con el distintivo
+// encima y el subtitulo debajo se leia como una ficha tecnica. Se comprueba
+// que no han vuelto, y que tampoco se han escondido para lectores de pantalla,
+// que seria darle a quien escucha algo que nadie mas tiene.
+ok(!$(".inicio .subtitulo") && !$(".inicio .distintivo"),
+   "y no lleva nada mas alrededor");
+ok($(".inicio .marca").children.length === 1, "la marca es una sola linea");
 ok($(".btn-sonido"), "hay un control de sonido visible");
 ok($(".btn-sonido")?.hasAttribute("aria-pressed"), "el control de sonido dice si esta activado");
 ok($(".barra"), "la barra de progreso existe aunque el menu la oculte");

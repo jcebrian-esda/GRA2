@@ -75,10 +75,15 @@ export function pintarInicio({ onJugar, onContinuar, onComoSeJuega, onCreditos, 
 
   v.contenido().append(
     v.el("div", { class: "inicio" }, [
+      // Solo el nombre. Tenia encima "Protocolo post-criosueño" y debajo
+      // "Verificacion de tripulante", y entre las tres lineas la portada se
+      // leia como una ficha tecnica y no como un juego.
+      //
+      // Se quitan de verdad, no se esconden: dejarlas solo para lectores de
+      // pantalla daria a quien escucha una informacion que nadie mas tiene, y
+      // eso tambien es una asimetria. Ver docs/00-accesibilidad.md.
       v.el("div", { class: "marca" }, [
-        v.el("p", { class: "distintivo", texto: "Protocolo post-criosueño" }),
-        v.el("h1", { texto: "VASSIP" }),
-        v.el("p", { class: "subtitulo", texto: "Verificación de tripulante" })
+        v.el("h1", { texto: "VASSIP" })
       ]),
       menu,
       controlDeSonido()
