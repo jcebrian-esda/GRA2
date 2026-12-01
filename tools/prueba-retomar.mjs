@@ -103,7 +103,13 @@ if (!conFotogramas)
 await new Promise(r => setTimeout(r, 750));
 ok($("#img-fondo")?.getAttribute("src")?.includes("__"),
    "al llegar la escena es el plano corto del objeto: " + $("#img-fondo")?.getAttribute("src"));
-ok($(".flotante .consola-panel"), "y la consola de preguntas flota encima, no debajo");
+// Al llegar a un objeto lo primero es su historia, no las preguntas: la
+// consola aparece despues de pulsar "Responder preguntas".
+ok($(".flotante .consola-voz"), "lo primero que se lee es lo que cuenta el objeto");
+const aPreg = $$("button").find(x => /Responder preguntas/.test(x.textContent));
+ok(aPreg, "y hay un boton para pasar a las preguntas");
+aPreg.click();
+ok($(".flotante .consola-panel"), "entonces la consola de preguntas flota encima, no debajo");
 
 console.log(fallos.length ? `\nFALLOS: ${fallos.length}` : "\nTodo correcto.");
 process.exit(fallos.length ? 1 : 0);

@@ -31,10 +31,25 @@ tampoco lo sabes y hay que reconstruirlo.** Antes el marco era una
 "verificación de tripulante" sin motivo; ahora las preguntas son el mecanismo
 de la ficción y no un trámite incrustado en ella.
 
-**El trasfondo de la Tierra.** Quedó inhabitable por agotamiento de recursos,
-y ese agotamiento fue el final de una guerra larga por lo que quedaba. La nave
-salió buscando un planeta habitable. Esto se reparte en los registros
-opcionales, nunca se cuenta de golpe.
+**El trasfondo de la Tierra.** Canon dado por Jorge el 1 de diciembre:
+
+> La humanidad avanzó a pasos agigantados con el crecimiento exponencial de la
+> tecnología, creando máquinas inteligentes. Con el tiempo, la carrera
+> tecnológica llevó a una guerra por los recursos que provocó el agotamiento de
+> los recursos valiosos de la Tierra. Esta misión espacial busca planetas
+> habitables y ricos en recursos, para empezar de cero y evitar que se repita
+> la catástrofe.
+
+Dos cosas que conviene no perder al escribir los textos. **La causa es la
+propia carrera tecnológica**, no una guerra cualquiera: las máquinas
+inteligentes que ahora tripulan la nave son hijas de lo mismo que acabó con el
+planeta. Y **la misión no es huir, es no repetirlo**: se va a empezar de cero
+evitando la catástrofe, no sólo a sobrevivir.
+
+Eso da a los registros un tono concreto. No es nostalgia de la Tierra: es
+gente que sabe cómo terminó la última vez.
+
+Esto se reparte en los registros opcionales, nunca se cuenta de golpe.
 
 ## Lo que NO se trae
 

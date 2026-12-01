@@ -70,10 +70,15 @@ const etq = obj("Terminal de registro").getAttribute("aria-label");
 ok(etq.startsWith("Terminal de registro"), "el nombre accesible es la etiqueta: " + etq);
 ok(!etq.includes("Siete campos"), "y no arrastra la descripcion que ya no se ve");
 
-console.log("\n2. Un objeto abre preguntas");
+console.log("\n2. Un objeto cuenta su historia y despues abre preguntas");
 obj("Terminal de registro").click();
+ok($$("fieldset.item").length === 0, "al abrirlo no hay items todavia");
+ok(!$(".consola-panel"), "ni panel de consola: lo que se lee no va en la consola");
+const aPreguntas = $$("button").find(x => /Responder preguntas/.test(x.textContent));
+ok(aPreguntas, "hay un boton para pasar a las preguntas");
+aPreguntas.click();
 ok($(".consola-panel")?.getAttribute("aria-label") === "Terminal de registro",
-   "los items salen en el panel del objeto: " + $(".consola-panel")?.getAttribute("aria-label"));
+   "y entonces los items salen en el panel del objeto: " + $(".consola-panel")?.getAttribute("aria-label"));
 for (let i=0;i<4 && !$(SEL);i++){ resolver(); const b=$(".btn-primario"); if(b&&!b.disabled) b.click(); }
 ok($(SEL), "al terminar vuelve a la sala");
 ok(obj("Terminal de registro").classList.contains("hecho"), "el objeto queda marcado como hecho");
@@ -87,23 +92,35 @@ ok(document.body.textContent.includes("sala común"), "la IA comenta el traslado
 $(".btn-primario").click();
 ok($(".sala-titulo")?.textContent === "Sala común", "la sala lleva su nombre visible: " + $(".sala-titulo")?.textContent);
 
+// Abrir un objeto son dos pasos desde el 1 de diciembre: primero cuenta su
+// historia, y hay que pulsar "Responder preguntas" para llegar al test. La
+// frontera entre la ficcion y el enunciado se quiere limpia, asi que la prueba
+// tambien comprueba que existe esa pantalla.
+const abrir = nombre => {
+  obj(nombre).click();
+  const b = $$("button").find(x => /Responder preguntas/.test(x.textContent));
+  ok(b, `${nombre}: cuenta su historia antes de preguntar`);
+  ok($$("fieldset.item").length === 0, `${nombre}: y no ensena items todavia`);
+  b.click();
+};
+
 console.log("\n3b. Sala 2: tres objetos personales, orden de items fijo");
 ok($$(SEL).length === 6, `6 objetos en la sala 2 (hay ${$$(SEL).length})`);
 const conPreguntas = $$(SEL).filter(b=>b.className.includes("con-items"));
 ok(conPreguntas.length === 3, `tres objetos con preguntas (hay ${conPreguntas.length})`);
 // elegir deliberadamente en orden inverso al publicado
-obj("Arcón").click();
+abrir("Arcón");
 const primeros = $$("fieldset.item legend").map(l=>l.textContent);
 ok(primeros[0] === "Que tiende a estar callado/a.",
    "el objeto elegido primero entrega el item 1 del instrumento: " + primeros[0]);
 ok(primeros.length === 10, `diez items (hay ${primeros.length})`);
 resolver(); $(".btn-primario").click();
-obj("Maqueta").click();
+abrir("Maqueta");
 const segundos = $$("fieldset.item legend").map(l=>l.textContent);
 ok(segundos[0] === "Lleno/a de energía.", "el segundo entrega el item 11: " + segundos[0]);
 resolver(); $(".btn-primario").click();
 ok(obj("Puerta").disabled, "la puerta sigue bloqueada: falta un objeto");
-obj("Taza").click();
+abrir("Taza");
 const terceros = $$("fieldset.item legend").map(l=>l.textContent);
 ok(terceros[0] === "Que prefiere que otros asuman la responsabilidad.", "el tercero entrega el item 21: " + terceros[0]);
 resolver(); $(".btn-primario").click();

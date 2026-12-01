@@ -328,12 +328,6 @@
           "voz": "ia_fuerte",
           "origen": "nuevo",
           "texto": "En la estantería quedaron efectos personales de la tripulación. Cada uno guarda parte de la verificación."
-        },
-        {
-          "id": "s2_03",
-          "voz": "ia_suave",
-          "origen": "instrumento",
-          "texto": "Este cuestionario consta de 30 frases. Lea cada frase con atención y marque la alternativa que refleje mejor su acuerdo o desacuerdo con ella. Cada frase empieza con: Yo soy alguien."
         }
       ],
       "objetos": [
@@ -347,7 +341,11 @@
             "texto": "Una taza de la que alguien bebió durante años. El nombre del asa se ha ido borrando con los lavados."
           },
           "pantallas": 1,
-          "asset": "EssentialsKit/FBX (Unity)/Prop_Mug.fbx"
+          "asset": "EssentialsKit/FBX (Unity)/Prop_Mug.fbx",
+          "instruccion_instrumento": {
+            "voz": "ia",
+            "texto": "Este cuestionario consta de 30 frases. Lea cada frase con atención y marque la alternativa que refleje mejor su acuerdo o desacuerdo con ella. Cada frase empieza con: Yo soy alguien."
+          }
         },
         {
           "id": "maqueta",
@@ -359,7 +357,11 @@
             "texto": "Réplica a escala de una sonda de exploración, con una antena pegada con cinta después de alguna caída."
           },
           "pantallas": 1,
-          "asset": "EssentialsKit/FBX (Unity)/Prop_SatelliteDish.fbx"
+          "asset": "EssentialsKit/FBX (Unity)/Prop_SatelliteDish.fbx",
+          "instruccion_instrumento": {
+            "voz": "ia",
+            "texto": "Este cuestionario consta de 30 frases. Lea cada frase con atención y marque la alternativa que refleje mejor su acuerdo o desacuerdo con ella. Cada frase empieza con: Yo soy alguien."
+          }
         },
         {
           "id": "arcon",
@@ -371,7 +373,11 @@
             "texto": "Un arcón con las iniciales de otro tripulante. Pesa poco: casi nadie pudo traer gran cosa."
           },
           "pantallas": 1,
-          "asset": "EssentialsKit/FBX (Unity)/Prop_Chest.fbx"
+          "asset": "EssentialsKit/FBX (Unity)/Prop_Chest.fbx",
+          "instruccion_instrumento": {
+            "voz": "ia",
+            "texto": "Este cuestionario consta de 30 frases. Lea cada frase con atención y marque la alternativa que refleje mejor su acuerdo o desacuerdo con ella. Cada frase empieza con: Yo soy alguien."
+          }
         },
         {
           "id": "diario2",

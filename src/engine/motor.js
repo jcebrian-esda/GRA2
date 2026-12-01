@@ -27,10 +27,15 @@ const sec = k => GUION.secuencias[k];
 let fase = "aviso";      // aviso | inicio | intro | apertura | sala | cierre
 let slide = 0;           // diapositiva de la introduccion
 let iSala = 0;           // índice en SALAS()
-let tramoPendiente = 0;
+let tramoPendiente = 0;  // siguiente tramo sin consumir de la sala
 // Si la descripcion de la sala esta desplegada. Se reinicia al cambiar de
 // sala: cada modulo se describe solo cuando se pide.
-let describiendo = false;  // siguiente tramo sin consumir de la sala
+let describiendo = false;
+// El objeto cuenta su historia y DESPUES pregunta, con un boton de por medio.
+// Antes la narrativa y los items compartian pantalla, y entonces la ficcion se
+// lee como parte del enunciado: justo la frontera que este estudio necesita
+// limpia para poder defender que los dos formatos preguntan lo mismo.
+let presentando = false;
 let objetoActivo = null; // objeto cuyas preguntas se están respondiendo
 let pantallaObjeto = 0;  // pantalla dentro de ese objeto
 
@@ -234,6 +239,7 @@ function cercaDe(o) {
 function abrirItems(o) {
   objetoActivo = o;
   pantallaObjeto = 0;
+  presentando = !!o.intro;
   if (S.tramoDeObjeto[o.id] == null) {
     // Toma el siguiente tramo sin consumir: el orden lo fija el instrumento,
     // no la elección del participante.
@@ -255,14 +261,34 @@ function pintarPantallaItems() {
 
   const cerca = cercaDe(o);
   esc.imagen(cerca || s.fondo || null);
-  if (pantallaObjeto === 0 && cerca) esc.luz("llegada", 0.5, 0.5); else esc.apagarLuz();
+  if (presentando && cerca) esc.luz("llegada", 0.5, 0.5); else esc.apagarLuz();
   document.body.classList.toggle("en-escena", !!cerca);
   v.limpiar();
   const c = v.contenido();
   const dentro = [];
+
+  // Pantalla de presentacion: solo lo que el objeto cuenta, y un boton.
+  if (presentando) {
+    // Los botones sueltos, sin panel de consola: un panel con el nombre del
+    // objeto y nada dentro salvo dos botones se ve hueco, y la consola es
+    // para lo que se responde, no para lo que se lee.
+    dentro.push(v.dialogoIA([o.intro]));
+    dentro.push(v.botones([{
+      texto: "Responder preguntas", primario: true,
+      accion: () => { presentando = false; pintarPantallaItems(); }
+    }, {
+      texto: "Volver al módulo",
+      accion: () => { presentando = false; objetoActivo = null; pintar(); }
+    }]));
+    c.append(v.flotante(dentro));
+    v.foco();
+    return;
+  }
+
+  // Pantalla de preguntas: las instrucciones van aqui, pegadas a los items,
+  // que es donde estan en el formulario en papel. Ver docs/01-instrumentos.md.
   if (pantallaObjeto === 0) {
     const previas = [];
-    if (o.intro) previas.push(o.intro);
     if (o.instruccion) previas.push(o.instruccion);
     if (o.instruccion_instrumento) previas.push(o.instruccion_instrumento);
     if (previas.length) dentro.push(v.dialogoIA(previas));
@@ -296,6 +322,7 @@ function pintarPantallaItems() {
       if (pantallaObjeto < o.pantallas) return pintarPantallaItems();
       if (!S.objetos_hechos.includes(o.id)) S.objetos_hechos.push(o.id);
       objetoActivo = null;
+      presentando = false;
       alm.guardar(S);
       anunciarHito(salaActual().bloque);
       pintarSala();
