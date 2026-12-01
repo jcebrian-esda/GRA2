@@ -176,42 +176,50 @@
     "diario_1": {
       "titulo": "Diario de a bordo, entrada 1",
       "voz": "ia_suave",
-      "texto": "La Tierra dejó de poder sostenernos. No hubo un desastre, solo un agotamiento largo y previsible que nadie quiso detener a tiempo. Esta nave partió con el único encargo que quedaba: encontrar un mundo donde volver a empezar."
+      "texto": "La Tierra dejó de poder sostenernos. No hubo un desastre, solo un agotamiento largo y previsible que nadie quiso detener a tiempo. Esta nave partió con el único encargo que quedaba: encontrar un mundo donde volver a empezar.",
+      "id": "co-diario_1"
     },
     "mesa_1": {
       "titulo": "Mesa de instrumentos",
       "voz": "ia_suave",
-      "texto": "Superficie de trabajo del módulo. Aquí la tripulación analiza las muestras y los datos que recoge la nave durante el trayecto. Buena parte de lo que sabemos sobre los planetas candidatos salió de esta mesa."
+      "texto": "Superficie de trabajo del módulo. Aquí la tripulación analiza las muestras y los datos que recoge la nave durante el trayecto. Buena parte de lo que sabemos sobre los planetas candidatos salió de esta mesa.",
+      "id": "co-mesa_1"
     },
     "diario_2": {
       "titulo": "Diario de a bordo, entrada 2",
       "voz": "ia_suave",
-      "texto": "El viaje es más largo que una vida, así que la tripulación duerme. Cada cierto tiempo despierta a una persona para revisar los sistemas y volver a dormirla. Nadie recuerda bien cuántas veces le ha tocado."
+      "texto": "El viaje es más largo que una vida, así que la tripulación duerme. Cada cierto tiempo despierta a una persona para revisar los sistemas y volver a dormirla. Nadie recuerda bien cuántas veces le ha tocado.",
+      "id": "co-diario_2"
     },
     "ventana_2": {
       "titulo": "Ventana de observación",
       "voz": "ia_suave",
-      "texto": "Fuera no hay gran cosa que mirar. A esta velocidad las estrellas apenas se mueven, y la que buscamos todavía no es más que un punto entre otros muchos."
+      "texto": "Fuera no hay gran cosa que mirar. A esta velocidad las estrellas apenas se mueven, y la que buscamos todavía no es más que un punto entre otros muchos.",
+      "id": "co-ventana_2"
     },
     "diario_3": {
       "titulo": "Diario de a bordo, entrada 3",
       "voz": "ia_suave",
-      "texto": "Hay tres candidatos en la lista. El primero quedó descartado hace años. Del segundo seguimos sin datos suficientes. El tercero es la razón por la que esta nave sigue encendida."
+      "texto": "Hay tres candidatos en la lista. El primero quedó descartado hace años. Del segundo seguimos sin datos suficientes. El tercero es la razón por la que esta nave sigue encendida.",
+      "id": "co-diario_3"
     },
     "capsulas_4": {
       "titulo": "Ventanilla de criogenización",
       "voz": "ia_suave",
-      "texto": "Desde el pasillo se ven once cápsulas alineadas al otro lado del cristal, todas con la luz verde de funcionamiento estable. La duodécima es la suya, y está abierta."
+      "texto": "Desde el pasillo se ven once cápsulas alineadas al otro lado del cristal, todas con la luz verde de funcionamiento estable. La duodécima es la suya, y está abierta.",
+      "id": "co-capsulas_4"
     },
     "muestras_3": {
       "titulo": "Contenedor de muestras",
       "voz": "ia_suave",
-      "texto": "Semillas, esquejes y tierra, todo lo que cabía de un planeta entero en un contenedor sellado. Si alguno de los candidatos resulta viable, esto es lo primero que bajará."
+      "texto": "Semillas, esquejes y tierra, todo lo que cabía de un planeta entero en un contenedor sellado. Si alguno de los candidatos resulta viable, esto es lo primero que bajará.",
+      "id": "co-muestras_3"
     },
     "pertenencias_4": {
       "titulo": "Pertenencias sin reclamar",
       "voz": "ia_suave",
-      "texto": "Un bulto cubierto con una lona, atado y etiquetado. Pertenecía a alguien que no llegó a subir a bordo. Nadie lo ha abierto desde entonces."
+      "texto": "Un bulto cubierto con una lona, atado y etiquetado. Pertenecía a alguien que no llegó a subir a bordo. Nadie lo ha abierto desde entonces.",
+      "id": "co-pertenencias_4"
     }
   },
   "progreso": {
@@ -269,7 +277,8 @@
           "descripcion": "Siete campos de su expediente",
           "intro": {
             "voz": "ia_fuerte",
-            "texto": "Terminal de registro. Confirme la información de su expediente."
+            "texto": "Terminal de registro. Confirme la información de su expediente.",
+            "id": "obj-terminal-intro"
           },
           "pantallas": 3,
           "asset": "MegaKit/FBX (Unity)/Props/Prop_Computer.fbx"
@@ -345,7 +354,8 @@
           "descripcion": "Diez preguntas",
           "intro": {
             "voz": "ia_fuerte",
-            "texto": "Una taza de la que alguien bebió durante años. El nombre del asa se ha ido borrando con los lavados."
+            "texto": "Una taza de la que alguien bebió durante años. El nombre del asa se ha ido borrando con los lavados.",
+            "id": "obj-taza-intro"
           },
           "pantallas": 1,
           "asset": "EssentialsKit/FBX (Unity)/Prop_Mug.fbx",
@@ -362,7 +372,8 @@
           "descripcion": "Diez preguntas",
           "intro": {
             "voz": "ia_fuerte",
-            "texto": "Réplica a escala de una sonda de exploración, con una antena pegada con cinta después de alguna caída."
+            "texto": "Réplica a escala de una sonda de exploración, con una antena pegada con cinta después de alguna caída.",
+            "id": "obj-maqueta-intro"
           },
           "pantallas": 1,
           "asset": "EssentialsKit/FBX (Unity)/Prop_SatelliteDish.fbx",
@@ -379,7 +390,8 @@
           "descripcion": "Diez preguntas",
           "intro": {
             "voz": "ia_fuerte",
-            "texto": "Un arcón con las iniciales de otro tripulante. Pesa poco: casi nadie pudo traer gran cosa."
+            "texto": "Un arcón con las iniciales de otro tripulante. Pesa poco: casi nadie pudo traer gran cosa.",
+            "id": "obj-arcon-intro"
           },
           "pantallas": 1,
           "asset": "EssentialsKit/FBX (Unity)/Prop_Chest.fbx",
@@ -432,7 +444,8 @@
       "transito": {
         "voz": "ia_fuerte",
         "origen": "nuevo",
-        "texto": "Avanzando a la sala común. Es donde la tripulación pasaba las horas de guardia."
+        "texto": "Avanzando a la sala común. Es donde la tripulación pasaba las horas de guardia.",
+        "id": "sala2-transito"
       },
       "descripcion": {
         "corta": "Sala común: un mostrador curvo en el centro con una taza encima y una puerta iluminada al fondo.",
@@ -465,7 +478,8 @@
           "descripcion": "Ocho preguntas",
           "intro": {
             "voz": "ia_fuerte",
-            "texto": "Su banco de trabajo, con los proyectos a medio terminar tal como los dejó."
+            "texto": "Su banco de trabajo, con los proyectos a medio terminar tal como los dejó.",
+            "id": "obj-banco-intro"
           },
           "pantallas": 1,
           "asset": "EssentialsKit/FBX (Unity)/Prop_Desk_L.fbx",
@@ -510,7 +524,8 @@
       "transito": {
         "voz": "ia_fuerte",
         "origen": "nuevo",
-        "texto": "Avanzando al laboratorio. Su puesto de trabajo antes del criosueño."
+        "texto": "Avanzando al laboratorio. Su puesto de trabajo antes del criosueño.",
+        "id": "sala3-transito"
       },
       "descripcion": {
         "corta": "Laboratorio: un banco de trabajo a la izquierda, un contenedor de muestras en el suelo y una puerta iluminada al fondo.",
@@ -543,12 +558,14 @@
           "descripcion": "Nueve preguntas",
           "intro": {
             "voz": "ia_fuerte",
-            "texto": "Su taquilla. Dentro sigue lo poco que le dejaron traer de la Tierra, tal como lo guardó antes de dormirse."
+            "texto": "Su taquilla. Dentro sigue lo poco que le dejaron traer de la Tierra, tal como lo guardó antes de dormirse.",
+            "id": "obj-taquilla-intro"
           },
           "instruccion": {
             "voz": "ia_suave",
             "origen": "nuevo",
-            "texto": "La escala vuelve a cambiar. Ahora son siete opciones, de cero a seis, y se refieren a la frecuencia."
+            "texto": "La escala vuelve a cambiar. Ahora son siete opciones, de cero a seis, y se refieren a la frecuencia.",
+            "id": "obj-taquilla-instruccion"
           },
           "instruccion_instrumento": {
             "voz": "ia_suave",
@@ -565,7 +582,8 @@
           "descripcion": "Ocho preguntas",
           "intro": {
             "voz": "ia_fuerte",
-            "texto": "El registro de turnos de su último puesto, archivado antes del despegue."
+            "texto": "El registro de turnos de su último puesto, archivado antes del despegue.",
+            "id": "obj-registro_turnos-intro"
           },
           "pantallas": 1,
           "asset": "MegaKit/FBX (Unity)/Props/Prop_Computer.fbx"
@@ -609,7 +627,8 @@
       "transito": {
         "voz": "ia_fuerte",
         "origen": "nuevo",
-        "texto": "Avanzando al camarote. Última parada de la verificación."
+        "texto": "Avanzando al camarote. Última parada de la verificación.",
+        "id": "sala4-transito"
       },
       "descripcion": {
         "corta": "Camarote de tripulación: una caja metálica grande en el centro, una taquilla a la izquierda y el terminal de salida al fondo.",

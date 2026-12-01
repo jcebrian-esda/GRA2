@@ -16,6 +16,7 @@ import * as v from "./vista.js";
 import * as alm from "./almacen.js";
 import * as ini from "./inicio.js";
 import * as esc from "./escena.js";
+import * as voz from "./voz.js";
 
 let CFG, BANCO, GUION, PUNTOS, S;
 let tIni = {}, tOpcionales = 0;
@@ -23,6 +24,21 @@ let tIni = {}, tOpcionales = 0;
 const SALAS = () => Object.keys(GUION.salas);
 const bloque = id => BANCO.bloques.find(b => b.id === id);
 const sec = k => GUION.secuencias[k];
+
+// Todos los textos que la IA puede decir. Sirve para precalcular sus firmas y
+// poder callar si un audio se ha quedado atras respecto al guion.
+function textosLocutables() {
+  const out = [];
+  const anda = n => {
+    if (Array.isArray(n)) return n.forEach(anda);
+    if (!n || typeof n !== "object") return;
+    if (n.texto && (n.voz === "ia_fuerte" || n.voz === "ia_suave") && n.origen !== "instrumento")
+      out.push(n.texto);
+    Object.values(n).forEach(anda);
+  };
+  anda(GUION);
+  return out;
+}
 
 let fase = "aviso";      // aviso | inicio | intro | apertura | sala | cierre
 let slide = 0;           // diapositiva de la introduccion
@@ -191,6 +207,7 @@ function pintarApertura() {
       }]))
   );
   v.progreso(`Mensaje ${i + 1} de ${lineas.length}`);
+  voz.decir(lineas[i]);
   v.foco();
 }
 
@@ -210,6 +227,10 @@ function pintarSala() {
   c.append(v.el("h1", { class: "sala-titulo", texto: s.nombre }));
   const dicho = primeraVez ? s.entrada
               : listo ? [{ texto: "Verificación de este módulo completada." }] : null;
+  // Solo suena lo que dice la IA la primera vez. El recordatorio de "modulo
+  // completado" no se locuta porque no esta grabado: no es narrativa, es
+  // estado, y se genera en el motor.
+  if (primeraVez && !describiendo) voz.decirVarias(s.entrada);
 
   const objetos = s.objetos.map(o => ({
     ...o,
@@ -326,6 +347,7 @@ function pintarPantallaItems() {
     // objeto y nada dentro salvo dos botones se ve hueco, y la consola es
     // para lo que se responde, no para lo que se lee.
     dentro.push(v.dialogoIA([o.intro]));
+    voz.decir(o.intro);
     dentro.push(v.botones([{
       texto: "Responder preguntas", primario: true,
       accion: () => { presentando = false; pintarPantallaItems(); }
@@ -337,6 +359,9 @@ function pintarPantallaItems() {
     v.foco();
     return;
   }
+
+  // Detras de una pantalla de items no suena nada. Donde se mide, no se decora.
+  voz.callar();
 
   // Pantalla de preguntas: las instrucciones van aqui, pegadas a los items,
   // que es donde estan en el formulario en papel. Ver docs/01-instrumentos.md.
@@ -404,6 +429,7 @@ function abrirContenido(o) {
   esc.imagen(cerca || salaActual().fondo || null);
   if (cerca) esc.luz("llegada", 0.5, 0.5); else esc.apagarLuz();
   document.body.classList.toggle("en-escena", !!cerca);
+  voz.decir(cont);
   v.limpiar();
   v.contenido().append(
     v.consolaFlotante(cont.titulo, [
@@ -449,6 +475,7 @@ function avanzarSala() {
     v.banda([s.transito], "IA de a bordo",
       v.botones([{ texto: "Entrar", primario: true, accion: pintar }]))
   );
+  voz.decir(s.transito);
   v.progreso(`Módulo ${s.numero} de 4`);
   v.anunciar(`Entrando en: ${s.nombre}`);
   v.foco();
@@ -462,6 +489,7 @@ function pintarCierre() {
     alm.guardar(S);
   }
   v.limpiar();
+  voz.decirVarias(sec("cierre").lineas);
   v.contenido().append(
     v.dialogoIA(sec("cierre").lineas),
     v.botones([{ texto: "Ver resultado", primario: true,
@@ -481,6 +509,9 @@ function pintarCierre() {
 // el aviso mas necesario, no menos.
 function pintarResultado() {
   v.limpiar();
+  // El veredicto no se locuta: es un dato, no una linea de la IA. Lo que sigue
+  // despues si, y el aviso de fuera de ficcion tampoco, que no lo dice ella.
+  voz.decirVarias(sec("resultado").lineas);
   v.contenido().append(
     v.veredicto(sec("resultado").titulo || "Clasificación asignada", S.veredicto),
     v.dialogoIA(sec("resultado").lineas),
@@ -602,11 +633,15 @@ function ajustes() {
     const m = document.getElementById("aj-movimiento").checked;
     const a = document.getElementById("aj-audio").checked;
     const desc = document.getElementById("aj-descripcion").checked;
+    // El control de volumen estaba en el HTML desde el principio y no lo leia
+    // nadie: movias el mando y no pasaba nada.
+    const vol = Number(document.getElementById("aj-volumen").value) / 100;
+    voz.ajustar({ audio: a, volumen: vol });
     document.documentElement.dataset.texto = t;
     document.documentElement.dataset.contraste = c ? "alto" : "normal";
     ini.fondo(CFG, m);
     S.ajustes = { texto: t, contraste: c, movimiento: m, audio: a, descripcion: desc,
-                  cambios: (S.ajustes.cambios || 0) + 1 };
+                  volumen: vol, cambios: (S.ajustes.cambios || 0) + 1 };
     alm.guardar(S);
     // Si se enciende estando dentro de un modulo, se describe ya, sin esperar
     // al siguiente: quien lo activa es porque lo necesita ahora.
@@ -626,6 +661,11 @@ function ajustes() {
                          v.el("pre", { class: "error", texto: e.message }));
     return;
   }
+  // La narracion: manifiesto y firmas de los textos. Si no hay archivos, esto
+  // no falla ni avisa, simplemente no suena. El texto sigue en pantalla.
+  await voz.cargar();
+  voz.firmar(textosLocutables());
+
   const pid = idParticipante(CFG);
   S = alm.recuperar() || alm.nuevaSesion(pid);
   S.objetos_hechos ||= []; S.objetos_con_items ||= [];

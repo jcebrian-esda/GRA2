@@ -147,7 +147,7 @@ def lineas_de_la_ia():
     como el generador acabo locutando items sin que nadie se diera cuenta.
     """
     g = json.loads(GUION.read_text(encoding="utf-8"))
-    out, desconocidos, fuera = [], [], []
+    out, desconocidos, fuera, sin_id = [], [], [], []
 
     def anda(nodo, ruta):
         if isinstance(nodo, dict):
@@ -163,8 +163,10 @@ def lineas_de_la_ia():
                     fuera.append((ruta, nodo["voz"]))
                 elif nodo["voz"] not in PERFILES:
                     desconocidos.append((ruta, nodo["voz"]))
+                elif not nodo.get("id"):
+                    sin_id.append(ruta)
                 else:
-                    out.append((slug(ruta.strip("/").replace("/", "-")), nodo["texto"], nodo["voz"]))
+                    out.append((nodo["id"], nodo["texto"], nodo["voz"]))
             for k, v in nodo.items():
                 anda(v, f"{ruta}/{k}")
         elif isinstance(nodo, list):
@@ -174,6 +176,19 @@ def lineas_de_la_ia():
     anda(g, "")
 
     # Las descripciones de modulo no entran. No por olvido: ver la cabecera.
+
+    # El id es lo que ata el audio a su linea. Derivarlo de la posicion seria
+    # perder el audio de media narrativa en cuanto se reordene una frase.
+    if sin_id:
+        for ruta in sin_id:
+            print(f"  ! sin id, no se locuta: {ruta}")
+    vistos = {}
+    for lid, _, _ in out:
+        vistos[lid] = vistos.get(lid, 0) + 1
+    repes = [k for k, c in vistos.items() if c > 1]
+    if repes:
+        raise SystemExit(f"ids repetidos en el guion: {repes}. Dos lineas no "
+                         f"pueden compartir archivo de audio.")
 
     if fuera:
         print(f"  {len(fuera)} lineas con voz no locutada, que es lo correcto:")
