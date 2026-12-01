@@ -456,6 +456,32 @@ public static class GRA2_Planos
         return ruta;
     }
 
+    // Render a una ruta y un tamaño cualesquiera, sin escribir en consola.
+    //
+    // Lo usa la secuencia de recorrido, que saca cientos de fotogramas: a
+    // 1920x1080 serian gigabytes de intermedios y un log por cada uno. El
+    // video se encoda despues desde esos fotogramas y se borran.
+    public static void RenderA(string rutaCompleta, int ancho, int alto)
+    {
+        var cam = Camera.main;
+        if (cam == null) { Debug.LogError("Sin camara para " + rutaCompleta); return; }
+        var rt = new RenderTexture(ancho, alto, 24, RenderTextureFormat.ARGB32) { antiAliasing = 1 };
+        var antes = cam.targetTexture;
+        cam.targetTexture = rt;
+        cam.Render();
+        var activa = RenderTexture.active;
+        RenderTexture.active = rt;
+        var tex = new Texture2D(ancho, alto, TextureFormat.RGB24, false);
+        tex.ReadPixels(new Rect(0, 0, ancho, alto), 0, 0);
+        tex.Apply();
+        RenderTexture.active = activa;
+        cam.targetTexture = antes;
+        Directory.CreateDirectory(Path.GetDirectoryName(rutaCompleta));
+        File.WriteAllBytes(rutaCompleta, tex.EncodeToPNG());
+        Object.DestroyImmediate(tex);
+        rt.Release(); Object.DestroyImmediate(rt);
+    }
+
     public static void Render(string png)
     {
         var cam = Camera.main;

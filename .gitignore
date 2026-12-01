@@ -68,6 +68,11 @@ node_modules/
 # WebP y el juego sirve los WebP. Versionar los dos era duplicar 43 MB.
 assets/render/*.png
 
+# Fotogramas sueltos de los recorridos. Unity los escribe, ffmpeg los convierte
+# en un clip y se borran: 27 PNG a 1280x720 son 22 MB por recorrido, y el clip
+# equivalente pesa 84 KB.
+assets/crudos/
+
 # Restos de Python
 __pycache__/
 *.pyc
