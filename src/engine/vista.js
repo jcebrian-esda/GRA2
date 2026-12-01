@@ -45,6 +45,23 @@ export function dialogoIA(lineas, etiqueta = "IA de a bordo") {
   ]);
 }
 
+// La clasificación, en grande y anunciada. No lleva marco de consola de la IA
+// porque no es algo que la IA esté diciendo: es el dato en sí.
+export function veredicto(titulo, texto) {
+  return el("section", { class: "veredicto" }, [
+    el("h1", { class: "veredicto-etq", texto: titulo }),
+    el("p", { class: "veredicto-valor", texto })
+  ]);
+}
+
+// El aviso de fuera de ficción. Sin marco de consola y sin rótulo de personaje
+// a propósito: lo que dice es que lo anterior era ficción, así que decirlo con
+// la misma voz de la ficción lo desmentiría. Ver docs/00-accesibilidad.md.
+export function fueraDeFiccion(lineas) {
+  return el("section", { class: "fuera-ficcion", role: "note" },
+    lineas.map(l => el("p", { texto: typeof l === "string" ? l : l.texto })));
+}
+
 // La instrucción del instrumento, pegada a los ítems y sin marco de consola.
 //
 // No lleva el rótulo "IA de a bordo" ni su tipografía: es texto del
@@ -162,11 +179,19 @@ export function itemFicha(item, valor, alCambiar) {
 }
 
 export function botones(lista) {
-  return el("div", { class: "acciones" },
-    lista.map(b => el("button", {
+  return el("div", { class: "acciones" }, lista.map(b => {
+    const boton = el("button", {
       type: "button", class: "btn" + (b.primario ? " btn-primario" : ""),
-      texto: b.texto, onclick: b.accion, ...(b.desactivado ? { disabled: "" } : {})
-    })));
+      onclick: b.accion, ...(b.desactivado ? { disabled: "" } : {})
+    }, [el("span", { texto: b.texto })]);
+    // La flecha es decoración: el nombre accesible sigue siendo la palabra.
+    // Un botón cuyo nombre accesible fuese "→" no dice nada a quien lo oye.
+    if (b.flecha) {
+      boton.classList.add("btn-flecha");
+      boton.append(el("span", { class: "flecha", "aria-hidden": "true", texto: "→" }));
+    }
+    return boton;
+  }));
 }
 
 // Nombre accesible de un objeto. Es el mismo se dibuje como lista o sobre el

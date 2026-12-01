@@ -152,17 +152,45 @@ function entrarEnLaNave() {
   pintar();
 }
 
+// La apertura va por bloques: una linea cada vez en la banda de abajo, y una
+// flecha para pasar a la siguiente.
+//
+// Tres cosas que esto NO hace, y por que:
+//
+// - No escribe las letras una a una. Un efecto de maquina de escribir impide
+//   que un lector de pantalla lea el texto y no deja controlar el ritmo. El
+//   bloque aparece entero; lo que se escalona son los bloques.
+// - No avanza solo pasado un tiempo. Quien lee despacio no tiene que correr, y
+//   quien ya lo ha leido no tiene que esperar.
+// - No espera a que acabe el audio para dejar avanzar. La narracion nace
+//   apagada, asi que la mayoria no oira nada; y quien la tenga encendida
+//   mandara sobre ella y no al reves. Avanzar corta la linea en curso.
+let bloqueApertura = 0;
+
 function pintarApertura() {
   fondoDeSala();
+  const lineas = sec("apertura").lineas;
+  const i = Math.min(bloqueApertura, lineas.length - 1);
+  const ultimo = i >= lineas.length - 1;
+
   v.limpiar();
   v.contenido().append(
     // Dentro de la ficcion el encabezado es el procedimiento, no el nombre del
     // juego: la IA de a bordo no sabe que esto se llama VASSIP.
     v.el("h1", { texto: "Verificación de tripulante" }),
-    v.dialogoIA(sec("apertura").lineas),
-    v.botones([{ texto: "Continuar", primario: true,
-                 accion: () => { fase = "sala"; describiendo = entraDescribiendo(); pintar(); } }])
+    v.banda([lineas[i]], "IA de a bordo",
+      v.botones([{
+        texto: ultimo ? "Continuar" : "Siguiente",
+        primario: true,
+        flecha: !ultimo,
+        accion: () => {
+          if (ultimo) { bloqueApertura = 0; fase = "sala"; describiendo = entraDescribiendo(); return pintar(); }
+          bloqueApertura = i + 1;
+          pintar();
+        }
+      }]))
   );
+  v.progreso(`Mensaje ${i + 1} de ${lineas.length}`);
   v.foco();
 }
 
@@ -427,18 +455,41 @@ function avanzarSala() {
 }
 
 function pintarCierre() {
-  const ver = GUION.veredictos.opciones[Math.floor(Math.random() * GUION.veredictos.opciones.length)];
-  S.veredicto = ver;                       // aleatorio: no depende de las respuestas
-  alm.guardar(S);
-  const lineas = sec("cierre").lineas.map(l => ({ texto: l.texto.replace("{veredicto}", ver) }));
+  if (!S.veredicto) {
+    // Al azar, y no depende de las puntuaciones. Se guarda al generarlo para
+    // que volver atras o recargar no cambie el resultado a mitad del final.
+    S.veredicto = GUION.veredictos.opciones[Math.floor(Math.random() * GUION.veredictos.opciones.length)];
+    alm.guardar(S);
+  }
   v.limpiar();
   v.contenido().append(
-    v.dialogoIA(lineas),
-    v.el("hr"),
-    v.dialogoIA(sec("fuera_de_ficcion").lineas, "Fin del juego"),
-    v.botones([{ texto: "Enviar mis respuestas y finalizar", primario: true, accion: finalizar }])
+    v.dialogoIA(sec("cierre").lineas),
+    v.botones([{ texto: "Ver resultado", primario: true,
+                 accion: () => { fase = "resultado"; pintar(); } }])
   );
   v.progreso("Verificación completada");
+  v.foco();
+}
+
+// La clasificacion, en pantalla propia.
+//
+// El aviso de que es ficcion y de que se asigna al azar va AQUI, debajo del
+// resultado y antes del boton de enviar. En una pantalla posterior quien
+// cerrase la pestaña despues de leer "organismo no identificado" se iria
+// creyendo que el juego le ha dicho algo sobre si mismo, y ese texto existe
+// precisamente para que eso no pase. Darle al veredicto pantalla propia hace
+// el aviso mas necesario, no menos.
+function pintarResultado() {
+  v.limpiar();
+  v.contenido().append(
+    v.veredicto(sec("resultado").titulo || "Clasificación asignada", S.veredicto),
+    v.dialogoIA(sec("resultado").lineas),
+    v.fueraDeFiccion(sec("fuera_de_ficcion").lineas),
+    v.botones([{ texto: "Enviar respuestas y finalizar el juego",
+                 primario: true, accion: finalizar }])
+  );
+  v.progreso("Resultado");
+  v.anunciar(`Clasificación asignada: ${S.veredicto}`);
   v.foco();
 }
 
@@ -532,6 +583,7 @@ function pintar() {
   document.body.dataset.fase = "juego";
   if (fase === "apertura") return pintarApertura();
   if (fase === "cierre")   { esc.negro(); document.body.classList.remove("en-escena"); return pintarCierre(); }
+  if (fase === "resultado"){ esc.negro(); document.body.classList.remove("en-escena"); return pintarResultado(); }
   return pintarSala();
 }
 

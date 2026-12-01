@@ -685,6 +685,38 @@ body[data-fase="inicio"] #contenido > .panel-inicio { margin-top: 6vh; margin-bo
 #ajustes select { padding: .5rem .6rem; }
 
 
+/* El botón de avance de la apertura. La flecha va aparte del texto y marcada
+   aria-hidden: un botón cuyo nombre accesible fuese "→" no dice nada. */
+.btn-flecha { display: inline-flex; align-items: center; gap: .55rem; }
+.btn-flecha .flecha { font-size: 1.1em; line-height: 1; }
+
+/* La clasificación final. Grande, porque es el momento que el juego ha estado
+   prometiendo; y encima suyo el aviso de que es ficción, que va en esta misma
+   pantalla a propósito. */
+.veredicto { margin: 0 0 1.5rem; }
+.veredicto-etq {
+  font-family: var(--mono);
+  font-size: .78rem; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase;
+  opacity: .75; margin: 0 0 .4rem;
+}
+.veredicto-valor {
+  margin: 0; font-size: clamp(1.6rem, 3.2vw, 2.4rem); line-height: 1.15;
+}
+
+/* El aviso de fuera de ficción. Deliberadamente distinto de la consola de la
+   IA: lo que dice es que lo anterior era ficción, y decirlo con la misma cara
+   de la ficción se desmentiría solo. */
+.fuera-ficcion {
+  margin: 1.5rem 0;
+  padding: 1rem 1.1rem;
+  max-width: 46rem;
+  border-left: 3px solid var(--acento);
+  background: rgba(255,255,255,.04);
+}
+.fuera-ficcion p { margin: 0 0 .6rem; }
+.fuera-ficcion p:last-child { margin-bottom: 0; }
+
 /* La instrucción del instrumento: texto del cuestionario, no de la ficción.
    Sin marco de consola, sin tipografía de máquina y sin rótulo de quién habla,
    porque en la condición de control tampoco los tiene. */

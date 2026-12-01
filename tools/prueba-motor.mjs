@@ -68,7 +68,9 @@ document.getElementById("cons-acepto").click();
 for (let i=0;i<10 && document.querySelector(".intro");i++) document.querySelector("#contenido .btn-primario").click();
 
 console.log("1. La sala es una lista de objetos");
-$(".btn-primario").click();
+// La apertura va por bloques, uno por pulsacion. Se pulsa hasta llegar a la
+// sala en vez de contar los bloques: contarlos aqui ata la prueba al guion.
+for (let i = 0; i < 20 && !$(SEL); i++) $(".btn-primario")?.click();
 ok($(SEL), "la sala 1 muestra sus objetos");
 ok($$(SEL).length === 4, `4 objetos (hay ${$$(SEL).length})`);
 ok(obj("Puerta").disabled, "la puerta esta bloqueada hasta completar la verificacion");
@@ -172,6 +174,25 @@ while (g++ < 300) {
 ok(esc6, "escala de 6 puntos (autoeficacia)");
 ok(esc7, "escala de 7 puntos (UWES)");
 ok($(".btn-primario")?.textContent.includes("Enviar"), "llega al envio");
+
+// La pantalla del resultado, que es donde el juego dice al participante en que
+// lo ha clasificado. El veredicto es AL AZAR y no depende de sus respuestas, y
+// darle pantalla propia hace mas probable que alguien se lo tome como una
+// evaluacion de si mismo. Por eso el aviso que lo desmiente tiene que estar en
+// ESTA misma pantalla y ANTES del boton de enviar: en una posterior, quien
+// cierre la pestaña se va creyendo que el juego le ha dicho algo sobre el.
+console.log("\n6. El resultado y su aviso");
+const vered = $(".veredicto-valor")?.textContent;
+ok(GU.veredictos.opciones.includes(vered), "muestra la clasificacion: " + vered);
+const aviso = $(".fuera-ficcion");
+ok(!!aviso, "el aviso de fuera de ficcion esta en la misma pantalla");
+ok(/azar/i.test(aviso?.textContent || ""), "y dice que se ha asignado al azar");
+ok(!/consola/.test(aviso?.className || ""), "sin marco de consola: no lo dice la IA");
+// El orden importa tanto como la presencia: despues del boton no lo lee nadie.
+const botonEnviar = $(".btn-primario");
+ok(aviso && botonEnviar &&
+   (aviso.compareDocumentPosition(botonEnviar) & 4) !== 0,
+   "y va antes del boton de enviar, no despues");
 const s=JSON.parse(store["gra2_sesion"]);
 ok(Object.keys(s.respuestas).length === 62, `62 respuestas (hay ${Object.keys(s.respuestas).length})`);
 ok(s.objetos_con_items.length === 7, `7 objetos con preguntas usados (hay ${s.objetos_con_items.length})`);

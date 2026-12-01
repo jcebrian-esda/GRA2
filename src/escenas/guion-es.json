@@ -122,14 +122,7 @@
           "id": "ci03",
           "voz": "ia_fuerte",
           "origen": "nuevo",
-          "plantilla": true,
-          "texto": "Análisis concluido. Clasificación asignada: {veredicto}."
-        },
-        {
-          "id": "ci04",
-          "voz": "ia_fuerte",
-          "origen": "VASSIP-adaptado",
-          "texto": "Acceso autorizado. Puede proceder."
+          "texto": "Ya se ha obtenido su veredicto."
         }
       ]
     },
@@ -148,6 +141,19 @@
           "voz": "limpia",
           "origen": "nuevo",
           "texto": "Pulse el botón para enviar sus respuestas y finalizar."
+        }
+      ]
+    },
+    "resultado": {
+      "sala": 5,
+      "nota": "La clasificacion, en pantalla propia. Se llega pulsando 'Ver resultado'. El aviso de que es ficcion y azar va en ESTA misma pantalla, debajo de la clasificacion y antes del boton de enviar: en una pantalla posterior, quien cierre la pestaña se iria creyendo que el juego le ha evaluado.",
+      "titulo": "Clasificación asignada",
+      "lineas": [
+        {
+          "id": "re01",
+          "voz": "ia_fuerte",
+          "origen": "VASSIP-adaptado",
+          "texto": "Acceso autorizado. Puede proceder."
         }
       ]
     }

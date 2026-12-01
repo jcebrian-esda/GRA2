@@ -669,6 +669,54 @@ el guion.** Nadie lo habría notado mientras nadie dependiera del texto.
 
 ---
 
+## La apertura por bloques y la pantalla del resultado (1 de diciembre)
+
+Dos cambios pedidos por Jorge el 1 de diciembre por la tarde, con sus límites.
+
+### La apertura
+
+Las seis líneas de apertura dejan de salir juntas en un cuadro superpuesto y
+pasan a mostrarse **una cada vez** en la banda inferior, con una flecha para
+avanzar. Tres cosas que no hace, y por qué:
+
+- **No escribe las letras una a una.** Un efecto de máquina de escribir impide
+  que un lector de pantalla lea el texto y no deja controlar el ritmo. El
+  bloque aparece entero; lo que se escalona son los bloques.
+- **No avanza solo pasado un tiempo.** Quien lee despacio no tiene que correr y
+  quien ya lo ha leído no tiene que esperar. No hay temporizador en el código y
+  `tools/prueba-apertura.mjs` lo comprueba.
+- **No espera a que acabe el audio para dejar avanzar.** La narración nace
+  apagada, así que la mayoría recorrerá esto en silencio; y quien la tenga
+  encendida manda sobre ella y no al revés.
+
+La flecha va aparte del texto y marcada `aria-hidden`: el nombre accesible del
+botón sigue siendo "Siguiente" o "Continuar". Un botón que se llamase "→" no
+dice nada a quien lo oye.
+
+Cuesta cinco pulsaciones más que antes. Va en la cuenta de la duración, que
+sigue sin medirse en una partida entera.
+
+### La pantalla del resultado
+
+La clasificación pasa a tener pantalla propia, detrás de un botón "Ver
+resultado".
+
+**El aviso de que es ficción y de que se asigna al azar va en esa misma
+pantalla**, debajo de la clasificación y antes del botón de enviar. No en una
+posterior: quien cerrase la pestaña después de leer "organismo no identificado"
+se iría creyendo que el juego le ha dicho algo sobre sí mismo, y ese texto
+existe exactamente para que eso no pase. Darle al veredicto pantalla propia y
+tensión dramática hace el aviso más necesario, no menos.
+
+El aviso no lleva marco de consola ni rótulo de personaje, a propósito: lo que
+dice es que lo anterior era ficción, y decirlo con la misma cara de la ficción
+se desmentiría solo.
+
+`tools/prueba-motor.mjs` comprueba las tres cosas: que el aviso está, que dice
+que es al azar, y que va **antes** del botón de enviar.
+
+---
+
 ## Dos hallazgos del 1 de diciembre
 
 ### El rótulo se mide en rem y se coloca en fracciones

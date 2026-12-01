@@ -42,7 +42,8 @@ $$(".menu .btn").find(b=>b.textContent==="Jugar").click();
 document.getElementById("cons-acepto").click();
 // atravesar la introduccion narrativa
 for (let i=0;i<10 && document.querySelector(".intro");i++) document.querySelector("#contenido .btn-primario").click();
-$(".btn-primario").click();          // continuar tras la apertura
+// La apertura va por bloques, uno por pulsacion: se pulsa hasta llegar.
+for (let i = 0; i < 20 && !$(".punto, .objetos button"); i++) $(".btn-primario")?.click();
 // la ficha vive dentro de un objeto de la sala, no en una pantalla suelta
 // Los objetos son puntos sobre el plano desde que el juego va a pantalla
 // completa; .objetos es el reparto de respaldo, que esta sala ya no usa.

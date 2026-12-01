@@ -67,7 +67,8 @@ $$(".menu .btn").find(b => b.textContent === "Jugar")?.click();
 document.getElementById("cons-acepto").click();
 await esperar(100);
 for (let i = 0; i < 10 && $(".intro"); i++) $("#contenido .btn-primario")?.click();
-$("#contenido .btn-primario")?.click();
+// La apertura va por bloques: se pulsa hasta que aparezca la sala.
+for (let i = 0; i < 20 && !$(".punto, .objetos button"); i++) $("#contenido .btn-primario")?.click();
 await esperar(150);
 
 ok(banda() === "Descripción del módulo", "la banda es la descripcion: " + banda());
