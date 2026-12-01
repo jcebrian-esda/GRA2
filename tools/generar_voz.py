@@ -244,6 +244,9 @@ def main():
     ap.add_argument("--muestras", action="store_true")
     ap.add_argument("--perfiles", action="store_true",
                     help="la voz elegida en los cuatro niveles de procesado")
+    ap.add_argument("--voz", default=None,
+                    help="probar otra voz sin tocar el archivo, p.ej. "
+                         "--voz 'Mónica (Español (España))'")
     ap.add_argument("--todo", action="store_true")
     ap.add_argument("--forzar", action="store_true")
     args = ap.parse_args()
@@ -256,21 +259,30 @@ def main():
                  "Instalalo con:  brew install ffmpeg")
 
     if args.perfiles:
-        if not VOZ_IA:
+        voz = args.voz or VOZ_IA
+        if not voz:
             sys.exit("Falta elegir voz. Ejecuta --muestras primero.")
-        d = SALIDA / "_perfiles"
-        frase = ("Detecto una anomalía en la cámara de criogenización. "
-                 "Identifíquese, tripulante.")
-        print(f"La voz {VOZ_IA} en los cuatro niveles:")
+        instaladas = [n for n, _ in voces_en_espanol()]
+        if voz not in instaladas:
+            sys.exit(f"La voz {voz!r} no esta instalada.\nInstaladas:\n  "
+                     + "\n  ".join(instaladas))
+        d = SALIDA / "_perfiles" / slug(voz)
+        # Frases del juego, no una de laboratorio: lo que hay que juzgar es
+        # como dice ESTAS, con sus tildes y sus palabras largas.
+        frases = [(lid, t) for lid, t, _ in lineas_de_la_ia()
+                  if lid in ("ap03", "ap05", "ci03")]
+        print(f"La voz {voz} en los cuatro niveles, con frases del juego:")
         for nombre, cadena in MODULACIONES.items():
             PERFILES["_tmp"] = cadena
-            sintetizar(frase, VOZ_IA, "_tmp", d / f"{nombre}.mp3", forzar=True)
+            for lid, t in frases:
+                sintetizar(t, voz, "_tmp", d / f"{nombre}_{lid}.mp3", forzar=True)
             print(f"  {nombre}")
         PERFILES.pop("_tmp", None)
-        print(f"\nEn {d}. Escuchalos en orden:")
-        print("  cd ~/GRATest/data/audio/_perfiles")
-        print("  for f in nada leve medio fuerte; do echo $f; afplay $f.mp3; done")
-        print(f"\nAhora mismo el juego usa: {MODULACION}")
+        print(f"\nEn {d}. Para oirlos:")
+        print(f"  cd {d}")
+        print("  for f in nada leve medio fuerte; do echo \"== $f\"; "
+              "for g in $f_*.mp3; do afplay $g; done; done")
+        print(f"\nAhora mismo el juego usa: {VOZ_IA}, modulacion {MODULACION}")
         return
 
     if args.muestras:
