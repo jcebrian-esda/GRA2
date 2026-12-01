@@ -46,6 +46,10 @@ PICOS = {
     "objeto": -18.0,
     "puerta": -15.0,
 }
+# Los de objeto, todos al mismo pico: ninguno debe destacar sobre otro, porque
+# llamar mas la atencion sobre un objeto que sobre otro es empujar al jugador
+# hacia unos items y no hacia otros.
+PICO_OBJETO = -18.0
 
 def env(caida):
     """Envolvente de percusion: ataque instantaneo y caida exponencial."""
@@ -62,6 +66,99 @@ def pisada(agudo, grave, caida, dur=0.22):
         f"[s]{env(caida * 1.5)}[sa];"
         f"[na][sa]amix=inputs=2:weights=1 0.7"
     )
+
+
+# --- un sonido por objeto, por familias ---
+#
+# Dieciseis sonidos sueltos sin parentesco harian que la nave sonase a
+# jugueteria. Se construyen por familias, cambiando solo el tono y la duracion
+# dentro de cada una: asi un terminal suena a hermano de otro terminal y
+# distinto de un arcon, que es la informacion util.
+#
+# El sonido NO es el unico canal: el rotulo y lo que dice la IA siguen ahi, y
+# nadie necesita oir nada para saber que ha abierto. Ver 00-accesibilidad.md.
+
+def consola(f1, f2, caida=26, dur=0.16, hueco=70):
+    """Pantallas y terminales: dos tonos cortos, el segundo encadenado."""
+    return (
+        f"sine=f={f1}:d={dur}[a];"
+        f"sine=f={f2}:d={dur}[b];"
+        f"[a]{env(caida)},adelay=0|0[aa];"
+        f"[b]{env(caida)},adelay={hueco}|{hueco}[bb];"
+        "[aa][bb]amix=inputs=2:weights=1 0.8"
+    )
+
+
+def cierre(tono, caida=16, dur=0.45, roce=1400):
+    """Arcones y taquillas: el chasquido del cierre y el roce de la tapa."""
+    return (
+        f"anoisesrc=d={dur}:c=pink:a=0.8[r];"
+        f"sine=f={tono}:d={dur}[c];"
+        f"[r]highpass=f=600,lowpass=f={roce},volume='min(1,t*9)*exp(-t*5)':eval=frame[ra];"
+        f"[c]{env(caida)}[ca];"
+        "[ra][ca]amix=inputs=2:weights=0.75 1"
+    )
+
+
+def golpe(tono, caida=30, dur=0.3, brillo=3200):
+    """Lo que se toca con la mano: un toque seco sobre una superficie."""
+    return (
+        f"anoisesrc=d={dur}:c=white:a=0.6[n];"
+        f"sine=f={tono}:d={dur}[s];"
+        f"[n]highpass=f=900,lowpass=f={brillo},{env(caida * 1.6)}[na];"
+        f"[s]{env(caida)}[sa];"
+        "[na][sa]amix=inputs=2:weights=0.5 1"
+    )
+
+
+def cristal(tono, dur=0.7):
+    """Ventanas y capsulas: una resonancia larga tras el toque."""
+    return (
+        f"sine=f={tono}:d={dur}[a];"
+        f"sine=f={tono * 2.02:.0f}:d={dur}[b];"
+        f"[a]volume='exp(-t*4)':eval=frame[aa];"
+        f"[b]volume='exp(-t*7)':eval=frame[bb];"
+        "[aa][bb]amix=inputs=2:weights=1 0.55"
+    )
+
+
+def motor(tono, dur=0.5):
+    """Lo que tiene mecanismo dentro: un servo corto."""
+    return (
+        f"sine=f={tono}:d={dur}[m];"
+        f"anoisesrc=d={dur}:c=brown:a=0.5[r];"
+        "[m]vibrato=f=22:d=0.5,volume='min(1,t*8)*max(0,1-t*1.9)':eval=frame[ma];"
+        "[r]highpass=f=400,lowpass=f=2200,volume='min(1,t*6)*max(0,1-t*2)*0.6':eval=frame[ra];"
+        "[ma][ra]amix=inputs=2:weights=1 0.8"
+    )
+
+
+# Uno por objeto interactuable. El tono sube o baja dentro de la familia para
+# que dos hermanos no se confundan: los tres registros de a bordo suenan
+# parecidos entre si, como debe ser, pero no identicos.
+OBJETOS = {
+    # Pantallas
+    "terminal":        consola(760, 1140),
+    "registro_turnos": consola(700, 1050),
+    "diario1":         consola(560, 840, hueco=90),
+    "diario2":         consola(600, 900, hueco=90),
+    "diario3":         consola(640, 960, hueco=90),
+    "puerta4":         consola(520, 1300, caida=18, hueco=110),   # la salida
+    # Contenedores
+    "arcon":           cierre(150),
+    "taquilla":        cierre(120, roce=1800),
+    "pertenencias":    cierre(95, caida=12, dur=0.55, roce=1100),
+    "muestras":        cierre(180, caida=20, dur=0.4, roce=2200),
+    # Lo que se toca con la mano
+    "taza":            golpe(520, caida=34, dur=0.25, brillo=4200),
+    "mesa1":           golpe(220, caida=26),
+    "banco":           golpe(190, caida=24, dur=0.35),
+    # Cristal
+    "ventana2":        cristal(430),
+    "capsulas4":       cristal(330, dur=0.85),
+    # Mecanismo
+    "maqueta":         motor(240, dur=0.45),
+}
 
 SONIDOS = {
     # Las dos pisadas, con la derecha un pelo mas grave y mas lenta: nadie
@@ -106,7 +203,11 @@ def main():
     if not shutil.which("ffmpeg"):
         sys.exit("Falta ffmpeg: brew install ffmpeg")
     SALIDA.mkdir(parents=True, exist_ok=True)
-    for nombre, cadena in SONIDOS.items():
+    todos = dict(SONIDOS)
+    for oid, cadena in OBJETOS.items():
+        todos["obj-" + oid] = cadena
+        PICOS["obj-" + oid] = PICO_OBJETO
+    for nombre, cadena in todos.items():
         destino = SALIDA / f"{nombre}.mp3"
         crudo = SALIDA / f"_{nombre}.wav"
         # Primera pasada: el sonido sin nivelar, en wav para no perder nada.
@@ -124,7 +225,12 @@ def main():
         crudo.unlink()
         print(f"  {nombre}.mp3  pico {pico:+.1f} -> {objetivo:+.1f} dB  "
               f"({destino.stat().st_size // 1024} KB)")
-    print(f"\n{len(SONIDOS)} efectos en {SALIDA.relative_to(RAIZ)}")
+    # Un manifiesto con los nombres, para que el motor sepa cual existe sin
+    # pedirle al servidor veinte archivos al arrancar.
+    import json
+    (SALIDA / "manifiesto.json").write_text(
+        json.dumps(sorted(todos), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"\n{len(todos)} efectos en {SALIDA.relative_to(RAIZ)}")
 
 if __name__ == "__main__":
     main()

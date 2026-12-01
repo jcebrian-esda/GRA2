@@ -407,7 +407,11 @@ function pintarPantallaItems() {
     // para lo que se responde, no para lo que se lee.
     dentro.push(v.dialogoIA([o.intro]));
     sfx.silencio(false);
-    sfx.efecto("objeto");
+    // Cada objeto suena a lo que es. No es adorno: si todo suena igual, el
+    // jugador aprende que el sonido significa "he pulsado"; si cada cosa suena
+    // a lo suyo, aprende que significa "he abierto una taquilla". Si a un
+    // objeto le faltara su sonido, queda el generico y no se nota un agujero.
+    sfx.efecto("obj-" + o.id, { respaldo: "objeto" });
     voz.decir(o.intro);
     dentro.push(v.botones([{
       texto: "Responder preguntas", primario: true,
@@ -763,6 +767,7 @@ function ajustes() {
   // no falla ni avisa, simplemente no suena. El texto sigue en pantalla.
   await voz.cargar();
   voz.firmar(textosLocutables());
+  await sfx.cargarInventario();
   sfx.precargar();
 
   const pid = idParticipante(CFG);

@@ -36,13 +36,34 @@ function cargar(nombre) {
   return a;
 }
 
+// Que sonidos existen de verdad. Se lee del manifiesto que escribe
+// tools/generar_sonidos.py: preguntarselo al servidor archivo por archivo
+// serian veinte peticiones al arrancar.
+let inventario = null;
+
+export async function cargarInventario() {
+  try {
+    const r = await fetch(RUTA + "manifiesto.json");
+    inventario = r.ok ? await r.json() : null;
+  } catch { inventario = null; }
+}
+
+function existe(nombre) {
+  // Sin manifiesto no se puede saber, y suponer que no existe dejaria el juego
+  // mudo entero. Se supone que si.
+  return !inventario || inventario.includes(nombre);
+}
+
 export function precargar() {
   for (const n of ["paso1", "paso2", "objeto", "puerta"]) cargar(n);
 }
 
-export function efecto(nombre, { volumen: v } = {}) {
+export function efecto(nombre, { volumen: v, respaldo } = {}) {
   if (callado || !quiereSonido()) return false;
-  const base = cargar(nombre);
+  let base = cargar(nombre);
+  // Si un objeto no tiene sonido propio suena el generico, en vez de dejar un
+  // hueco de silencio justo donde los demas objetos responden.
+  if (base && respaldo && !existe(nombre)) base = cargar(respaldo);
   if (!base) return false;
   try {
     // Una copia por disparo: dos pisadas seguidas se solapan un poco, y con

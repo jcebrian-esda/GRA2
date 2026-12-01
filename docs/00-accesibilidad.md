@@ -741,6 +741,28 @@ la compuerta a -15. Una pisada suena dos o tres veces por recorrido y tiene
 que quedar debajo; la compuerta pasa una vez por módulo y es un
 acontecimiento.
 
+### Un sonido por objeto (1 de diciembre, idea de Jorge)
+
+Cada objeto interactuable suena a lo que es. El motivo no es adorno: si todo
+suena igual, el jugador aprende que el sonido significa "he pulsado"; si cada
+cosa suena a lo suyo, aprende que significa "he abierto una taquilla".
+
+Dieciséis sonidos sueltos sin parentesco harían que la nave sonase a
+juguetería, así que se construyen por familias y sólo cambia el tono y la
+duración dentro de cada una: terminales y registros, contenedores con cierre,
+cosas que se tocan con la mano, cristal, y mecanismo. Los tres registros de a
+bordo suenan parecidos entre sí, como debe ser, pero no idénticos.
+
+Dos cosas que esto no puede romper:
+
+- **El sonido no es el único canal.** Nadie necesita oírlo para saber qué ha
+  abierto: ahí están el rótulo y lo que dice la IA.
+- **Todos salen al mismo pico.** Que un objeto suene más fuerte que otro sería
+  empujar al participante hacia unos ítems y no hacia otros.
+
+Si a un objeto le faltara su archivo, suena el genérico, en vez de dejar un
+hueco de silencio justo donde los demás responden.
+
 El clip del recorrido va **mudo**, y las pisadas se disparan aparte. Si el
 sonido fuese dentro del vídeo, apagarlo obligaría a recodificar los treinta y
 ocho archivos.
