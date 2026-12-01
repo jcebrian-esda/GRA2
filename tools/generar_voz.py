@@ -12,16 +12,20 @@ que el estimulo auditivo sea identico para todos los participantes. Un solo
 motor, generado una vez, servido como archivos. Nada de sintesis en el navegador,
 que varia segun el sistema operativo de cada persona.
 
-Que se locuta y que no (00-accesibilidad.md, 30 de noviembre):
+Que se locuta y que no (00-accesibilidad.md):
 
-  SI   Lo que dice la IA de a bordo: apertura, entrada a cada modulo, la
-       presentacion de cada objeto, los contenidos opcionales, el cierre.
-  SI   Las descripciones espaciales de los modulos, que son el otro sitio donde
-       la voz ayuda a quien no ve el plano.
+  SI   Lo que dice la IA de a bordo, y solo eso: apertura, entrada a cada
+       modulo, presentacion de cada objeto, contenidos opcionales, sus avisos.
   NO   Los enunciados de los items ni sus opciones de respuesta. Nunca. Es lo
        unico que el estudio mide, y cambiar como se entrega cambia lo medido.
   NO   Las instrucciones de los instrumentos, por lo mismo: son texto del
        instrumento, no de la ficcion.
+  NO   Las descripciones de modulo. Quien no ve el plano pulsa el boton, sale
+       el texto, y lo lee su propio lector de pantalla. Grabarlas seria darle
+       una version peor de lo que ya tiene: mas lenta, sin poder releer, y
+       chocando con su lector si lo lleva encendido.
+  NO   Las lineas de fuera de ficcion del cierre, que no las dice la IA sino
+       el estudio.
 
 Hasta el 1 de diciembre este guion recorria el banco de items y locutaba cada
 enunciado y cada opcion, o sea exactamente lo que la decision prohibe. Las 91
@@ -31,8 +35,9 @@ Tres perfiles de procesado:
 
   ia_fuerte   La IA de la nave en narrativa y encuadre. Suena sintetica.
   ia_suave    La IA en momentos de menos presencia: contenidos opcionales.
-  limpia      Sin procesar, normalizada. Descripciones de modulo y las lineas
-              que ya estan fuera de la ficcion.
+
+Los dos acaban normalizados al mismo volumen, para que no haya que tocar el
+control segun que linea suene.
 """
 import argparse, json, subprocess, sys, unicodedata, re
 from pathlib import Path
@@ -42,10 +47,15 @@ GUION = RAIZ / "src" / "escenas" / "guion-es.json"
 SALIDA = RAIZ / "data" / "audio"
 MANIFIESTO = SALIDA / "manifiesto.json"
 
-# Sin elegir todavia. --muestras las pone a sonar; se escriben aqui los nombres
-# exactos tal como los imprime `say -v '?'`, con sus parentesis si los llevan.
+# Sin elegir todavia. --muestras la pone a sonar; se escribe aqui el nombre
+# exacto tal como lo imprime `say -v '?'`, con sus parentesis si los lleva.
+#
+# Una sola voz, y para una sola cosa: los dialogos de la IA de la nave. Las
+# descripciones de modulo NO se locutan. Quien no ve el plano pulsa el boton,
+# sale el texto y lo lee su propio lector de pantalla, a su velocidad, con su
+# voz, pudiendo releerlo y sin solaparse con nada. Grabarlas seria darle una
+# version peor de lo que ya tiene.
 VOZ_IA = None
-VOZ_ACCESIBILIDAD = None
 VELOCIDAD = 175          # palabras por minuto
 
 # Los tres perfiles terminan igual, normalizados al mismo volumen.
@@ -71,9 +81,12 @@ PERFILES = {
                   "chorus=0.7:0.9:45:0.25:0.3:1.6,"
                   "acompressor=threshold=-16dB:ratio=3,"
                   + NORMALIZA),
-    "limpia":    ("highpass=f=85,acompressor=threshold=-18dB:ratio=2.5,"
-                  + NORMALIZA),
 }
+
+# Lo que lleva estas voces en el guion y no se locuta. No se ignora en
+# silencio: el generador las nombra al terminar, para que no desaparezcan sin
+# que nadie se entere, que es como esto acabo locutando items.
+NO_LOCUTADAS = {"limpia"}
 
 # La frase de muestra lleva tildes a proposito: sin ellas una voz en espanol
 # acentua mal y se juzgaria la voz por un error del texto.
@@ -134,7 +147,7 @@ def lineas_de_la_ia():
     como el generador acabo locutando items sin que nadie se diera cuenta.
     """
     g = json.loads(GUION.read_text(encoding="utf-8"))
-    out, desconocidos = [], []
+    out, desconocidos, fuera = [], [], []
 
     def anda(nodo, ruta):
         if isinstance(nodo, dict):
@@ -146,6 +159,8 @@ def lineas_de_la_ia():
                 # que si es suya.
                 if nodo.get("origen") == "instrumento":
                     pass
+                elif nodo["voz"] in NO_LOCUTADAS:
+                    fuera.append((ruta, nodo["voz"]))
                 elif nodo["voz"] not in PERFILES:
                     desconocidos.append((ruta, nodo["voz"]))
                 else:
@@ -158,14 +173,12 @@ def lineas_de_la_ia():
 
     anda(g, "")
 
-    # Las descripciones espaciales de cada modulo, que no llevan campo voz
-    # porque no las dice la IA: las lee la voz limpia para quien no ve el plano.
-    salas = g["salas"]
-    for sala in (salas.values() if isinstance(salas, dict) else salas):
-        larga = (sala.get("descripcion") or {}).get("larga")
-        if larga:
-            out.append((f"descripcion-modulo-{sala['numero']}", larga, "limpia"))
+    # Las descripciones de modulo no entran. No por olvido: ver la cabecera.
 
+    if fuera:
+        print(f"  {len(fuera)} lineas con voz no locutada, que es lo correcto:")
+        for ruta, voz in fuera:
+            print(f"    {voz}: {ruta}")
     if desconocidos:
         for ruta, voz in desconocidos:
             print(f"  ! perfil desconocido {voz!r} en {ruta}: esa linea no se locuta")
@@ -202,30 +215,27 @@ def main():
         print(f"{len(voces)} voces en espanol instaladas:")
         for nombre, idioma in voces:
             print(f"  {nombre}  ({idioma})")
-            for perfil in ("ia_fuerte", "ia_suave", "limpia"):
+            for perfil in ("ia_fuerte", "ia_suave"):
                 sintetizar(FRASE_MUESTRA, nombre, perfil,
                            d / f"{slug(nombre)}_{perfil}.mp3", forzar=True)
         print(f"\nMuestras en {d}")
-        print("Cada voz suena tres veces: ia_fuerte es la IA en narrativa,")
-        print("ia_suave la IA en momentos de menos presencia, y limpia la que")
-        print("lee las descripciones de los modulos. Elige una para la IA y")
-        print("otra para las descripciones, y dimelas.")
+        print("Cada voz suena dos veces, que son los dos momentos de la IA:")
+        print("ia_fuerte en narrativa y ia_suave cuando tiene menos presencia.")
+        print("Hay una sola decision que tomar: la voz de la IA.")
         return
 
     if not args.todo:
         ap.print_help(); return
 
-    if not VOZ_IA or not VOZ_ACCESIBILIDAD:
+    if not VOZ_IA:
         sys.exit("Falta elegir voz. Ejecuta --muestras, escuchalas, y escribe\n"
-                 "VOZ_IA y VOZ_ACCESIBILIDAD arriba con el nombre exacto que\n"
-                 "imprime `say -v '?'`.")
+                 "VOZ_IA arriba con el nombre exacto que imprime `say -v '?'`.")
 
     lineas = lineas_de_la_ia()
     manifiesto, nuevas = {}, 0
     for lid, texto, perfil in lineas:
         destino = SALIDA / perfil / f"{lid}.mp3"
-        if sintetizar(texto, VOZ_ACCESIBILIDAD if perfil == "limpia" else VOZ_IA,
-                      perfil, destino, forzar=args.forzar):
+        if sintetizar(texto, VOZ_IA, perfil, destino, forzar=args.forzar):
             nuevas += 1
         manifiesto[lid] = {"archivo": str(destino.relative_to(RAIZ)),
                            "perfil": perfil, "firma": firma(texto)}

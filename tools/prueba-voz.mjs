@@ -44,6 +44,17 @@ L(delInstrumento.every(x => x.campo === "instruccion_instrumento"),
 L(instrucciones.filter(x => x.campo === "instruccion").every(x => x.origen !== "instrumento"),
   "ninguna instrucción del juego se hace pasar por del instrumento");
 
+console.log("\nSólo la IA tiene voz");
+// Esto lo paró Jorge el 1 de diciembre: yo habia metido las descripciones de
+// modulo en el generador, contradiciendo el argumento que el propio documento
+// de accesibilidad ya daba. Quien no ve el plano las lee con su lector de
+// pantalla, a su velocidad y pudiendo releer; una grabacion nuestra es peor.
+L(!/descripcion-modulo/.test(gen), "las descripciones de módulo no se locutan");
+L(/NO_LOCUTADAS/.test(gen), "lo que lleva voz y no se locuta está declarado, no se ignora");
+L(!/VOZ_ACCESIBILIDAD/.test(gen), "una sola voz, no dos");
+L(/NORMALIZA/.test(gen) && (gen.match(/\+ NORMALIZA/g) || []).length === 2,
+  "los dos perfiles acaban normalizados al mismo volumen");
+
 console.log("\nEl generador");
 L(/GUION\s*=/.test(gen) && !/BANCO\s*=/.test(gen), "lee el guion, no el banco de ítems");
 L(/origen"\)\s*==\s*"instrumento"/.test(gen), "excluye por origen, no por nombre de campo");

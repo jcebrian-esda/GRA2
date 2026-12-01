@@ -22,17 +22,16 @@ cd ~/GRATest && python3 tools/generar_voz.py --muestras
 ```
 
 Te lista las voces en español que tenga instalado el Mac y hace una muestra de
-cada una en los tres perfiles: `ia_fuerte` (la IA en narrativa), `ia_suave` (la
-IA en momentos de menos presencia) y `limpia` (la que lee las descripciones de
-los módulos). Quedan en `data/audio/_muestras/`.
+cada una en los dos perfiles de la IA: `ia_fuerte` (narrativa) e `ia_suave`
+(momentos de menos presencia). Quedan en `data/audio/_muestras/`.
 
-Hay que elegir **dos**: una para la IA y otra para las descripciones. Pueden
-ser la misma, pero conviene que no lo sean: quien enciende la descripción y la
-narración a la vez oye dos cosas distintas y distinguirlas ayuda.
+**Hay una sola decisión: la voz de la IA.** Las descripciones de módulo no se
+locutan, y el porqué está en `00-accesibilidad.md`: quien no ve el plano las
+lee con su propio lector de pantalla, que es mejor que una grabación nuestra.
 
 Si falta `ffmpeg`, el guion lo dice: `brew install ffmpeg`.
 
-**Generar las 42 líneas va después de reescribir la narrativa** (2.3), o habrá
+**Generar las 36 líneas va después de reescribir la narrativa** (2.3), o habrá
 que volver a generarlas. Elegir la voz se puede hacer ya.
 
 ### 1.2 Subir los commits pendientes
@@ -101,7 +100,7 @@ Las imágenes han cambiado todas, así que conviene repetirla antes del piloto.
 
 ## 2bis. Lo que queda de antes
 
-- **Las 42 líneas de voz**, en cuanto haya voz elegida (1.1) y la narrativa
+- **Las 36 líneas de voz**, en cuanto haya voz elegida (1.1) y la narrativa
   reescrita (2.3). En ese orden, o habrá que regenerarlas.
 - **Conectar la narración al motor.** El interruptor de ajustes existe y guarda
   su estado, pero no hay nada que suene: no está construido.
@@ -173,7 +172,9 @@ estudio quiere hacer.
 - **El generador de voz locutaba justo lo que estaba prohibido locutar.**
   Recorría el banco de ítems y hacía audio de cada enunciado y cada opción de
   respuesta, que es lo que la decisión del 30 de noviembre prohíbe. Las "91
-  líneas" de esta lista eran eso; las de verdad son 42.
+  líneas" de esta lista eran eso; las de verdad son 36, y sólo de la IA: las
+  descripciones de módulo tampoco se locutan, que las lee el lector de pantalla
+  del participante.
 - **La instrucción del instrumento se presentaba como dicha por la IA**, dentro
   del marco rotulado "IA de a bordo". Estaba en la pantalla correcta y
   atribuida al personaje equivocado. Ahora se pinta fuera de la consola.

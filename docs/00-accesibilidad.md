@@ -583,23 +583,35 @@ La decisión estaba escrita y el generador hacía lo contrario: recorría el ban
 de ítems y locutaba cada enunciado y cada opción de respuesta. Las "91 líneas"
 que figuraban en la lista de tareas eran eso. Corregido.
 
-Se locuta:
+**Se locuta una sola cosa: los diálogos de la IA de a bordo.** Apertura,
+entrada a cada módulo, presentación de cada objeto, contenidos opcionales y sus
+avisos propios, como que cambia la escala de respuesta. Son **36 líneas**.
 
-- Lo que dice la IA de a bordo: apertura, entrada a cada módulo, presentación
-  de cada objeto, contenidos opcionales, cierre, y sus avisos propios (por
-  ejemplo, que cambia la escala de respuesta).
-- Las cuatro descripciones espaciales de los módulos, con la voz limpia.
-
-No se locuta, nunca:
+No se locuta nada más. En concreto:
 
 - Los enunciados de los ítems ni sus opciones.
 - Las instrucciones de los instrumentos, que son texto del instrumento y no de
   la ficción. Ver `01-instrumentos.md`.
+- **Las descripciones espaciales de los módulos.** Esto se intentó meter el
+  1 de diciembre por la mañana y Jorge lo paró, con razón: contradecía el
+  argumento que este mismo documento ya daba. Quien no ve el plano pulsa el
+  botón, sale el texto, y lo lee su propio lector de pantalla. Grabarlas sería
+  darle una versión peor de la que ya tiene: más lenta, sin poder releer a su
+  ritmo, y chocando con su lector si lo lleva encendido. El texto no es el
+  sustituto pobre del audio; aquí es al revés.
+- Las líneas de fuera de ficción del cierre, que no las dice la IA sino el
+  estudio.
 
-Son **42 líneas**, no 91. El selector no es una lista aparte sino el propio
-guion: lleva `voz` lo que dice la IA, y lleva `origen: "instrumento"` lo que es
-del instrumento. Dos listas que mantener sincronizadas es como el generador
-acabó locutando ítems sin que nadie se diera cuenta.
+El selector no es una lista aparte sino el propio guion: lleva `voz` lo que
+dice la IA, y lleva `origen: "instrumento"` lo que es del instrumento. Dos
+listas que mantener sincronizadas es como el generador acabó locutando ítems
+sin que nadie se diera cuenta. Las que llevan voz y no se locutan, el generador
+las nombra al terminar, para que no desaparezcan en silencio.
+
+Una sola voz, entonces, y dos perfiles de procesado para los dos momentos de
+la IA. Los dos acaban normalizados al mismo volumen: hasta hoy sólo se
+normalizaba uno, y la voz de la IA salía entre 14 y 20 dB por debajo, lo que
+habría obligado a tocar el control de volumen a quien más depende del audio.
 
 Falta todavía lo que suena: el interruptor de ajustes existe y guarda su
 estado, pero **no hay reproducción construida**. Elegir la voz es el primero de
