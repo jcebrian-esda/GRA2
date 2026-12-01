@@ -62,30 +62,18 @@ El canon narrativo, en `04-narrativa.md`.
 
 En orden, porque cada uno depende del anterior:
 
-### 2.1 Las posiciones del jugador
-
-Varias por sala, cambiando al terminar con un objeto. Obliga a exportar los
-puntos por posición y a ampliar la prueba de cobertura.
-
-### 2.2 Movimiento y sonido
-
-Clip de vídeo por recorrido (decidido el 30 de noviembre), pisadas, cabeceo de
-cámara, y el sonido de las puertas. Las reglas del sonido no cambian: detrás de
-un ítem no suena nada, ningún sonido es el único canal, y todo respeta el
-interruptor de audio.
-
-### 2.3 La narrativa reescrita
+### 2.1 La narrativa reescrita
 
 Textos de objetos y registros sobre el canon. Jorge escribe el canon, yo
 escribo los textos.
 
-### 2.4 Un objeto de cyborgs en el módulo de personalidad
+### 2.2 Un objeto de cyborgs en el módulo de personalidad
 
 Pedido por Jorge: que ahí se entienda que la nave la tripulan también máquinas
 pensantes. Sin figuras, que no las hay en el kit: un puesto de carga, una pieza
 de repuesto, un terminal con dos protocolos.
 
-### 2.5 Repetir la auditoría de accesibilidad
+### 2.3 Repetir la auditoría de accesibilidad
 
 No se ha podido: la descarga del navegador de `playwright` está bloqueada por
 red tanto en tu máquina como en mi entorno. Desde tu terminal:
@@ -128,15 +116,29 @@ estudio quiere hacer.
 
 ## 4. El orden que propongo
 
-1. Las posiciones del jugador (2.1).
-2. La narrativa reescrita (2.3) y el objeto de cyborgs (2.4).
-3. La voz (1.1), **después** de la narrativa: generarla antes obliga a
-   regenerarla entera.
-4. Movimiento y sonido (2.2).
-5. Repetir la auditoría (2.5), prueba con VoiceOver y piloto cronometrado.
-6. Borrar las filas de prueba (1.3), en cualquier momento.
+1. La narrativa reescrita (2.1) y el objeto de cyborgs (2.2).
+2. Regenerar la voz con la narrativa nueva (`--todo --forzar`).
+3. Repetir la auditoría (2.3), prueba con VoiceOver y piloto cronometrado.
+4. Borrar las filas de prueba (1.3), en cualquier momento.
 
 ---
+
+## Cerrado el 1 de diciembre, por la tarde
+
+- **Los recorridos son vídeo a 30 fps.** 1026 fotogramas renderizados, 38
+  clips de entre 63 y 164 KB. Tres imágenes por recorrido eran cinco por
+  segundo: un pase de diapositivas, no andar. Al quitar los 59 WebP de paso
+  que sustituyen, el juego pesa menos que antes.
+- **Dos puestos por módulo.** Se cambia al terminar con cada objeto, así que
+  la sala se ve distinta cada vez que se vuelve a ella. El puesto vive en la
+  sesión: al retomar se sigue donde se estaba.
+- **Pisadas, aviso de consola y compuerta**, sintetizados con ffmpeg para no
+  depender de licencias ni de que un repositorio siga existiendo. Nivelados
+  por pico, con picos distintos a propósito.
+- La voz: Mónica, modulación fuerte. Grandpa acentuaba mal las palabras con
+  tilde.
+- La apertura ya no pinta un cuadro negro sobre el plano.
+- Los contenidos opcionales no se locutan: son documentos que el jugador lee.
 
 ## Cerrado el 1 de diciembre
 
