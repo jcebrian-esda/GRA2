@@ -84,10 +84,12 @@ const abrir = motorTxt.slice(motorTxt.indexOf("function abrirContenido"),
                              motorTxt.indexOf("function abrirContenido") + 1600);
 L(/sfx\.efecto\("obj-" \+ o\.id/.test(abrir),
   "abrirContenido también dispara el sonido del objeto");
+const guionTxt = JSON.parse(fs.readFileSync(path.join(RAIZ, "src/escenas/guion-es.json"), "utf8"));
+const manif = JSON.parse(fs.readFileSync(path.join(dir, "manifiesto.json"), "utf8"));
 const soloLeer = [];
-for (const s2 of Object.values(guion.salas))
+for (const s2 of Object.values(guionTxt.salas))
   for (const o of s2.objetos || []) if (o.accion === "leer") soloLeer.push(o.id);
-const sinSon = soloLeer.filter(id => !manifiesto.includes("obj-" + id));
+const sinSon = soloLeer.filter(id => !manif.includes("obj-" + id));
 L(sinSon.length === 0,
   sinSon.length ? `sin sonido: ${sinSon.join(", ")}` : `los ${soloLeer.length} de leer tienen el suyo`);
 
