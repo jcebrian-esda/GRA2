@@ -683,3 +683,31 @@ body[data-fase="inicio"] #contenido > .panel-inicio { margin-top: 6vh; margin-bo
 }
 #ajustes input[type="range"] { width: 100%; max-width: 16rem; }
 #ajustes select { padding: .5rem .6rem; }
+
+
+/* --- Aviso de pantalla estrecha ---------------------------------------
+   El juego es de ordenador, decidido desde el principio. Lo que lo impide
+   en una pantalla estrecha no es el aparato sino el ancho: por debajo de
+   880 px los rotulos de los objetos se pisan. Por eso el corte es una media
+   query de ancho y no un olfateo de userAgent, que se equivoca en las dos
+   direcciones y ademas no se arregla ensanchando la ventana.
+
+   Nace oculto en CSS, no en JavaScript: si el guion fallase, lo que no debe
+   pasar es que alguien juegue en una pantalla donde no caben los rotulos. */
+.estrecho { display: none; }
+
+@media (max-width: 879px) {
+  .estrecho {
+    display: grid; place-items: center;
+    position: fixed; inset: 0; z-index: 100;
+    background: var(--fondo, #070a0f);
+    padding: 1.5rem;
+  }
+  .estrecho-caja { max-width: 32rem; }
+  .estrecho-caja h2 { margin: 0 0 .75rem; }
+  .estrecho-caja p { margin: 0 0 .5rem; }
+  /* Lo de debajo no solo se tapa: se saca del arbol, para que un lector de
+     pantalla no siga leyendo una partida que no se puede jugar. */
+  body > header, body > main, body > #escena, body > .velo,
+  body > .saltar { display: none; }
+}

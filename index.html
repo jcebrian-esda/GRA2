@@ -34,6 +34,30 @@
 
 <div id="anuncios" class="visualmente-oculto" role="status" aria-live="polite"></div>
 
+<!--
+  El aviso de pantalla estrecha. Esta en el HTML y no se construye con guion
+  por una razon: si la pantalla es estrecha hay que decirlo ANTES de que se
+  cargue nada, no despues. Nace oculto y lo enciende una media query, asi que
+  funciona aunque el JavaScript falle.
+
+  El criterio es el ancho, no el aparato. Olfatear el userAgent se equivoca en
+  las dos direcciones, y lo que impide jugar no es tener un telefono sino que
+  los rotulos no caben: por debajo de 880 px se pisan unos a otros. Dicho en
+  terminos de lo que de verdad falla, el mensaje tambien es verdad para una
+  ventana de escritorio encogida, y se quita solo al ensancharla.
+-->
+<div id="estrecho" class="estrecho" role="alertdialog" aria-labelledby="estrecho-titulo" aria-describedby="estrecho-texto">
+  <div class="estrecho-caja">
+    <h2 id="estrecho-titulo">Esta verificación necesita una pantalla más ancha</h2>
+    <p id="estrecho-texto">
+      La nave se recorre señalando objetos sobre la imagen, y en una pantalla
+      estrecha sus rótulos se montan unos encima de otros. Abre este enlace en
+      un ordenador, o ensancha la ventana, y continuamos donde lo dejaste.
+    </p>
+    <p class="nota">Tus respuestas quedan guardadas en este navegador.</p>
+  </div>
+</div>
+
 <dialog id="ajustes" class="panel" aria-labelledby="ajustes-titulo">
   <h2 id="ajustes-titulo">Accesibilidad</h2>
   <p class="nota">Puedes cambiar esto en cualquier momento.</p>

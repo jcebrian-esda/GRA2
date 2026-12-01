@@ -54,54 +54,30 @@ El canon narrativo, en `04-narrativa.md`.
 
 En orden, porque cada uno depende del anterior:
 
-### 2.1 Decidir qué pasa con los rótulos en móvil
-
-**Es tuya, no mía.** Los rótulos se dimensionan en `rem`, que es una medida
-absoluta, mientras que su posición es una fracción de la imagen. En un móvil de
-390 px cada rótulo ocupa una porción enorme del cuadro. Acortarlos a palabras
-clave arregló el escritorio del todo y bajó el móvil de nueve parejas que se
-pisaban a tres, pero esas tres son puntos que están de verdad juntos en la
-imagen y no se arreglan escribiendo menos.
-
-Las tres salidas que veo, y lo que cuesta cada una:
-
-1. **Encoger la letra en pantallas estrechas.** Barato, pero baja de los 12 px
-   y eso es un problema de legibilidad, justo en el formato que el estudio
-   quiere defender.
-2. **Separar el punto del objeto al que señala.** Rompe lo único que hace que
-   pulsar sobre la imagen tenga sentido.
-3. **En pantallas estrechas, lista en vez de puntos sobre la imagen.** La lista
-   ya existe y es accesible. Pero entonces la condición gamificada se vive
-   distinta según el aparato, y eso es una diferencia que el estudio no mide y
-   podría confundir con el formato.
-
-Mientras no se decida, `tools/prueba-rotulos.mjs` lo deja como aviso con el
-motivo escrito, no como fallo: suspender ahí sólo enseñaría a ignorar el rojo.
-
-### 2.2 Las posiciones del jugador
+### 2.1 Las posiciones del jugador
 
 Varias por sala, cambiando al terminar con un objeto. Obliga a exportar los
 puntos por posición y a ampliar la prueba de cobertura.
 
-### 2.3 Movimiento y sonido
+### 2.2 Movimiento y sonido
 
 Clip de vídeo por recorrido (decidido el 30 de noviembre), pisadas, cabeceo de
 cámara, y el sonido de las puertas. Las reglas del sonido no cambian: detrás de
 un ítem no suena nada, ningún sonido es el único canal, y todo respeta el
 interruptor de audio.
 
-### 2.4 La narrativa reescrita
+### 2.3 La narrativa reescrita
 
 Textos de objetos y registros sobre el canon. Jorge escribe el canon, yo
 escribo los textos.
 
-### 2.5 Un objeto de cyborgs en el módulo de personalidad
+### 2.4 Un objeto de cyborgs en el módulo de personalidad
 
 Pedido por Jorge: que ahí se entienda que la nave la tripulan también máquinas
 pensantes. Sin figuras, que no las hay en el kit: un puesto de carga, una pieza
 de repuesto, un terminal con dos protocolos.
 
-### 2.6 Repetir la auditoría de accesibilidad
+### 2.5 Repetir la auditoría de accesibilidad
 
 No se ha podido: la descarga del navegador de `playwright` está bloqueada por
 red tanto en tu máquina como en mi entorno. Desde tu terminal:
@@ -143,14 +119,13 @@ estudio quiere hacer.
 
 ## 4. El orden que propongo
 
-1. Decidir lo de los rótulos en móvil (2.1), que es tuyo y bloquea el piloto.
-2. Las posiciones del jugador (2.2).
-3. La narrativa reescrita (2.4) y el objeto de cyborgs (2.5).
-4. La voz (1.1), **después** de la narrativa: generarla antes obliga a
+1. Las posiciones del jugador (2.1).
+2. La narrativa reescrita (2.3) y el objeto de cyborgs (2.4).
+3. La voz (1.1), **después** de la narrativa: generarla antes obliga a
    regenerarla entera.
-5. Movimiento y sonido (2.3).
-6. Repetir la auditoría (2.6), prueba con VoiceOver y piloto cronometrado.
-7. Logotipos (1.2) y borrar las filas de prueba (1.4), en cualquier momento.
+4. Movimiento y sonido (2.2).
+5. Repetir la auditoría (2.5), prueba con VoiceOver y piloto cronometrado.
+6. Logotipos (1.2) y borrar las filas de prueba (1.4), en cualquier momento.
 
 ---
 
@@ -185,6 +160,12 @@ estudio quiere hacer.
   `aria-hidden`, así que quien escuchaba oía menos de lo que los demás leían.
 - `playwright` queda declarado como dependencia. No estaba, así que la
   auditoría de accesibilidad no era reproducible por nadie.
+- **El juego dice que es de ordenador.** `00-accesibilidad.md` afirmaba desde
+  hacía tiempo que el acceso desde móvil "se detecta y se pide cambiar de
+  dispositivo", y no se detectaba: no había una sola línea que lo hiciera. Ya
+  la hay. El corte es por ancho de ventana (880 px) y no por aparato, porque
+  lo que impide jugar no es tener un teléfono sino que los rótulos no quepan, y
+  así el aviso también vale para una ventana encogida y se quita al ensancharla.
 
 ## Cerrado el 30 de noviembre
 

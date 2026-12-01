@@ -480,8 +480,18 @@ Lo que no cubre y se declara abiertamente:
   validación.
 - El UWES pregunta por el trabajo actual, así que los participantes deben estar
   empleados. Esto se filtra en el reclutamiento.
-- El juego se juega desde ordenador. El acceso desde móvil o tableta se detecta y
-  se pide cambiar de dispositivo.
+- El juego se juega desde ordenador, con navegador web. Por debajo de 880 px de
+  ancho de ventana se muestra un aviso que tapa el juego y pide abrirlo en un
+  ordenador o ensanchar la ventana. El corte es por **ancho**, no por aparato:
+  olfatear el `userAgent` se equivoca en las dos direcciones, y lo que impide
+  jugar no es tener un teléfono sino que los rótulos no quepan. Dicho así, el
+  aviso también es cierto para una ventana de escritorio encogida, y se quita
+  solo al ensancharla. Lo defiende `tools/prueba-ancho.mjs`.
+
+  Hasta el 1 de diciembre este punto decía que la detección existía, y no
+  existía: no había una sola línea que la hiciera. Queda anotado porque el
+  error es de los peores que puede tener un documento, que el siguiente en
+  leerlo se fíe.
 
 ## Nivel de conformidad
 
@@ -624,23 +634,21 @@ el guion.** Nadie lo habría notado mientras nadie dependiera del texto.
 ### El rótulo se mide en rem y se coloca en fracciones
 
 Los rótulos de los objetos se dimensionan en `rem`, que es una medida absoluta,
-mientras que su posición es una fracción de la imagen. En una pantalla ancha un
-rótulo ocupa una porción pequeña del cuadro; en un móvil de 390 px ocupa una
-porción enorme, y los rótulos se pisan unos a otros.
+mientras que su posición es una fracción de la imagen. Cuanto más estrecha la
+pantalla, mayor la porción del cuadro que ocupa cada rótulo, hasta que se pisan
+unos a otros.
 
 Medido antes de tocar nada: nueve parejas solapadas a 390 px en las cuatro
-salas, dos a 1280 px. Acortarlos a palabras clave dejó el escritorio limpio y
-el móvil en tres.
+salas, dos a 1280 px. Acortados a palabras clave, el solape desaparece a partir
+de 880 px.
 
-Esto no es cosmética. El estudio compara dos formatos de presentación, y si uno
-de los dos se degrada en móvil, parte de la diferencia que mida será del
-aparato y no del formato. Lo comprueba `tools/prueba-rotulos.mjs`, que lee el
-tamaño del propio CSS en vez de llevarlo escrito aparte.
+Eso cierra el asunto, porque por debajo de 880 px el juego no se juega: lo tapa
+el aviso del punto anterior. No hace falta que los rótulos quepan en un móvil,
+hace falta que no se juegue en un móvil, que es lo que estaba decidido desde el
+principio y lo que el código no hacía.
 
-Las tres parejas que quedan a 390 px están pendientes de una decisión de diseño
-que no es técnica (ver `08-que-queda.md`, 2.1), así que ahí la prueba avisa y
-no suspende: suspender por algo que nadie va a arreglar hoy enseña a ignorar el
-rojo.
+`tools/prueba-rotulos.mjs` comprueba que caben en los dos anchos que el juego
+acepta, y lee el tamaño del propio CSS en vez de llevarlo escrito aparte.
 
 ### El nombre accesible dice lo que se ve, y eso corta por los dos lados
 

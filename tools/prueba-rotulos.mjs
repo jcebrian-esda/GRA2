@@ -3,12 +3,11 @@
 // Dos cosas que se descubrieron juntas el 1 de diciembre:
 //
 // 1. Los rotulos se dimensionan en rem, que es una medida absoluta, mientras
-//    que su posicion es una fraccion de la imagen. En un movil de 390 px un
-//    rotulo ocupa una fraccion enorme del cuadro y se pisa con sus vecinos, en
-//    todas las salas. En el ordenador apenas pasa. Que el juego se vea distinto
-//    segun el aparato no es cosmetica aqui: el estudio compara dos formatos, y
-//    si uno de los dos se degrada en movil, la diferencia que mida puede ser
-//    del aparato y no del formato.
+//    que su posicion es una fraccion de la imagen. Cuanto mas estrecha la
+//    pantalla, mayor la porcion del cuadro que ocupa cada rotulo. Acortados a
+//    palabras clave caben sin pisarse a partir de 880 px, y por debajo de ahi
+//    el juego no se juega: lo tapa el aviso de pantalla estrecha. Aqui se
+//    comprueba que caben en los dos anchos que el juego acepta.
 //
 // 2. En la vista de lista la descripcion se ve en pantalla pero iba marcada
 //    aria-hidden sin sustituto, asi que quien escuchaba oia menos de lo que los
@@ -44,16 +43,16 @@ L(largo.length === 0,
   largo.length ? `hay rotulos largos: ${largo.map(([k, t]) => `${k}=${JSON.stringify(t)}`).join(", ")}`
                : "todos son palabras clave (16 caracteres o menos)");
 
-// El movil se avisa, no se suspende, y aqui queda escrito por que: los tres
-// solapes que quedan a 390 px no se arreglan con texto, porque son puntos que
-// estan de verdad juntos en la imagen. Arreglarlos pide una decision de
-// diseno con consecuencias para el estudio (encoger la letra por debajo de lo
-// legible, separar los puntos de donde esta el objeto, o pasar a lista en
-// pantallas estrechas, que cambiaria la experiencia segun el aparato). Hasta
-// que esa decision se tome, suspender aqui solo enseñaria a ignorar el rojo.
-const DURO = 1280;
+// Los dos anchos que se comprueban son el comodo y el mas estrecho que el
+// juego acepta. Por debajo de 880 px no se mide nada: ahi no se juega, porque
+// el aviso de pantalla estrecha tapa el juego entero (ver prueba-ancho). Esto
+// sustituye a la version del 1 de diciembre por la mañana, que avisaba de
+// solapes a 390 px como si hubiera que arreglarlos; no hay que arreglarlos,
+// hay que no jugar ahi, que es lo que estaba decidido desde el principio y lo
+// que el codigo no hacia.
+const ESTRECHO = 880;
 
-for (const ancho of [1280, 390]) {
+for (const ancho of [1280, ESTRECHO]) {
   console.log(`\nEn pantalla de ${ancho} px`);
   for (const [sala, pts] of Object.entries(puntos)) {
     const items = Object.entries(pts);
@@ -66,9 +65,8 @@ for (const ancho of [1280, 390]) {
         if (Math.abs(a.x - b.x) < (wa + wb) / 2 && Math.abs(a.y - b.y) < 0.09)
           choques.push(`${kb}+${ka}`);
       }
-    const texto = `${sala}: ${choques.length ? "se pisan " + choques.join(", ") : "sin choques"}`;
-    if (ancho === DURO || choques.length === 0) L(choques.length === 0, texto);
-    else console.log(`  ! ${texto}  (aviso: pendiente de decision de diseno)`);
+    L(choques.length === 0,
+      `${sala}: ${choques.length ? "se pisan " + choques.join(", ") : "sin choques"}`);
   }
 }
 
