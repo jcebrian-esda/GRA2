@@ -313,10 +313,18 @@ function pintarPantallaItems() {
   // Pantalla de preguntas: las instrucciones van aqui, pegadas a los items,
   // que es donde estan en el formulario en papel. Ver docs/01-instrumentos.md.
   if (pantallaObjeto === 0) {
-    const previas = [];
-    if (o.instruccion) previas.push(o.instruccion);
-    if (o.instruccion_instrumento) previas.push(o.instruccion_instrumento);
-    if (previas.length) dentro.push(v.dialogoIA(previas));
+    // Lo que dice la IA va en su consola; lo que es del instrumento, no.
+    // "Nunca en boca de la IA" (docs/01-instrumentos.md): hasta hoy estaba en
+    // la pantalla correcta pero dentro del marco rotulado "IA de a bordo", o
+    // sea atribuida a un personaje. En la condicion de control la misma
+    // instruccion es texto del cuestionario y nada mas, y esa diferencia de
+    // atribucion es justo la clase de cosa que este estudio existe para no
+    // tener. El dato que decide es "origen", que ya lo traia el guion.
+    const esDelInstrumento = x => x && x.origen === "instrumento";
+    const suyas = [o.instruccion, o.instruccion_instrumento].filter(x => x && !esDelInstrumento(x));
+    const delInstrumento = [o.instruccion, o.instruccion_instrumento].filter(esDelInstrumento);
+    if (suyas.length) dentro.push(v.dialogoIA(suyas));
+    for (const x of delInstrumento) dentro.push(v.instruccionInstrumento(x.texto));
   }
 
   const form = v.el("form", { novalidate: "" });

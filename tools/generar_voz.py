@@ -12,19 +12,35 @@ que el estimulo auditivo sea identico para todos los participantes. Un solo
 motor, generado una vez, servido como archivos. Nada de sintesis en el navegador,
 que varia segun el sistema operativo de cada persona.
 
+Que se locuta y que no (00-accesibilidad.md, 30 de noviembre):
+
+  SI   Lo que dice la IA de a bordo: apertura, entrada a cada modulo, la
+       presentacion de cada objeto, los contenidos opcionales, el cierre.
+  SI   Las descripciones espaciales de los modulos, que son el otro sitio donde
+       la voz ayuda a quien no ve el plano.
+  NO   Los enunciados de los items ni sus opciones de respuesta. Nunca. Es lo
+       unico que el estudio mide, y cambiar como se entrega cambia lo medido.
+  NO   Las instrucciones de los instrumentos, por lo mismo: son texto del
+       instrumento, no de la ficcion.
+
+Hasta el 1 de diciembre este guion recorria el banco de items y locutaba cada
+enunciado y cada opcion, o sea exactamente lo que la decision prohibe. Las 91
+lineas que figuraban en la lista de tareas eran esas. Las de verdad son 47.
+
 Tres perfiles de procesado:
 
   ia_fuerte   La IA de la nave en narrativa y encuadre. Suena sintetica.
-  ia_suave    La IA leyendo ITEMS. Procesado minimo: en el unico sitio donde se
-              mide, manda la inteligibilidad y no el caracter.
-  limpia      Voz de audiodescripcion. Sin procesar, normalizada.
+  ia_suave    La IA en momentos de menos presencia: contenidos opcionales.
+  limpia      Sin procesar, normalizada. Descripciones de modulo y las lineas
+              que ya estan fuera de la ficcion.
 """
 import argparse, json, subprocess, sys, unicodedata, re
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-BANCO = RAIZ / "data" / "items" / "es-v1.json"
+GUION = RAIZ / "src" / "escenas" / "guion-es.json"
 SALIDA = RAIZ / "data" / "audio"
+MANIFIESTO = SALIDA / "manifiesto.json"
 
 VOZ_IA = "Reed"          # cambiar tras escuchar las muestras
 VOZ_ACCESIBILIDAD = "Mónica"
@@ -68,29 +84,56 @@ def sintetizar(texto, voz, perfil, destino: Path, forzar=False):
     return True
 
 
-def lineas_del_banco():
-    """Devuelve (id, texto, perfil, carpeta) para todo lo que hay que locutar."""
-    banco = json.loads(BANCO.read_text(encoding="utf-8"))
-    out = []
-    for eid, esc in banco["escalas"].items():
-        partes = []
-        for pt in esc["puntos"]:
-            e = f'{pt["valor"]}, {pt["etiqueta"]}'
-            if pt.get("aclaracion"):
-                e += f', {pt["aclaracion"]}'
-            partes.append(e)
-        out.append((f"escala-{eid}", "Escala de respuesta. " + ". ".join(partes) + ".",
-                    "ia_suave", "escalas"))
-    for bloque in banco["bloques"]:
-        bid = bloque["id"]
-        if bloque.get("raiz"):
-            out.append((f"{bid}-raiz", bloque["raiz"], "ia_suave", bid))
-        for it in bloque["items"]:
-            texto = it["enunciado"]
-            out.append((it["id"], texto, "ia_suave", bid))
-            for i, op in enumerate(it.get("opciones", []), 1):
-                out.append((f'{it["id"]}-op{i}', op, "ia_suave", bid))
+def lineas_de_la_ia():
+    """Todo lo que la IA dice, leido del guion. Devuelve (id, texto, perfil).
+
+    El selector es el propio campo "voz" del guion: si una linea lo lleva, es
+    que habla la IA. Asi no hay dos listas que mantener sincronizadas, que es
+    como el generador acabo locutando items sin que nadie se diera cuenta.
+    """
+    g = json.loads(GUION.read_text(encoding="utf-8"))
+    out, desconocidos = [], []
+
+    def anda(nodo, ruta):
+        if isinstance(nodo, dict):
+            if "voz" in nodo and "texto" in nodo:
+                # Lo que es del instrumento no lo locuta la voz de la IA. El
+                # guion ya lo declara en "origen", asi que se mira el dato y no
+                # el nombre del campo: filtrar por nombre dejaba fuera la linea
+                # de la sala 4 en la que la IA avisa de que cambia la escala,
+                # que si es suya.
+                if nodo.get("origen") == "instrumento":
+                    pass
+                elif nodo["voz"] not in PERFILES:
+                    desconocidos.append((ruta, nodo["voz"]))
+                else:
+                    out.append((slug(ruta.strip("/").replace("/", "-")), nodo["texto"], nodo["voz"]))
+            for k, v in nodo.items():
+                anda(v, f"{ruta}/{k}")
+        elif isinstance(nodo, list):
+            for n, v in enumerate(nodo):
+                anda(v, f"{ruta}[{n}]")
+
+    anda(g, "")
+
+    # Las descripciones espaciales de cada modulo, que no llevan campo voz
+    # porque no las dice la IA: las lee la voz limpia para quien no ve el plano.
+    salas = g["salas"]
+    for sala in (salas.values() if isinstance(salas, dict) else salas):
+        larga = (sala.get("descripcion") or {}).get("larga")
+        if larga:
+            out.append((f"descripcion-modulo-{sala['numero']}", larga, "limpia"))
+
+    if desconocidos:
+        for ruta, voz in desconocidos:
+            print(f"  ! perfil desconocido {voz!r} en {ruta}: esa linea no se locuta")
     return out
+
+
+def firma(texto):
+    """Para saber si el audio se quedo atras cuando cambio el texto."""
+    import hashlib
+    return hashlib.sha256(texto.encode("utf-8")).hexdigest()[:12]
 
 
 def main():
@@ -118,23 +161,20 @@ def main():
     if not args.todo:
         ap.print_help(); return
 
-    if not BANCO.exists():
-        sys.exit(f"No encuentro el banco de items en {BANCO}")
-
-    lineas = lineas_del_banco()
-    manifiesto, nuevos = {}, 0
-    for lid, texto, perfil, carpeta in lineas:
-        destino = SALIDA / "ia" / carpeta / f"{lid}_{slug(texto)}.mp3"
-        if sintetizar(texto, VOZ_IA, perfil, destino, args.forzar):
-            nuevos += 1
-            print(f"  {lid}")
+    lineas = lineas_de_la_ia()
+    manifiesto, nuevas = {}, 0
+    for lid, texto, perfil in lineas:
+        destino = SALIDA / perfil / f"{lid}.mp3"
+        if sintetizar(texto, VOZ_ACCESIBILIDAD if perfil == "limpia" else VOZ_IA,
+                      perfil, destino, forzar=args.forzar):
+            nuevas += 1
         manifiesto[lid] = {"archivo": str(destino.relative_to(RAIZ)),
-                           "texto": texto, "perfil": perfil, "voz": VOZ_IA}
-
-    (SALIDA / "manifiesto.json").write_text(
-        json.dumps(manifiesto, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"\n{len(lineas)} lineas, {nuevos} generadas ahora.")
-    print(f"Manifiesto: {SALIDA / 'manifiesto.json'}")
+                           "perfil": perfil, "firma": firma(texto)}
+    MANIFIESTO.parent.mkdir(parents=True, exist_ok=True)
+    MANIFIESTO.write_text(json.dumps(manifiesto, ensure_ascii=False, indent=2) + "\n",
+                          encoding="utf-8")
+    print(f"{len(lineas)} lineas, {nuevas} generadas. Manifiesto en {MANIFIESTO}")
+    return
 
 
 if __name__ == "__main__":

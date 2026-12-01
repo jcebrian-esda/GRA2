@@ -177,3 +177,29 @@ estudio existe para no tener.
 
 El encabezado del ítem ("Yo soy alguien…") se queda además en cada ítem, como
 está ahora.
+
+### Y tampoco en el marco de la IA (corregido el 1 de diciembre, por la tarde)
+
+Al ir a elegir la voz apareció que "nunca en boca de la IA" se había cumplido a
+medias. La instrucción estaba en la pantalla correcta, pegada a los ítems, pero
+**dentro del marco rotulado "IA de a bordo"**, con su tipografía de consola. O
+sea, en la pantalla correcta y atribuida al personaje equivocado.
+
+En la condición de control esa misma instrucción es texto del cuestionario y
+nada más. Presentarla en un formato como dicha por un personaje y en el otro
+como texto plano es una diferencia de formato **en material del instrumento**,
+que es justo la clase de cosa que este estudio existe para no tener.
+
+Ahora se pinta fuera de la consola, sin rótulo de quién habla y sin tipografía
+de máquina.
+
+El dato que decide es `origen: "instrumento"`, que el guion ya traía y que no
+miraba nadie. Estaba además aplicado de forma desigual: dos de las cinco
+instrucciones lo llevaban y tres no, y la de autoeficacia creativa vivía en el
+campo `instruccion`, el del texto propio del juego. Las cinco están ahora
+marcadas igual y en el campo que les corresponde, y `origenes` recoge el
+vocabulario, que tampoco lo recogía.
+
+Esto tiene una consecuencia que va más allá de la pantalla: **lo que lleva
+`origen: "instrumento"` no lo locuta la voz del juego.** Ver
+`00-accesibilidad.md`.

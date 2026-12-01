@@ -45,6 +45,16 @@ export function dialogoIA(lineas, etiqueta = "IA de a bordo") {
   ]);
 }
 
+// La instrucción del instrumento, pegada a los ítems y sin marco de consola.
+//
+// No lleva el rótulo "IA de a bordo" ni su tipografía: es texto del
+// cuestionario, igual que en la condición de control, y presentarlo como dicho
+// por un personaje sería una diferencia de formato en material del
+// instrumento. Ver docs/01-instrumentos.md.
+export function instruccionInstrumento(texto) {
+  return el("p", { class: "instruccion-instrumento", texto });
+}
+
 // Panel que envuelve los ítems para que se lean como una consola de la nave.
 export function panelConsola(titulo, hijos) {
   return el("section", { class: "consola consola-panel", "aria-label": titulo }, [

@@ -685,6 +685,15 @@ body[data-fase="inicio"] #contenido > .panel-inicio { margin-top: 6vh; margin-bo
 #ajustes select { padding: .5rem .6rem; }
 
 
+/* La instrucción del instrumento: texto del cuestionario, no de la ficción.
+   Sin marco de consola, sin tipografía de máquina y sin rótulo de quién habla,
+   porque en la condición de control tampoco los tiene. */
+.instruccion-instrumento {
+  margin: 0 0 1rem;
+  max-width: 46rem;
+  line-height: 1.5;
+}
+
 /* --- Aviso de pantalla estrecha ---------------------------------------
    El juego es de ordenador, decidido desde el principio. Lo que lo impide
    en una pantalla estrecha no es el aparato sino el ancho: por debajo de

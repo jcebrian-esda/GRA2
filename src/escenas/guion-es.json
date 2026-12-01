@@ -15,7 +15,8 @@
   "origenes": {
     "VASSIP": "línea literal del proyecto anterior",
     "VASSIP-adaptado": "línea del proyecto anterior con cambios",
-    "nuevo": "escrita para esta versión"
+    "nuevo": "escrita para esta versión",
+    "instrumento": "texto literal del instrumento validado: no se reescribe, no lo locuta la voz de la IA y no se presenta como dicho por ella. Ver docs/01-instrumentos.md."
   },
   "secuencias": {
     "introduccion": {
@@ -344,7 +345,8 @@
           "asset": "EssentialsKit/FBX (Unity)/Prop_Mug.fbx",
           "instruccion_instrumento": {
             "voz": "ia",
-            "texto": "Este cuestionario consta de 30 frases. Lea cada frase con atención y marque la alternativa que refleje mejor su acuerdo o desacuerdo con ella. Cada frase empieza con: Yo soy alguien."
+            "texto": "Este cuestionario consta de 30 frases. Lea cada frase con atención y marque la alternativa que refleje mejor su acuerdo o desacuerdo con ella. Cada frase empieza con: Yo soy alguien.",
+            "origen": "instrumento"
           }
         },
         {
@@ -360,7 +362,8 @@
           "asset": "EssentialsKit/FBX (Unity)/Prop_SatelliteDish.fbx",
           "instruccion_instrumento": {
             "voz": "ia",
-            "texto": "Este cuestionario consta de 30 frases. Lea cada frase con atención y marque la alternativa que refleje mejor su acuerdo o desacuerdo con ella. Cada frase empieza con: Yo soy alguien."
+            "texto": "Este cuestionario consta de 30 frases. Lea cada frase con atención y marque la alternativa que refleje mejor su acuerdo o desacuerdo con ella. Cada frase empieza con: Yo soy alguien.",
+            "origen": "instrumento"
           }
         },
         {
@@ -376,7 +379,8 @@
           "asset": "EssentialsKit/FBX (Unity)/Prop_Chest.fbx",
           "instruccion_instrumento": {
             "voz": "ia",
-            "texto": "Este cuestionario consta de 30 frases. Lea cada frase con atención y marque la alternativa que refleje mejor su acuerdo o desacuerdo con ella. Cada frase empieza con: Yo soy alguien."
+            "texto": "Este cuestionario consta de 30 frases. Lea cada frase con atención y marque la alternativa que refleje mejor su acuerdo o desacuerdo con ella. Cada frase empieza con: Yo soy alguien.",
+            "origen": "instrumento"
           }
         },
         {
@@ -457,13 +461,13 @@
             "voz": "ia_fuerte",
             "texto": "Su banco de trabajo, con los proyectos a medio terminar tal como los dejó."
           },
-          "instruccion": {
+          "pantallas": 1,
+          "asset": "EssentialsKit/FBX (Unity)/Prop_Desk_L.fbx",
+          "instruccion_instrumento": {
             "voz": "ia_suave",
             "origen": "instrumento",
             "texto": "Por favor indique si las siguientes afirmaciones le describen como trabajador o trabajadora."
-          },
-          "pantallas": 1,
-          "asset": "EssentialsKit/FBX (Unity)/Prop_Desk_L.fbx"
+          }
         },
         {
           "id": "muestras",

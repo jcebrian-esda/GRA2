@@ -577,6 +577,34 @@ Para quién es la narración entonces: baja visión sin lector de pantalla,
 dificultades de lectura, cansancio visual, o simple preferencia. No es un
 sustituto del lector de pantalla y no debe presentarse como tal.
 
+### Qué se locuta, exactamente (1 de diciembre)
+
+La decisión estaba escrita y el generador hacía lo contrario: recorría el banco
+de ítems y locutaba cada enunciado y cada opción de respuesta. Las "91 líneas"
+que figuraban en la lista de tareas eran eso. Corregido.
+
+Se locuta:
+
+- Lo que dice la IA de a bordo: apertura, entrada a cada módulo, presentación
+  de cada objeto, contenidos opcionales, cierre, y sus avisos propios (por
+  ejemplo, que cambia la escala de respuesta).
+- Las cuatro descripciones espaciales de los módulos, con la voz limpia.
+
+No se locuta, nunca:
+
+- Los enunciados de los ítems ni sus opciones.
+- Las instrucciones de los instrumentos, que son texto del instrumento y no de
+  la ficción. Ver `01-instrumentos.md`.
+
+Son **42 líneas**, no 91. El selector no es una lista aparte sino el propio
+guion: lleva `voz` lo que dice la IA, y lleva `origen: "instrumento"` lo que es
+del instrumento. Dos listas que mantener sincronizadas es como el generador
+acabó locutando ítems sin que nadie se diera cuenta.
+
+Falta todavía lo que suena: el interruptor de ajustes existe y guarda su
+estado, pero **no hay reproducción construida**. Elegir la voz es el primero de
+tres pasos; después van generar los archivos y conectarlos al motor.
+
 ### La descripción del módulo (corregido el 30 de noviembre)
 
 Aquí me equivoqué y Jorge tenía razón. Sostuve que este juego no necesitaba
