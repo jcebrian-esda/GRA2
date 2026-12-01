@@ -12,7 +12,7 @@
 cd "$(dirname "$0")/.." || exit 1
 fallo=0
 salida=$(mktemp)
-for p in prueba-inicio prueba-identificador prueba-planos prueba-sonido prueba-intro prueba-retomar prueba-motor prueba-duracion prueba-imagenes prueba-descripcion; do
+for p in prueba-inicio prueba-identificador prueba-planos prueba-sonido prueba-intro prueba-retomar prueba-motor prueba-duracion prueba-imagenes prueba-descripcion prueba-puerta; do
   printf '\n\033[1m== %s ==\033[0m\n' "$p"
   if node "tools/$p.mjs" >"$salida" 2>&1; then :; else fallo=1; fi
   grep -v "Not implemented" "$salida"

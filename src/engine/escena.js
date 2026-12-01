@@ -219,6 +219,22 @@ export function precargar(lista) {
   } catch { /* se juega igual */ }
 }
 
+// Una secuencia de fotogramas sin viaje: la camara no se mueve, se mueve algo
+// dentro del cuadro. Es lo que abre las puertas. No lleva luz de viaje a
+// proposito: barrer la luz aqui diria "te estas desplazando", y no es cierto.
+export function secuencia(lista, ms, alTerminar) {
+  const img = $("img-fondo");
+  if (!img || !lista?.length) return alTerminar();
+  const cada = ms / lista.length;
+  let i = 0;
+  const siguiente = () => {
+    if (i >= lista.length) return alTerminar();
+    img.src = lista[i++];
+    setTimeout(siguiente, cada);
+  };
+  siguiente();
+}
+
 export function recorrido(lista, x, y, ms, alTerminar) {
   const img = $("img-fondo");
   if (!img || !lista?.length) return alTerminar();

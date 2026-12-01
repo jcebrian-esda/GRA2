@@ -195,7 +195,7 @@ function pintarSala() {
   if (puntos) {
     esc.luz("ambiente", 0.5, 0.42);
     if (!esc.sinMovimiento())
-      for (const q of Object.values(puntos)) esc.precargar(q?.pasos);
+      for (const q of Object.values(puntos)) { esc.precargar(q?.pasos); esc.precargar(q?.abre); }
     c.append(v.puntosDelPlano(objetos, puntos, elegir));
     // El boton existe solo con el ajuste encendido. A quien ve el plano no le
     // aporta nada y le alarga la partida; a quien no lo ve, le hace falta desde
@@ -222,7 +222,7 @@ function pintarSala() {
     // es lo que convierte esto en un sitio por el que uno se mueve y no en un
     // menu con fondo.
     viajarA(o, () => {
-      if (o.accion === "avanzar") return avanzarSala();
+      if (o.accion === "avanzar") return abrirPuertaY(o, avanzarSala);
       if (o.accion === "items")  return abrirItems(o);
       return abrirContenido(o);
     });
@@ -241,6 +241,18 @@ function viajarA(o, alLlegar) {
   if (p.pasos?.length) return esc.recorrido(p.pasos, p.x, p.y, 620, alLlegar);
   esc.viajar(p.x, p.y);
   setTimeout(alLlegar, 620);
+}
+
+// La puerta se abre antes de cruzarla. Sin esto, pulsar la puerta y aparecer
+// en el pasillo es teletransportarse: lo que convierte una transicion en un
+// gesto es ver moverse la cosa que uno ha tocado.
+//
+// Si el punto no trae fotogramas de apertura, o el participante ha pedido
+// movimiento reducido, se cruza directamente. Ninguna informacion vive aqui.
+function abrirPuertaY(o, alSeguir) {
+  const p = puntosDeSala()?.[o.id];
+  if (!p?.abre?.length || esc.sinMovimiento()) return alSeguir();
+  esc.secuencia(p.abre, 540, alSeguir);
 }
 
 // El plano corto del objeto en el que se esta, si lo hay.

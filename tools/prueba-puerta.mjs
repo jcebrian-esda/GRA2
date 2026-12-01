@@ -1,0 +1,70 @@
+// La puerta se abre antes de cruzarla.
+//
+// Lo que defiende esta prueba es que los fotogramas de apertura existen de
+// verdad y que el motor los reproduce antes de avanzar. Las dos mitades
+// importan: unos fotogramas que nadie reproduce no se notan, y un motor que
+// reproduce rutas que no existen deja la pantalla en negro justo al cruzar.
+//
+// Tambien comprueba que el rotulo de la puerta dice que esta cerrada: si no lo
+// dice, la apertura no se lee como consecuencia de haberla pulsado.
+//
+//   node tools/prueba-puerta.mjs
+
+import fs from "fs"; import path from "path";
+const RAIZ = process.env.RAIZ || new URL("..", import.meta.url).pathname;
+const L = (ok, t) => { console.log(`  ${ok ? "✓" : "✗"} ${t}`); if (!ok) malas++; };
+let malas = 0;
+
+const guion = JSON.parse(fs.readFileSync(path.join(RAIZ, "src/escenas/guion-es.json"), "utf8"));
+const puntos = JSON.parse(fs.readFileSync(path.join(RAIZ, "src/escenas/puntos.json"), "utf8")).salas;
+
+// Las puertas del guion: las que hacen avanzar de modulo. El "Terminal de
+// salida" del ultimo modulo tambien avanza, pero no es una puerta y no tiene
+// por que abrirse.
+const salas = Object.values(guion.salas);
+const puertas = [];
+for (const s of salas)
+  for (const o of s.objetos || [])
+    if (o.accion === "avanzar" && o.id.startsWith("puerta") && o.id !== "puerta4")
+      puertas.push({ sala: s, o });
+
+console.log(`\nPuertas que se abren: ${puertas.length}`);
+L(puertas.length === 3, "son las tres de los modulos 1, 2 y 3");
+
+for (const { sala, o } of puertas) {
+  console.log(`\n${o.id}`);
+  L(/cerrad/i.test(o.etiqueta), `el rotulo dice que esta cerrada: ${JSON.stringify(o.etiqueta)}`);
+
+  // La clave de puntos.json es el nombre de escena, no el numero de sala.
+  const clave = Object.keys(puntos).find(k => puntos[k][o.id]);
+  L(!!clave, "tiene punto en puntos.json");
+  if (!clave) continue;
+
+  const p = puntos[clave][o.id];
+  L(Array.isArray(p.abre) && p.abre.length >= 3, `trae ${p.abre?.length ?? 0} fotogramas de apertura`);
+  for (const r of p.abre || []) {
+    const f = path.join(RAIZ, r);
+    L(fs.existsSync(f), `existe ${r}`);
+  }
+  // El ultimo fotograma es la puerta abierta del todo: si no esta, el salto al
+  // transito se hace con la puerta a medias.
+  L((p.abre || []).some(r => /abre100\./.test(r)), "el ultimo es la apertura completa");
+}
+
+// Y que el motor los use. Se lee el fuente en vez de montar el DOM entero:
+// lo que puede romperse aqui es que alguien quite la llamada, no el pintado.
+const motor = fs.readFileSync(path.join(RAIZ, "src/engine/motor.js"), "utf8");
+console.log("\nEl motor");
+L(/abrirPuertaY\s*\(\s*o\s*,\s*avanzarSala\s*\)/.test(motor), "abre la puerta antes de avanzar");
+L(/esc\.secuencia\(\s*p\.abre/.test(motor), "reproduce p.abre con esc.secuencia");
+L(/precargar\(\s*q\?\.abre\s*\)/.test(motor), "precarga los fotogramas de apertura");
+
+const escena = fs.readFileSync(path.join(RAIZ, "src/engine/escena.js"), "utf8");
+L(/export function secuencia/.test(escena), "escena.js exporta secuencia");
+// La apertura no es un desplazamiento: barrer la luz de viaje aqui mentiria.
+const cuerpo = escena.slice(escena.indexOf("export function secuencia"),
+                            escena.indexOf("export function recorrido"));
+L(!/luz\("viaje"/.test(cuerpo), "y no barre la luz de viaje al abrir");
+
+console.log(malas ? `\n${malas} fallos.` : "\nTodo correcto.");
+process.exit(malas ? 1 : 0);
