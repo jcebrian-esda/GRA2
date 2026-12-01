@@ -173,6 +173,10 @@ def main():
 
     if sys.platform != "darwin":
         sys.exit("Esto necesita macOS: usa el comando `say`.")
+    import shutil
+    if not shutil.which("ffmpeg"):
+        sys.exit("Falta ffmpeg, que es lo que aplica el procesado de cada perfil.\n"
+                 "Instalalo con:  brew install ffmpeg")
 
     if args.muestras:
         voces = voces_en_espanol()
