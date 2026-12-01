@@ -29,6 +29,23 @@ for d in "$CRUDOS"/*/; do
   ffmpeg -loglevel error -y -framerate 30 -i "$d%03d.png" \
          -c:v libx264 -pix_fmt yuv420p -crf 26 -preset medium \
          -movflags +faststart "$SALIDA/$nombre.mp4" || { echo "fallo en $nombre"; exit 1; }
+
+  # La vuelta: los mismos fotogramas al reves.
+  #
+  # Volver del objeto a la sala era un corte seco, y encima cambiaba el puesto,
+  # asi que saltaban dos cosas a la vez. Con el clip invertido la camara
+  # retrocede de verdad. No hace falta renderizar nada: el camino de vuelta es
+  # el de ida al reves, y asi ademas empalma exacto por los dos extremos.
+  #
+  # Los traslados entre puestos ya traen su propio sentido contrario renderizado,
+  # porque ahi la camara tambien gira y girar al reves no es lo mismo.
+  case "$nombre" in
+    *__paso_p*) ;;
+    *) ffmpeg -loglevel error -y -framerate 30 -i "$d%03d.png" \
+              -vf reverse -c:v libx264 -pix_fmt yuv420p -crf 26 -preset medium \
+              -movflags +faststart "$SALIDA/${nombre}__vuelta.mp4" \
+         || { echo "fallo en la vuelta de $nombre"; exit 1; } ;;
+  esac
   rm -rf "$d"
   n=$((n+1))
   printf '.'

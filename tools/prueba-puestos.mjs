@@ -56,12 +56,45 @@ for (const [sala, bloque] of Object.entries(puntos)) {
   }
 }
 
+console.log("\nLa vuelta y el traslado");
+// Volver del objeto era un corte seco, y encima cambiaba el puesto: dos
+// saltos a la vez. La vuelta es el clip de ida al reves (no hay que
+// renderizar nada) y el traslado SI se renderiza aparte, porque ahi la camara
+// tambien gira y girar al reves no es lo mismo.
+for (const [sala, bloque] of Object.entries(puntos)) {
+  const t = bloque.traslados || {};
+  L(Object.keys(t).length === (bloque.puestos || []).length,
+    `${sala}: un traslado por sentido (${Object.keys(t).length})`);
+  for (const [par, ruta] of Object.entries(t)) {
+    const f = path.join(RAIZ, ruta);
+    L(fs.existsSync(f), `  ${par}: existe ${ruta.split("/").pop()}`);
+  }
+  // La vuelta se deriva del nombre de la ida. Derivar es comodo y se queda
+  // obsoleto en silencio, asi que se comprueba que cada una existe de verdad.
+  for (const puesto of bloque.puestos || [])
+    for (const [id, o] of Object.entries(puesto || {})) {
+      if (!o.video) continue;
+      const vuelta = path.join(RAIZ, o.video.replace(/\.mp4$/, "__vuelta.mp4"));
+      if (!fs.existsSync(vuelta)) L(false, `  falta la vuelta de ${id}`);
+    }
+}
+L(true, "todas las vueltas derivadas existen");
+
 console.log("\nEl motor");
 L(/function cambiarDePuesto/.test(motor), "sabe cambiar de puesto");
 L(/cambiarDePuesto\(\);/.test(motor), "y lo hace al terminar con un objeto");
 L(/S\.puestos/.test(motor), "el puesto vive en la sesión, no en una variable suelta");
 L(/function fondoDePuesto/.test(motor), "el plano general sigue al puesto");
 L(/esc\.recorridoEnVideo\(p\.video/.test(motor), "y el recorrido reproduce el clip");
+L(/function volverAlModulo/.test(motor), "sabe volver del objeto al módulo");
+L(/__vuelta\.mp4/.test(motor), "reproduciendo la ida al revés");
+L(/trasladoAlSiguiente/.test(motor), "y después camina al otro puesto");
+L(/VUELTA_MAS_RAPIDA/.test(motor), "la vuelta va más deprisa que la ida");
+// El relevo video -> imagen: primero se pone la imagen, luego se quita el
+// video. Al reves parpadea, que es lo que se veia como "frames congelados".
+const esc = fs.readFileSync(path.join(RAIZ, "src/engine/escena.js"), "utf8");
+L(/img\.addEventListener\("load", soltar/.test(esc),
+  "y el vídeo no se quita hasta que la imagen de debajo está cargada");
 // Los tres escalones: si falta el clip, quedan los fotogramas; si faltan,
 // el acercamiento por CSS. Nunca una pantalla quieta sin salida.
 const viaje = motor.slice(motor.indexOf("function viajarA"), motor.indexOf("function abrirPuertaY"));

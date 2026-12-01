@@ -239,7 +239,7 @@ export function precargarVideo(src) {
   } catch { /* se juega igual */ }
 }
 
-export function recorridoEnVideo(src, alTerminar) {
+export function recorridoEnVideo(src, alTerminar, { velocidad = 1, fin = null } = {}) {
   const capa = document.getElementById("escena");
   if (!capa || !src || sinMovimiento()) return alTerminar();
   let v;
@@ -254,8 +254,19 @@ export function recorridoEnVideo(src, alTerminar) {
   const acabar = () => {
     if (hecho) return;
     hecho = true;
-    try { v.remove(); } catch { /* ya no estaba */ }
-    alTerminar();
+    // El relevo, en este orden: primero se pone debajo la imagen en la que
+    // termina el clip, y solo despues se quita el video. Al reves se veia un
+    // parpadeo, porque entre quitar el video y tener la imagen cargada hay un
+    // fotograma con el fondo anterior o con nada.
+    const img = $("img-fondo");
+    const soltar = () => { try { v.remove(); } catch { /* ya no estaba */ } alTerminar(); };
+    if (fin && img && img.getAttribute("src") !== fin) {
+      img.addEventListener("load", soltar, { once: true });
+      img.addEventListener("error", soltar, { once: true });
+      img.src = fin;
+      img.hidden = false;
+      setTimeout(soltar, 400);     // por si la imagen ya estaba en cache
+    } else soltar();
   };
   v.addEventListener("ended", acabar, { once: true });
   v.addEventListener("error", acabar, { once: true });
@@ -263,6 +274,10 @@ export function recorridoEnVideo(src, alTerminar) {
   // no puede quedarse colgado para siempre.
   setTimeout(acabar, 4000);
   capa.append(v);
+  // La vuelta se reproduce algo mas deprisa que la ida: uno se acerca a mirar
+  // algo despacio y se retira de un paso. Ademas recorta medio segundo por
+  // objeto, y son diecinueve.
+  try { v.playbackRate = velocidad; } catch { /* no todos lo permiten */ }
   const p = v.play();
   if (p && p.catch) p.catch(acabar);
 }

@@ -342,8 +342,8 @@ function viajarA(o, alLlegar) {
     // Las pisadas van aqui y no pegadas al video: el clip es mudo a proposito,
     // para que el sonido respete el interruptor sin tener que recodificar
     // treinta y ocho archivos el dia que se cambie de idea.
-    sfx.pisadas(900);
-    return esc.recorridoEnVideo(p.video, alLlegar);
+    sfx.pisadas(1400);
+    return esc.recorridoEnVideo(p.video, alLlegar, { fin: p.cerca });
   }
   if (p.pasos?.length) return esc.recorrido(p.pasos, p.x, p.y, 620, alLlegar);
   esc.viajar(p.x, p.y);
@@ -361,6 +361,53 @@ function abrirPuertaY(o, alSeguir) {
   if (!p?.abre?.length || esc.sinMovimiento()) return alSeguir();
   sfx.efecto("puerta");
   esc.secuencia(p.abre, 540, alSeguir);
+}
+
+// La vuelta del objeto al modulo, en dos tramos encadenados.
+//
+// Antes esto era un corte seco: se cerraba el objeto, la imagen cambiaba de
+// golpe, y encima cambiaba el puesto, asi que saltaban dos cosas a la vez.
+// Jorge lo describio como que "se congelan los frames". No era congelacion,
+// era que no habia nada entre las dos imagenes.
+//
+// Ahora: primero el camino de ida reproducido al reves (uno se retira de lo
+// que estaba mirando), y despues el traslado al otro puesto. Ninguno de los
+// dos hace falta que exista: si falta cualquiera se sigue, y lo peor que pasa
+// es que vuelve el corte de antes.
+//
+// La vuelta se reproduce mas deprisa que la ida. Uno se acerca a mirar algo
+// despacio y se retira de un paso, y ademas recorta medio segundo por objeto,
+// que por diecinueve objetos son diez segundos de partida.
+const VUELTA_MAS_RAPIDA = 1.35;
+
+function vueltaDe(o) {
+  const v = puntosDeSala()?.[o?.id]?.video;
+  return v ? v.replace(/\.mp4$/, "__vuelta.mp4") : null;
+}
+
+function trasladoAlSiguiente() {
+  const n = puestosDeSala()?.puestos?.length || 1;
+  if (n < 2) return null;
+  return puestosDeSala()?.traslados?.[`${iPuesto()}-${(iPuesto() + 1) % n}`] || null;
+}
+
+function volverAlModulo(o, alFinal) {
+  const vuelta = vueltaDe(o);
+  const seguir = () => {
+    const traslado = trasladoAlSiguiente();
+    const destino = () => { cambiarDePuesto(); alFinal(); };
+    if (!traslado || esc.sinMovimiento()) return destino();
+    // El traslado termina en el plano general del OTRO puesto, que es donde
+    // se queda el jugador: hay que decirselo para que el relevo no parpadee.
+    const n = puestosDeSala()?.puestos?.length || 1;
+    const fin = puestosDeSala()?.fondos?.[(iPuesto() + 1) % n] || null;
+    sfx.pisadas(1400);
+    esc.recorridoEnVideo(traslado, destino, { fin });
+  };
+  if (!vuelta || esc.sinMovimiento()) return seguir();
+  sfx.pisadas(1400 / VUELTA_MAS_RAPIDA);
+  esc.recorridoEnVideo(vuelta, seguir,
+                       { velocidad: VUELTA_MAS_RAPIDA, fin: fondoDePuesto() });
 }
 
 // El plano corto del objeto en el que se esta, si lo hay.
@@ -473,15 +520,12 @@ function pintarPantallaItems() {
       pantallaObjeto++;
       if (pantallaObjeto < o.pantallas) return pintarPantallaItems();
       if (!S.objetos_hechos.includes(o.id)) S.objetos_hechos.push(o.id);
-      objetoActivo = null;
       presentando = false;
-      // Al terminar con un objeto el jugador se mueve a otro sitio del modulo.
-      // Sin esto, volver a la sala devuelve exactamente el plano de antes y la
-      // nave se lee como un decorado y no como un lugar.
-      cambiarDePuesto();
       alm.guardar(S);
       anunciarHito(salaActual().bloque);
-      pintarSala();
+      // Se retira del objeto y camina al otro puesto; cambiarDePuesto() va
+      // dentro, al final, para que el traslado salga de donde se estaba.
+      volverAlModulo(o, () => { objetoActivo = null; pintarSala(); });
     }
   }])]));
   c.append(v.flotante(dentro));
@@ -513,10 +557,9 @@ function abrirContenido(o) {
     v.botones([{ texto: "Volver al módulo", primario: true, accion: () => {
       tOpcionales += Date.now() - t0;
       S.tiempo_en_opcionales_ms = tOpcionales;
-      cambiarDePuesto();
       S.n_contenidos_abiertos = S.contenidos_abiertos.length;
       alm.guardar(S);
-      pintarSala();
+      volverAlModulo(o, pintarSala);
     }}])
     ])
   );

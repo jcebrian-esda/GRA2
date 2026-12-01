@@ -388,6 +388,15 @@ public static class GRA2_Nave
                 tomas++;
             }
 
+            // Los traslados entre puestos, en los dos sentidos.
+            for (int q = 0; q < puestos.Length; q++)
+            {
+                int otro = (q + 1) % puestos.Length;
+                if (otro == q) continue;
+                cuadros += RenderTraslado(cam, puestos[q], puestos[otro],
+                                          NombreTraslado(p.png, q, otro));
+            }
+
             // El transito y la puerta, desde el primer puesto.
             cam.transform.position = puestos[0].pos;
             cam.transform.rotation = Quaternion.Euler(puestos[0].giro);
@@ -462,8 +471,16 @@ public static class GRA2_Nave
     // borra. El video comprime en el tiempo, que es justo lo que un travelling
     // tiene de sobra: fotogramas casi iguales.
     public const int FPS = 30;
-    public const float DURACION = 0.9f;       // segundos de recorrido
+    // De 0,9 a 1,4 segundos. Jorge: "hay que darle mas espacio, mas tiempo".
+    // A 0,9 el recorrido terminaba antes de que diera tiempo a leerlo como un
+    // desplazamiento; a 1,4 caben dos pasos completos y se percibe la
+    // distancia recorrida. No mas, porque son 19 objetos por partida y cada
+    // decima se multiplica por diecinueve.
+    public const float DURACION = 1.4f;
     public static int Fotogramas => Mathf.RoundToInt(FPS * DURACION);
+    // Dos pasos por recorrido, que es lo que suena: sonido.js dispara las
+    // pisadas cada 340 ms y el recorrido dura 1,4 s.
+    const float PASOS_POR_RECORRIDO = 2f;
 
     static string CarpetaCrudos()
     {
@@ -504,14 +521,76 @@ public static class GRA2_Nave
             // Suavizado en los dos extremos: arrancar y parar de golpe se nota
             // mas que ir despacio.
             float e = t * t * (3f - 2f * t);
-            cam.transform.position = Vector3.Lerp(origen, pos, e);
+            var centro = Vector3.Lerp(origen, pos, e);
+
+            // Cabeceo: el vaiven de andar. Dos pasos por recorrido, apagado en
+            // los extremos para que el primer y el ultimo fotograma esten
+            // quietos (el ultimo tiene que coincidir con el primer plano).
+            //
+            // Deliberadamente pequeño. Un cabeceo marcado es de los efectos
+            // que peor sientan a quien tiene problemas vestibulares, y aunque
+            // con movimiento reducido no hay recorrido ninguno, no hace falta
+            // llegar al limite para que se lea como andar.
+            float sobre = Mathf.Sin(t * Mathf.PI);              // 0 -> 1 -> 0
+            float fase = t * Mathf.PI * 2f * PASOS_POR_RECORRIDO;
+            centro.y += Mathf.Sin(fase) * 0.035f * sobre;
+            var lateral = Vector3.Cross(Vector3.up, dir).normalized;
+            centro += lateral * (Mathf.Sin(fase * 0.5f) * 0.022f * sobre);
+
+            cam.transform.position = centro;
             cam.transform.LookAt(destino);
+            // Y un balanceo minimo, que es lo que hace que no parezca una grua
+            // sobre railes.
+            cam.transform.Rotate(0, 0, Mathf.Sin(fase * 0.5f) * 0.55f * sobre, Space.Self);
             var luz = GRA2_Planos.LuzCerca(cam, destino, dir, d, 13f * e * e);
             GRA2_Planos.RenderA(System.IO.Path.Combine(carpeta, $"{i:D3}.png"), 1280, 720);
             Object.DestroyImmediate(luz);
         }
         return n;
     }
+
+    // El traslado de un puesto a otro dentro del mismo modulo.
+    //
+    // Hasta ahora, al terminar con un objeto el jugador aparecia de golpe en
+    // el otro puesto: la sala cambiaba de un fotograma al siguiente y Jorge lo
+    // describio como que "se congelan los frames". No era congelacion, era que
+    // no habia nada entre las dos imagenes.
+    //
+    // Aqui la camara tambien gira, no solo se traslada, asi que se interpola
+    // la rotacion ademas de la posicion.
+    static int RenderTraslado(Camera cam, Puesto desde, Puesto hasta, string nombre)
+    {
+        var carpeta = System.IO.Path.Combine(CarpetaCrudos(), nombre);
+        System.IO.Directory.CreateDirectory(carpeta);
+        foreach (var f in System.IO.Directory.GetFiles(carpeta, "*.png")) System.IO.File.Delete(f);
+
+        var qa = Quaternion.Euler(desde.giro);
+        var qb = Quaternion.Euler(hasta.giro);
+        var dir = (hasta.pos - desde.pos); dir.y = 0;
+        if (dir.sqrMagnitude < 0.01f) dir = Vector3.forward;
+        dir.Normalize();
+        var lateral = Vector3.Cross(Vector3.up, dir).normalized;
+
+        int n = Fotogramas;
+        for (int i = 0; i < n; i++)
+        {
+            float t = (i + 1) / (float)n;
+            float e = t * t * (3f - 2f * t);
+            var centro = Vector3.Lerp(desde.pos, hasta.pos, e);
+            float sobre = Mathf.Sin(t * Mathf.PI);
+            float fase = t * Mathf.PI * 2f * PASOS_POR_RECORRIDO;
+            centro.y += Mathf.Sin(fase) * 0.035f * sobre;
+            centro += lateral * (Mathf.Sin(fase * 0.5f) * 0.022f * sobre);
+            cam.transform.position = centro;
+            cam.transform.rotation = Quaternion.Slerp(qa, qb, e);
+            cam.transform.Rotate(0, 0, Mathf.Sin(fase * 0.5f) * 0.55f * sobre, Space.Self);
+            GRA2_Planos.RenderA(System.IO.Path.Combine(carpeta, $"{i:D3}.png"), 1280, 720);
+        }
+        return n;
+    }
+
+    public static string NombreTraslado(string png, int de, int a) =>
+        System.IO.Path.GetFileNameWithoutExtension(png) + $"__paso_p{de + 1}p{a + 1}";
 
     // Que desde cada puesto se vean todos los objetos de su modulo. Sin esto,
     // un objeto que se salga del cuadro desde la segunda posicion no se puede
@@ -613,7 +692,15 @@ public static class GRA2_Nave
                 texto.Append((q > 0 ? ", " : "") + "\"assets/render/"
                            + png.Substring(0, png.Length - 4) + ".webp\"");
             }
-            texto.Append("],\n      \"puestos\": [\n");
+            texto.Append("],\n      \"traslados\": {");
+            for (int q = 0; q < puestos.Length; q++)
+            {
+                int otro = (q + 1) % puestos.Length;
+                if (otro == q) continue;
+                texto.Append((q > 0 ? ", " : "") + $"\"{q}-{otro}\": \"assets/video/"
+                           + NombreTraslado(p.png, q, otro) + ".mp4\"");
+            }
+            texto.Append("},\n      \"puestos\": [\n");
 
             for (int q = 0; q < puestos.Length; q++)
             {
