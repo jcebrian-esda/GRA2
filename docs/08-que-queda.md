@@ -149,7 +149,7 @@ estudio quiere hacer.
   estaban iluminando un agujero. Girado sobre X, el tercio superior pasa de
   24,9 a 38,8 de luz media, casi igual que la imagen entera (42,3). 85 renders
   rehechos.
-- La nave entera en una escena, cerrada e iluminada (ver 2.3).
+- La nave entera en una escena, cerrada e iluminada (ver 2.1).
 
 ## Cerrado el 30 de noviembre
 
