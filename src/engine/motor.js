@@ -20,7 +20,7 @@ import * as voz from "./voz.js";
 import * as sfx from "./sonido.js";
 
 let CFG, BANCO, GUION, PLANOS, PUZLES, S;
-let tIni = {}, tOpcionales = 0;
+let tIni = {}, tAntes = {}, tOpcionales = 0;
 
 const SALAS = () => Object.keys(GUION.salas);
 const bloque = id => BANCO.bloques.find(b => b.id === id);
@@ -61,6 +61,7 @@ const entraDescribiendo = () => !!document.getElementById("aj-descripcion")?.che
 let mensajes = null, iMensaje = 0;
 let presentando = false;
 let objetoActivo = null; // objeto cuyas preguntas se están respondiendo
+let avance = null;        // paso automatico a la siguiente pregunta, si esta en marcha
 let iItem = 0;           // pregunta dentro del objeto, cuando van de una en una
 
 const salaActual = () => GUION.salas[SALAS()[iSala]];
@@ -86,7 +87,8 @@ function fondoDeSala(op) {
 
 function responder(id, valor) {
   S.respuestas[id] = valor;
-  S.tiempos[id] = Date.now() - (tIni[id] || Date.now());
+  // Al volver con "Atras" y cambiar la respuesta, el tiempo se suma al de antes.
+  S.tiempos[id] = (tAntes[id] || 0) + Date.now() - (tIni[id] || Date.now());
   alm.guardar(S);
   // Acotado al contenido: fuera de el hay otro .btn-primario, el de aceptar el
   // consentimiento, y un querySelector suelto lo alcanza cuando la pantalla de
@@ -327,6 +329,7 @@ function irA(o, alLlegar) {
 }
 
 function volverALaSala(o) {
+  clearTimeout(avance); avance = null;
   if (moviendose) return;
   objetoActivo = null; presentando = false;
   const q = vistaDe(o);
@@ -376,7 +379,37 @@ function verDeCerca(o) {
   document.body.classList.toggle("en-escena", !!plano());
 }
 
+// Al elegir con el raton o el dedo se pasa solo a la pregunta siguiente. Se avisa
+// antes de empezar y se puede quitar en Accesibilidad (WCAG 3.2.2). La ultima
+// pregunta de cada objeto no avanza sola: cerrar el objeto es un acto aparte.
+const avanzaSolo = () => document.getElementById("aj-avance")?.checked !== false;
+const AVISO_AVANCE = "Al elegir una respuesta con el ratón o el dedo se pasa a la siguiente pregunta. Con «Atrás» puede volver y cambiarla.";
+
+function irAPregunta(n, { solo = false } = {}) {
+  clearTimeout(avance); avance = null;
+  iItem = n;
+  pintarPantallaItems();
+  const t = document.querySelector(".tablero");
+  if (solo) {
+    // El raton sigue donde estaba, encima de una opcion de la pregunta nueva. No
+    // se resalta hasta que se mueva, y un doble clic no la responde.
+    t.classList.add("recien");
+    setTimeout(() => t.classList.remove("recien"), 350);
+    t.classList.add("raton-quieto");
+    let x = null, y = null;
+    t.addEventListener("pointermove", function mira(e) {
+      if (x == null) { x = e.clientX; y = e.clientY; return; }
+      if (Math.hypot(e.clientX - x, e.clientY - y) < 8) return;
+      t.classList.remove("raton-quieto"); t.removeEventListener("pointermove", mira);
+    });
+  }
+  // El foco va a la respuesta marcada o a la primera opcion: quien usa teclado o
+  // lector de pantalla sigue en la pregunta y no vuelve al principio de la pagina.
+  (t.querySelector(".opcion input:checked") || t.querySelector(".opcion input"))?.focus({ preventScroll: true });
+}
+
 function pintarPantallaItems() {
+  clearTimeout(avance); avance = null;
   const s = salaActual(), o = objetoActivo, b = bloque(s.bloque);
   const escalaItem = s.escala ? BANCO.escalas[s.escala] : null;
   verDeCerca(o);
@@ -391,7 +424,8 @@ function pintarPantallaItems() {
     voz.decir(o.intro);
     v.contenido().append(v.panel({
       titulo: o.etiqueta, clase: "lectura",
-      cuerpo: [v.el("p", { texto: o.intro.texto }), o.puente ? v.pensamiento(o.puente.texto || o.puente) : null],
+      cuerpo: [v.el("p", { texto: o.intro.texto }), o.puente ? v.pensamiento(o.puente.texto || o.puente) : null,
+               escalaItem && avanzaSolo() ? v.el("p", { class: "nota aviso-avance", texto: AVISO_AVANCE }) : null],
       izquierda: salir,
       derecha: { texto: "Responder preguntas", accion: () => { presentando = false; pintarPantallaItems(); } }
     }));
@@ -418,10 +452,24 @@ function pintarPantallaItems() {
   ];
 
   const items = itemsDePantalla();
+  const total = unoPorPantalla() ? itemsDelObjeto().length : 0;
+  const quedan = unoPorPantalla() && iItem + 1 < total;
+  const seguir = () => {
+    if (!pantallaCompleta()) return;
+    if (quedan) return irAPregunta(iItem + 1);
+    if (!S.objetos_hechos.includes(o.id)) S.objetos_hechos.push(o.id);
+    alm.guardar(S);
+    anunciarHito(s.bloque);
+    volverALaSala(o);
+  };
   const form = v.el("form", { novalidate: "", class: escalaItem ? "" : "ficha-completa" });
+  // Intro sobre una respuesta hace lo mismo que el boton de avanzar.
   form.addEventListener("submit", e => e.preventDefault());
+  if (escalaItem) form.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.repeat && e.target.matches("input")) { e.preventDefault(); seguir(); }
+  });
   for (const it of items) {
-    tIni[it.id] = Date.now();
+    tIni[it.id] = Date.now(); tAntes[it.id] = S.tiempos[it.id] || 0;
     // Si el identificador vino en el enlace, se ensena y no se vuelve a pedir.
     let item = it;
     if (it.clave === "prolific_id" && S.participante) {
@@ -429,12 +477,14 @@ function pintarPantallaItems() {
       item = { ...it, soloLectura: true, ayuda: "Viene de su enlace. No hace falta escribirlo." };
     }
     form.append(escalaItem
-      ? v.itemLikert(item, escalaItem, b.raiz, S.respuestas[item.id], responder)
+      ? v.itemLikert(item, escalaItem, b.raiz, S.respuestas[item.id], responder, () => {
+          if (!quedan || !avanzaSolo()) return;
+          clearTimeout(avance);
+          avance = setTimeout(() => irAPregunta(iItem + 1, { solo: true }), 350);   // lo justo para ver la marca
+        })
       : v.itemFicha(item, S.respuestas[item.id], responder));
   }
 
-  const total = unoPorPantalla() ? itemsDelObjeto().length : 0;
-  const quedan = unoPorPantalla() && iItem + 1 < total;
   v.contenido().append(v.panel({
     titulo: o.etiqueta, clase: "preguntas",
     progreso: unoPorPantalla() ? `Pregunta ${iItem + 1} de ${total}` : "Expediente",
@@ -442,15 +492,9 @@ function pintarPantallaItems() {
     derecha: {
       texto: quedan ? "Siguiente" : unoPorPantalla() ? "Terminar" : "Guardar expediente",
       desactivado: !pantallaCompleta(),
-      accion: () => {
-        if (!pantallaCompleta()) return;
-        if (quedan) { iItem++; return pintarPantallaItems(); }
-        if (!S.objetos_hechos.includes(o.id)) S.objetos_hechos.push(o.id);
-        alm.guardar(S);
-        anunciarHito(s.bloque);
-        volverALaSala(o);
-      }
-    }
+      accion: seguir
+    },
+    medio: unoPorPantalla() && iItem > 0 ? { texto: "Atrás", accion: () => irAPregunta(iItem - 1) } : null
   }));
   v.progreso(""); v.foco();
 }
@@ -626,7 +670,7 @@ function empezarDeNuevo() {
     const ajustes = S.ajustes;
     S = alm.nuevaSesion(idParticipante(CFG));
     S.ajustes = ajustes || {};
-    tIni = {}; tOpcionales = 0;
+    tIni = {}; tAntes = {}; tOpcionales = 0;
     S.objetos_hechos = []; S.objetos_con_items = [];
     S.orden_objetos = []; S.salas_vistas = []; S.tramoDeObjeto = {};
     iSala = 0; tramoPendiente = 0; objetoActivo = null; mensajes = null; iMensaje = 0;
@@ -705,6 +749,7 @@ function ajustes() {
     const m = document.getElementById("aj-movimiento").checked;
     const a = document.getElementById("aj-audio").checked;
     const desc = document.getElementById("aj-descripcion").checked;
+    const solo = document.getElementById("aj-avance").checked;
     // El control de volumen estaba en el HTML desde el principio y no lo leia
     // nadie: movias el mando y no pasaba nada.
     const vol = Number(document.getElementById("aj-volumen").value) / 100;
@@ -716,7 +761,7 @@ function ajustes() {
     // mitad de una pregunta no puede cambiar lo que se ve detras.
     if (["sala", "apertura", "cierre", "resultado"].includes(fase)) esc.reducirMovimiento(m);
     else ini.fondo(CFG, m);
-    S.ajustes = { texto: t, contraste: c, movimiento: m, audio: a, descripcion: desc,
+    S.ajustes = { texto: t, contraste: c, movimiento: m, audio: a, descripcion: desc, avance: solo,
                   volumen: vol, cambios: (S.ajustes.cambios || 0) + 1 };
     alm.guardar(S);
     // Si se enciende estando dentro de un modulo, se describe ya, sin esperar
@@ -732,10 +777,11 @@ function ajustes() {
   document.getElementById("aj-movimiento").checked = !!g.movimiento;
   document.getElementById("aj-audio").checked = !!g.audio;
   document.getElementById("aj-descripcion").checked = !!g.descripcion;
+  document.getElementById("aj-avance").checked = g.avance !== false;
   if (g.volumen != null) document.getElementById("aj-volumen").value = Math.round(g.volumen * 100);
   voz.ajustar({ audio: !!g.audio, volumen: g.volumen ?? 0.8 });
 
-  for (const id of ["aj-texto", "aj-contraste", "aj-movimiento", "aj-audio", "aj-volumen", "aj-descripcion"])
+  for (const id of ["aj-texto", "aj-contraste", "aj-movimiento", "aj-audio", "aj-volumen", "aj-descripcion", "aj-avance"])
     document.getElementById(id).addEventListener("change", aplica);
   if (matchMedia("(prefers-reduced-motion: reduce)").matches)
     document.getElementById("aj-movimiento").checked = true;

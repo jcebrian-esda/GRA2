@@ -348,7 +348,11 @@ html[data-contraste="alto"] .tablero { background: #000; border-color: var(--bor
 .tablero-pie .btn, .puzle .btn { min-height: 48px; font-weight: 700; }
 .tablero-pie .btn:not(.btn-primario) { background: none; border-color: #5B7088; color: var(--texto); }
 .tablero-pie .btn[disabled] { opacity: 1; background: #1C2633; border-color: #5B7088; color: #B4C0CC; }
-.tablero.lectura .tablero-centro > p { font-size: 1.22em; line-height: 1.6; max-width: 62ch; margin: 0 0 1em; }
+.tablero-avance { display: flex; gap: .75rem; }
+.tablero.recien .opciones { pointer-events: none; }
+.tablero.raton-quieto .opcion input:hover:not(:checked) + span { border-color: #5B7088; }
+.tablero.lectura .tablero-centro > .aviso-avance { font-size: .95em; margin: 1.6em 0 0; }
+.tablero.lectura .tablero-centro > p:not(.nota) { font-size: 1.22em; line-height: 1.6; max-width: 62ch; margin: 0 0 1em; }
 .tablero.lectura .pensamiento { font-size: 1.1em; }
 
 .tablero fieldset.item { border: 0; background: none; margin: 0; padding: 0; min-width: 0; }

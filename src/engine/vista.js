@@ -92,7 +92,7 @@ export function panelConsola(titulo, hijos) {
 }
 
 // --- Un ítem Likert: fieldset + legend + grupo de radios ---
-export function itemLikert(item, escala, raiz, valor, alCambiar) {
+export function itemLikert(item, escala, raiz, valor, alCambiar, alPulsar = null) {
   const fs = el("fieldset", { class: "item" });
   // La raiz ("Yo soy alguien...") va dentro de la leyenda y antes de la frase,
   // que es como se lee en el cuestionario y como tiene que oirse.
@@ -102,6 +102,14 @@ export function itemLikert(item, escala, raiz, valor, alCambiar) {
   ]));
 
   const grupo = el("div", { class: "opciones", role: "presentation" });
+  // Elegir con el raton o el dedo no es lo mismo que pasar por encima con las
+  // flechas: con el teclado, cada flecha ya marca una opcion, y si eso avanzase
+  // no se podria llegar a la que se quiere. Solo se avisa del primer caso.
+  let puntero = 0;
+  grupo.addEventListener("pointerdown", () => { puntero = Date.now(); });
+  grupo.addEventListener("click", e => {
+    if (e.target.matches("input") && Date.now() - puntero < 1000) { puntero = 0; alPulsar?.(); }
+  });
   // El numero de puntos lo fija el instrumento y manda en la rejilla: los
   // puntos de una escala tienen que verse como un continuo, todos del mismo
   // tamano y en la misma fila. Si se parten en dos lineas o uno queda mas
@@ -253,7 +261,7 @@ export function zonasDeSala(objetos, plano, alElegir) {
 // El panel de lectura y de preguntas. Uno solo para todo el juego: mismo sitio,
 // mismo tamano y fondo opaco, con el objeto a la vista al lado. Lo de arriba y
 // lo de abajo no se mueven; si algo no cabe, se desplaza lo de en medio.
-export function panel({ titulo, progreso = "", instruccion = [], cuerpo = [], izquierda = null, derecha = null, clase = "" }) {
+export function panel({ titulo, progreso = "", instruccion = [], cuerpo = [], izquierda = null, medio = null, derecha = null, clase = "" }) {
   const boton = (b, c) => b && el("button", { type: "button", class: "btn " + c, onclick: b.accion,
                                               ...(b.desactivado ? { disabled: "" } : {}), texto: b.texto });
   return el("section", { class: "tablero " + clase, "aria-label": titulo }, [
@@ -262,7 +270,8 @@ export function panel({ titulo, progreso = "", instruccion = [], cuerpo = [], iz
     ...[].concat(instruccion).filter(Boolean),
     el("div", { class: "tablero-cuerpo" }, [el("div", { class: "tablero-centro" }, cuerpo)]),
     el("div", { class: "tablero-pie" }, [
-      boton(izquierda, "") || el("span"), boton(derecha, "btn-primario") ])
+      boton(izquierda, "") || el("span"),
+      el("div", { class: "tablero-avance" }, [boton(medio, ""), boton(derecha, "btn-primario")]) ])
   ]);
 }
 
