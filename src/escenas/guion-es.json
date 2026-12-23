@@ -4,7 +4,7 @@
   "reglas": [
     "La IA nunca nombra el constructo que se mide ni sugiere qué respuesta es deseable.",
     "Las instrucciones de cada instrumento se dicen literales; solo se adapta el verbo de respuesta.",
-    "Cada cambio de escala se anuncia de forma explícita: es requisito de usabilidad con escalas de 5, 6 y 7 puntos.",
+    "La IA no anuncia los cambios de escala: la instrucción de cada cuestionario y las etiquetas de respuesta están a la vista en todas las preguntas.",
     "El veredicto es aleatorio y se declara como ficción antes de terminar.",
     "La luz de alarma es un momento dramático único: se enciende al anunciar la anomalía y se apaga antes de la primera pregunta.",
     "Los ítems se abren al interactuar con un objeto de la sala, nunca aparecen solos.",
@@ -99,7 +99,13 @@
           "efecto": "alarma_ambar_off",
           "voz": "ia_fuerte",
           "origen": "nuevo",
-          "texto": "Vamos a reconstruirla entre los dos. Yo pregunto, usted responde. Comencemos."
+          "texto": "Vamos a reconstruirla entre los dos. Yo pregunto, usted responde."
+        },
+        {
+          "id": "ap07",
+          "voz": "ia_fuerte",
+          "origen": "nuevo",
+          "texto": "Cuando terminemos, podrá entrar en la sala de mandos. Comencemos."
         }
       ]
     },
@@ -441,9 +447,15 @@
         },
         {
           "id": "puerta2",
-          "etiqueta": "Puerta cerrada",
+          "etiqueta": "Laboratorio cerrado",
           "accion": "avanzar",
-          "descripcion": "Continuar hacia el siguiente módulo"
+          "descripcion": "Puerta de la izquierda. Continuar hacia el laboratorio"
+        },
+        {
+          "id": "puerta2b",
+          "etiqueta": "Camarote cerrado",
+          "accion": "cerrada",
+          "descripcion": "Puerta de la derecha. Se abrirá después del laboratorio"
         }
       ],
       "tramos": [
@@ -470,8 +482,8 @@
         "id": "sala2-transito"
       },
       "descripcion": {
-        "corta": "Sala común: una ventana y una taza a la izquierda, una puerta cerrada al fondo, y a la derecha la maqueta de una sonda, un arcón y un panel de registro.",
-        "larga": "Una sala del mismo tipo que la anterior. A la izquierda, en la pared, hay una ventana por la que se ven estrellas. Delante de ella, una mesa redonda pequeña con una taza encima y una silla al lado. En el centro del fondo está la puerta, cerrada y marcada con una línea de luz ámbar. A la derecha hay un pedestal con la maqueta de una sonda, que lleva la antena sujeta con cinta amarilla. Junto al pedestal, en el suelo, un arcón metálico con la palabra VASSIP. Encima del arcón, en la pared, está el panel del registro de la nave."
+        "corta": "Sala común: una ventana al fondo y dos puertas cerradas, la del laboratorio a la izquierda y la del camarote a la derecha. Delante, una taza sobre una mesa, un arcón y la maqueta de una sonda. Junto a la ventana, un panel de registro.",
+        "larga": "La sala que une los demás módulos. En la pared del fondo hay una ventana ancha por la que se ven estrellas y, a su derecha, el panel del registro de la nave. A la izquierda está la puerta del laboratorio, cerrada y marcada con una línea de luz ámbar. A la derecha, la puerta del camarote, cerrada y con la luz casi apagada. En el centro, de izquierda a derecha, hay una mesa redonda pequeña con una taza encima, un arcón metálico con la palabra VASSIP y un pedestal bajo con la maqueta de una sonda, que lleva la antena sujeta con cinta amarilla."
       }
     },
     "sala3": {
@@ -484,12 +496,6 @@
           "voz": "ia_fuerte",
           "origen": "nuevo",
           "texto": "Laboratorio. Según el archivo, trabajaba usted aquí. Veamos si el archivo tiene razón."
-        },
-        {
-          "id": "s3_02",
-          "voz": "ia_suave",
-          "origen": "nuevo",
-          "texto": "Atención: la escala de respuesta cambia. A partir de ahora son seis opciones."
         }
       ],
       "objetos": [
@@ -534,9 +540,9 @@
         },
         {
           "id": "puerta3",
-          "etiqueta": "Puerta cerrada",
+          "etiqueta": "Sala común cerrada",
           "accion": "avanzar",
-          "descripcion": "Continuar hacia el último módulo"
+          "descripcion": "Volver a la sala común para ir al camarote"
         }
       ],
       "tramos": [
@@ -555,8 +561,8 @@
         "id": "sala3-transito"
       },
       "descripcion": {
-        "corta": "Laboratorio: un contenedor de cristal con plantas a la izquierda, una puerta cerrada al fondo, y a la derecha un banco de trabajo y un panel de registro.",
-        "larga": "Una sala del mismo tipo que las anteriores. A la izquierda hay un contenedor de cristal cerrado, con tierra y plantas de tres alturas, y cinco cajones debajo. En el centro del fondo está la puerta, cerrada y marcada con una línea de luz ámbar. A la derecha hay un banco de trabajo con un mecanismo de ruedas a medio montar, un plano a medio dibujar que cuelga del borde, herramientas y una placa electrónica con los cables sueltos. Encima del banco, en la pared, está el panel del registro de la nave."
+        "corta": "Laboratorio: un contenedor de cristal con plantas a la izquierda, la puerta de la sala común cerrada al fondo, y a la derecha un banco de trabajo y un panel de registro.",
+        "larga": "Una sala del mismo tipo que las anteriores. A la izquierda hay un contenedor de cristal cerrado, con tierra y plantas de tres alturas, y cinco cajones debajo. En el centro del fondo está la puerta por la que ha entrado, la de la sala común, que se ha cerrado y está marcada con una línea de luz ámbar. A la derecha hay un banco de trabajo con un mecanismo de ruedas a medio montar, un plano a medio dibujar que cuelga del borde, herramientas y una placa electrónica con los cables sueltos. Encima del banco, en la pared, está el panel del registro de la nave."
       }
     },
     "sala4": {
@@ -592,12 +598,6 @@
           "puente": {
             "texto": "La cerré yo antes de dormirme. No recuerdo qué guardé, ni por qué.",
             "id": "obj-taquilla-puente"
-          },
-          "instruccion": {
-            "voz": "ia_suave",
-            "origen": "nuevo",
-            "texto": "La escala vuelve a cambiar. Ahora son siete opciones, de cero a seis, y se refieren a la frecuencia.",
-            "id": "obj-taquilla-instruccion"
           },
           "instruccion_instrumento": {
             "voz": "ia_suave",
@@ -643,7 +643,7 @@
         },
         {
           "id": "puerta4",
-          "etiqueta": "Salida cerrada",
+          "etiqueta": "Sala de mandos cerrada",
           "accion": "avanzar",
           "descripcion": "Finalizar la verificación"
         }
@@ -668,8 +668,8 @@
         "id": "sala4-transito"
       },
       "descripcion": {
-        "corta": "Camarote de tripulación: una ventana con cápsulas y un bulto con lona a la izquierda, la salida al fondo, y a la derecha una taquilla y una pantalla de turnos.",
-        "larga": "El último módulo. A la izquierda, en la pared, una ventana da a doce cápsulas de criogenización, colocadas en dos filas de seis. Debajo de la ventana, en el suelo, hay un bulto cubierto con una lona verde y atado con cuerdas, con una etiqueta. En el centro del fondo está la puerta, cerrada, con la palabra SALIDA. A la derecha de la puerta hay una taquilla alta con el número 12 y la puerta de cristal, con mantas, una caja, libretas y botas dentro. Más a la derecha, en la pared, está la pantalla de turnos, y debajo una litera."
+        "corta": "Camarote de tripulación: una ventana con cápsulas y un bulto con lona a la izquierda, la puerta de la sala de mandos al fondo, y a la derecha una taquilla y una pantalla de turnos.",
+        "larga": "El último módulo. A la izquierda, en la pared, una ventana da a doce cápsulas de criogenización, colocadas en dos filas de seis. Debajo de la ventana, en el suelo, hay un bulto cubierto con una lona verde y atado con cuerdas, con una etiqueta. En el centro del fondo está la puerta de la sala de mandos, cerrada. A la derecha de la puerta hay una taquilla alta con el número 12 y la puerta de cristal, con mantas, una caja, libretas y botas dentro. Más a la derecha, en la pared, está la pantalla de turnos, y debajo una litera."
       }
     }
   }

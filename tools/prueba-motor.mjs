@@ -174,7 +174,7 @@ ok(primeros.join("|") === ITEMS_BFI.slice(0, 10).join("|"),
 abrir("Maqueta");
 const segundos = recorrer("Maqueta");
 ok(segundos[0] === "Lleno/a de energía.", "el segundo entrega el item 11: " + segundos[0]);
-ok(obj("Puerta").disabled, "la puerta sigue bloqueada: falta un objeto");
+ok(obj("Laboratorio").disabled, "la puerta sigue bloqueada: falta un objeto");
 // El puente: lo que el objeto le remueve a quien juega, antes de preguntar.
 // Sin esto se pasaba de la descripcion del objeto al banco de preguntas sin
 // nada que las enlazara con la narrativa.
@@ -186,7 +186,8 @@ ok(pensado && !pensado.closest(".banda"),
 $$("button").find(x => /Responder preguntas/.test(x.textContent)).click();
 const terceros = recorrer("Taza");
 ok(terceros[0] === "Que prefiere que otros asuman la responsabilidad.", "el tercero entrega el item 21: " + terceros[0]);
-ok(!obj("Puerta").disabled, "con los tres hechos, la puerta se abre");
+ok(!obj("Laboratorio").disabled, "con los tres hechos, la puerta del laboratorio se abre");
+ok(obj("Camarote").disabled, "y la del camarote sigue cerrada: toca despues");
 
 const puentes = Object.values(GU.salas)
   .flatMap(sa => (sa.objetos || []).filter(o => o.puente).map(o => o.puente));

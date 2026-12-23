@@ -15,12 +15,12 @@ const motor = leer("src/engine/motor.js"), escena = leer("src/engine/escena.js")
 const salas = Object.values(guion.salas);
 salas.forEach((s, i) => {
   const o = s.objetos.find(x => x.accion === "avanzar");
-  L(/cerrada$/.test(o.etiqueta), `sala ${i + 1}: el rotulo dice que esta cerrada: ${o.etiqueta}`);
+  L(/cerrad[ao]$/.test(o.etiqueta), `sala ${i + 1}: el rotulo dice que esta cerrada: ${o.etiqueta}`);
   const c = planos[s.plano].cruce;
   if (i < salas.length - 1) L(!!c && fs.existsSync(path.join(RAIZ, c)), `sala ${i + 1}: existe el clip del cruce (${c})`);
   else L(!c, "la ultima sala no cruza a ninguna");
 });
-L(/replace\(\/ cerrada\$\/, ""\)/.test(vista), "al completar la sala el rotulo deja de decir cerrada");
+L(/replace\(\/ cerrad\[ao\]\$\/, ""\)/.test(vista), "al completar la sala el rotulo deja de decir cerrada");
 
 const cruzar = motor.slice(motor.indexOf("function cruzarAlSiguiente"), motor.indexOf("function abrirItems"));
 // Un segundo clic durante el cruce encadenaba dos avances y saltaba un

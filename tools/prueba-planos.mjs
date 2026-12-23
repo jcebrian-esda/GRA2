@@ -17,7 +17,7 @@ for (const [clave, sala] of Object.entries(guion.salas)) {
   console.log(clave);
   const p = planos.salas[sala.plano];
   ok(!!p && hay(p.fondo), "tiene su imagen");
-  const zonas = sala.objetos.map(o => ({ id: o.id, z: p?.objetos[o.id]?.zona, q: p?.objetos[o.id] || {}, puerta: o.accion === "avanzar" }));
+  const zonas = sala.objetos.map(o => ({ id: o.id, z: p?.objetos[o.id]?.zona, q: p?.objetos[o.id] || {}, puerta: o.accion === "avanzar" || o.accion === "cerrada" }));
   for (const { id, z, q, puerta } of zonas) {
     ok(!!z, `${id} se puede pulsar`);
     if (!z) continue;

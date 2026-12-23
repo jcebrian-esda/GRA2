@@ -210,7 +210,7 @@ export function precargarVideo(src) {
 //   crece     "entra" (de sala a primer plano) o "sale" (al reves)
 //   sonido    el clip trae su propia pista y la persona ha querido sonido
 //   saltar    texto del boton para saltarlo, en los clips largos
-//   enTiempo  { segundo, funcion }, para lo que se escribe encima
+//   enTiempo  { segundo, funcion }, o una lista, para lo que pasa durante el clip
 export function recorridoEnVideo(src, alTerminar, op = {}) {
   const { fin = null, cerca = false, crece = null, sonido = false, volumen = 1,
           saltar = null, enTiempo = null, velocidad = 1, alt = "" } = op;
@@ -221,7 +221,7 @@ export function recorridoEnVideo(src, alTerminar, op = {}) {
   v.className = "video-recorrido" + (crece ? " " + crece : "");
   v.muted = !sonido; v.volume = Math.max(0, Math.min(1, volumen));
   v.playsInline = true; v.preload = "auto"; v.src = src;
-  let boton = null, red = null, hecho = false, avisado = false;
+  let boton = null, red = null, hecho = false;
 
   const acabar = () => {
     if (hecho) return;                       // una sola vez, pase lo que pase
@@ -247,8 +247,9 @@ export function recorridoEnVideo(src, alTerminar, op = {}) {
 
   v.addEventListener("ended", acabar, { once: true });
   v.addEventListener("error", acabar, { once: true });
-  if (enTiempo) v.addEventListener("timeupdate", () => {
-    if (!avisado && v.currentTime >= enTiempo.segundo) { avisado = true; enTiempo.funcion(); }
+  const citas = [].concat(enTiempo || []).map(c => ({ ...c }));
+  if (citas.length) v.addEventListener("timeupdate", () => {
+    for (const c of citas) if (!c.hecha && v.currentTime >= c.segundo) { c.hecha = true; c.funcion(); }
   });
   // Red de seguridad por si el navegador no avisa del final. Se ajusta a la
   // duracion del clip en cuanto se conoce.

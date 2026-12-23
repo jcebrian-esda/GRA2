@@ -223,7 +223,7 @@ function nombreDe(o, enPantalla = false) {
   const partes = [o.etiqueta];
   if (enPantalla && o.descripcion) partes.push(o.descripcion);
   if (o.hecho) partes.push("ya visitado");
-  if (o.desactivado) partes.push("disponible al completar la verificación de este módulo");
+  if (o.desactivado && o.accion !== "cerrada") partes.push("disponible al completar la verificación de este módulo");
   return partes.join(". ");
 }
 
@@ -238,8 +238,8 @@ export function zonasDeSala(objetos, plano, alElegir) {
   for (const o of objetos) {
     const z = plano.objetos[o.id]?.zona;
     if (!z) continue;
-    const puerta = o.accion === "avanzar";
-    const nombre = puerta && !o.desactivado ? o.etiqueta.replace(/ cerrada$/, "") : o.etiqueta;
+    const puerta = o.accion === "avanzar" || o.accion === "cerrada";
+    const nombre = puerta && !o.desactivado ? o.etiqueta.replace(/ cerrad[ao]$/, "") : o.etiqueta;
     const b = el("button", {
       type: "button",
       class: "zona" + (o.hecho ? " hecho" : "") + (o.accion === "items" ? " con-items" : "") + (puerta ? " puerta" : ""),

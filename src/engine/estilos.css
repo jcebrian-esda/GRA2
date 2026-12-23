@@ -340,8 +340,7 @@ html[data-contraste="alto"] .tablero { background: #000; border-color: var(--bor
   border-bottom: 1px solid #243040; padding-bottom: 10px; }
 .tablero-cabeza h1 { margin: 0; font-size: 1.11em; color: var(--acento); }
 .tablero-cabeza p { margin: 0; font-size: .89em; color: #B4C0CC; }
-.tablero > .instruccion-instrumento, .tablero > .aviso-ia { max-width: none; margin: 12px 0 0; font-size: .89em; color: #C3CDD8; }
-.tablero > .aviso-ia { color: var(--acento); }
+.tablero > .instruccion-instrumento { max-width: none; margin: 12px 0 0; font-size: .89em; color: #C3CDD8; }
 .tablero-cuerpo { flex: 1; min-height: 0; overflow: auto; display: flex; padding: 6px; margin: 6px -6px 0; }
 .tablero-centro { margin: auto 0; width: 100%; }
 .tablero-pie { display: flex; justify-content: space-between; gap: 1rem; margin-top: 12px; }

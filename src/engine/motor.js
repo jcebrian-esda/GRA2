@@ -281,7 +281,8 @@ function pintarSala(op = {}) {
   const objetos = s.objetos.map(o => ({
     ...o,
     // La salida no se habilita hasta terminar las preguntas de la sala.
-    desactivado: o.accion === "avanzar" && !listo,
+    // "cerrada" es una puerta que se ve y no se usa desde esta sala.
+    desactivado: o.accion === "cerrada" || (o.accion === "avanzar" && !listo),
     hecho: S.objetos_hechos.includes(o.id) || S.contenidos_abiertos.includes(o.contenido)
   }));
   const p = plano();
@@ -350,10 +351,13 @@ function cruzarAlSiguiente() {
   moviendose = true;
   v.limpiar(); v.progreso("");
   const p = plano(), destino = PLANOS?.salas?.[GUION.salas[SALAS()[iSala + 1]]?.plano];
-  if (p?.cruce && !esc.sinMovimiento()) setTimeout(() => sfx.efecto("puerta"), 500); else sfx.efecto("puerta");
+  // Una compuerta que suena por cada puerta que se abre en la toma.
+  const suena = () => sfx.efecto("puerta");
+  if (!p?.cruce || esc.sinMovimiento()) suena();
   const seguir = () => { moviendose = false; avanzarSala(); };
   if (!p?.cruce) return seguir();
-  esc.recorridoEnVideo(p.cruce, seguir, { fin: destino?.fondo || null, saltar: "Saltar el vídeo" });
+  esc.recorridoEnVideo(p.cruce, seguir, { fin: destino?.fondo || null, saltar: "Saltar el vídeo",
+    enTiempo: (p.compuertas || [0.4]).map(segundo => ({ segundo, funcion: suena })) });
 }
 
 function abrirItems(o) {
@@ -441,13 +445,11 @@ function pintarPantallaItems() {
   // no en boca de la IA: lo decide "origen", que lo trae el guion.
   //
   // Es del cuestionario y no del objeto: si solo la llevara uno, quien empezase
-  // por otro responderia sin ella. El aviso de que cambia la escala sale una
-  // vez, en la primera pregunta de la sala, sea cual sea el objeto.
+  // por otro responderia sin ella. La IA no anuncia que cambia la escala: ya se
+  // ve en cada pregunta, y dicho por ella rompia la historia.
   const deLaSala = k => s.objetos.map(x => x[k]).find(Boolean);
-  const aviso = S.tramoDeObjeto[o.id] === 0 && iItem === 0 ? deLaSala("instruccion") : null;
   const delInstrumento = deLaSala("instruccion_instrumento");
   const instruccion = [
-    aviso ? v.el("p", { class: "aviso-ia", texto: aviso.texto }) : null,
     delInstrumento ? v.instruccionInstrumento(delInstrumento.texto) : null
   ];
 
