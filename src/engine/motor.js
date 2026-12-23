@@ -583,7 +583,11 @@ async function finalizar() {
     S.enviado = true; alm.guardar(S); alm.limpiar();
     v.contenido().append(
       v.el("h1", { texto: "Respuestas enviadas" }),
-      v.el("p", { texto: "Gracias por participar. Ya puede cerrar esta ventana." })
+      v.el("p", { texto: "Gracias por participar. Ya puede cerrar esta ventana." }),
+      v.botones([{ texto: "Volver al menú principal", accion: () => {
+        document.body.classList.remove("en-escena");
+        menu(); v.foco();
+      } }])
     );
   } else {
     v.contenido().append(
@@ -617,7 +621,12 @@ function retomar() {
 function empezarDeNuevo() {
   ini.pedirConsentimiento(CFG, () => {
     alm.limpiar();
+    // Los ajustes son de la persona, no de la partida: si se eligio sonido o
+    // letra grande en la puerta, siguen puestos y quedan registrados.
+    const ajustes = S.ajustes;
     S = alm.nuevaSesion(idParticipante(CFG));
+    S.ajustes = ajustes || {};
+    tIni = {}; tOpcionales = 0;
     S.objetos_hechos = []; S.objetos_con_items = [];
     S.orden_objetos = []; S.salas_vistas = []; S.tramoDeObjeto = {};
     iSala = 0; tramoPendiente = 0; objetoActivo = null; mensajes = null; iMensaje = 0;

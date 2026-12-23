@@ -274,5 +274,23 @@ ok(Object.keys(s.respuestas).length === 62, `62 respuestas (hay ${Object.keys(s.
 ok(s.objetos_con_items.length === 7, `7 objetos con preguntas usados (hay ${s.objetos_con_items.length})`);
 ok(s.orden_objetos.length > 7, `registra el orden de interaccion (${s.orden_objetos.length} pulsaciones)`);
 ok(GU.veredictos.opciones.includes(s.veredicto), "veredicto de la lista: " + s.veredicto);
+console.log("\n7. Despues de enviar se puede volver al menu");
+{
+  const leer = global.fetch; let enviado = null;
+  global.fetch = async (r, o) => o?.method === "POST" ? (enviado = JSON.parse(o.body), { ok: true, status: 200 }) : leer(r);
+  $(AVANZA).click();
+  await new Promise(r => setTimeout(r, 60));
+  ok(Object.keys(enviado?.respuestas || {}).length === 62, "se envian las 62 respuestas");
+  ok(enviado?.ajustes?.audio === true, "y consta si se entro con sonido");
+  const volver = $$("#contenido button").find(x => x.textContent === "Volver al menú principal");
+  ok(volver, "la ultima pantalla ofrece volver al menu principal");
+  volver.click();
+  ok(document.body.dataset.fase === "inicio" && !document.body.classList.contains("en-escena"), "vuelve a la portada");
+  ok(!$$(".menu .btn").some(x => x.textContent === "Continuar"), "sin partida a medias que continuar");
+  $$(".menu .btn").find(x => x.textContent === "Jugar").click();
+  document.getElementById("cons-acepto").click();
+  const n = JSON.parse(store["gra2_sesion"] || "{}");
+  ok($(".intro") && Object.keys(n.respuestas || {}).length === 0 && !n.veredicto, "y una partida nueva empieza de cero");
+}
 console.log(fallos.length?`\nFALLOS: ${fallos.length}`:"\nTodo correcto.");
 process.exit(fallos.length?1:0);
