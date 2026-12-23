@@ -32,8 +32,8 @@
   --escala:     1.125rem;
   --radio:      6px;
 }
-html[data-texto="grande"] { --escala: 1.35rem; }
-html[data-texto="enorme"] { --escala: 1.6rem; }
+html[data-texto="grande"] { --escala: 1.35rem; --rot: 1.15; }
+html[data-texto="enorme"] { --escala: 1.6rem; --rot: 1.3; }
 html[data-contraste="alto"] {
   --superficie: #000;
   --base: #000;
@@ -255,116 +255,154 @@ fieldset.item legend {
 .opciones-lista { display: grid; gap: .5rem; margin-top: .9rem; }
 .opciones-lista .opcion > span { text-align: left; align-items: flex-start; min-height: 0; padding: .7rem .9rem; }
 
-/* --- La escena es la pantalla ---
-   El render de Unity ocupa todo. Nada de una imagen metida en una columna con
-   el texto debajo: eso se lee como una presentacion y no como un juego. Lo que
-   hacia VASSIP, y lo que se hace aqui: escena a pantalla completa y la interfaz
-   encima, anclada a los bordes. */
+/* --- La sala es la pantalla ---
+   La imagen de la sala se ve entera, en un marco de 16:9 centrado, para que
+   ningun objeto quede fuera. Las zonas pulsables ocupan ese mismo marco, asi
+   que un porcentaje cae siempre sobre su objeto. */
 body.en-escena .principal {
-  max-width: none; margin: 0; padding: 0; background: none;
-  min-height: 100vh;
+  max-width: none; margin: 0; padding: 0; background: none; min-height: 100vh;
+  container-type: normal;
 }
+body.en-escena .velo { background: none; }
 body.en-escena .barra {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 4;
-  border-bottom: 0;
-  background: linear-gradient(180deg, rgba(10,14,20,.92) 0%, rgba(10,14,20,.72) 55%, rgba(10,14,20,0) 100%);
+  position: fixed; top: 0; left: 0; right: 0; z-index: 6;
+  border-bottom: 0; background: none; pointer-events: none;
+  padding: .5rem .9rem;
 }
+body.en-escena .barra .progreso:not(:empty) { background: rgba(10,14,20,.88); padding: .3rem .7rem; border-radius: var(--radio); }
+body.en-escena .barra .btn-icono { pointer-events: auto; margin-left: auto; }
 body.en-escena .sala-titulo {
-  position: fixed; top: 3.4rem; left: 0; right: 0; z-index: 3;
-  text-align: center; border: 0; margin: 0; padding: .4rem 1rem;
-  text-shadow: 0 2px 12px rgba(0,0,0,.9);
+  position: fixed; top: .5rem; left: 50%; transform: translateX(-50%); z-index: 5;
+  border: 0; margin: 0; padding: .3rem .8rem; white-space: nowrap;
+  font-size: .95em; background: rgba(10,14,20,.88); border-radius: var(--radio);
 }
-body.en-escena .velo { background: rgba(10,14,20,0.22); }
-
-/* El viaje: la escena se acerca al punto pulsado y, al llegar, se cambia de
-   imagen por el plano corto de ese objeto. Son dos encuadres reales de la misma
-   camara, no un zoom sobre un pixelado. */
-.escena.viajando video, .escena.viajando img {
-  transform-origin: var(--hacia-x, 50%) var(--hacia-y, 50%);
-  animation: acercarse .62s cubic-bezier(.4, 0, .75, .55) forwards;
+body[data-fase="juego"] .escena { background: #05080c; }
+body[data-fase="juego"] .escena img, .video-recorrido, .capa-puntos {
+  position: absolute; inset: 0; margin: auto;
+  width: min(100vw, 177.778vh); height: min(100vh, 56.25vw); object-fit: fill;
 }
-.escena.viajando ~ .velo { animation: oscurecer .62s ease-in forwards; }
-@keyframes acercarse { to { transform: scale(2.4); } }
-@keyframes oscurecer { to { background: rgba(10,14,20,.75); } }
-body.en-escena .capa-puntos.yendo { animation: irse .22s ease forwards; }
+.video-recorrido { z-index: 1; }
+.escena.cerca #img-fondo, .escena .saliente.era-cerca, .video-recorrido.sale { transform: scale(var(--lleno, 1)); }
+.video-recorrido.entra { animation: crecer var(--dura) cubic-bezier(.45, 0, .55, 1) forwards; }
+.video-recorrido.sale { animation: encoger var(--dura) cubic-bezier(.45, 0, .55, 1) forwards; }
+@keyframes crecer { to { transform: scale(var(--lleno, 1)); } }
+@keyframes encoger { to { transform: none; } }
+.escena .saliente { z-index: 1; animation: irse .5s ease forwards; }
 @keyframes irse { to { opacity: 0; } }
+.btn-saltar { position: fixed; right: 1.2rem; bottom: 1.2rem; z-index: 7; }
 
-/* Al llegar, la imagen entra desde un poco mas cerca, como si la camara
-   terminase de frenar. */
-body.en-escena #img-fondo { animation: llegar .5s ease-out both; }
-@keyframes llegar {
-  from { opacity: 0; transform: scale(1.08); }
-  to   { opacity: 1; transform: none; }
+/* --- Zonas pulsables ---
+   Se ven siempre, con el nombre encima y las esquinas marcadas. Las que llevan
+   preguntas tienen el rotulo relleno. Cada una es un boton de verdad. */
+.capa-puntos { position: fixed; z-index: 2; pointer-events: none; container-type: size; }
+.zona {
+  --c: #6EE4F5;
+  position: absolute; padding: 0; margin: 0; pointer-events: auto; cursor: pointer;
+  font: inherit; color: var(--c); border: 2px solid rgba(110,228,245,.78); border-radius: 0;
+  background: rgba(110,228,245,.06);
 }
+.zona.con-items { background: rgba(110,228,245,.12); }
+.zona .rotulo {
+  position: absolute; left: -2px; bottom: 100%; white-space: nowrap;
+  height: calc(4.1cqh * var(--rot, 1)); font-size: max(13px, 2.6cqh * var(--rot, 1)); line-height: calc(4.1cqh * var(--rot, 1) - 4px); font-weight: 700;
+  padding: 0 .6em; border: 2px solid var(--c); background: #08101A; color: var(--c);
+}
+.zona.con-items .rotulo { background: var(--c); color: #06141C; }
+.zona .esquinas {
+  position: absolute; inset: -4px; pointer-events: none; --l: 22px; --g: 6px;
+  background:
+    linear-gradient(var(--c) 0 0) 0 0 / var(--l) var(--g), linear-gradient(var(--c) 0 0) 0 0 / var(--g) var(--l),
+    linear-gradient(var(--c) 0 0) 100% 0 / var(--l) var(--g), linear-gradient(var(--c) 0 0) 100% 0 / var(--g) var(--l),
+    linear-gradient(var(--c) 0 0) 0 100% / var(--l) var(--g), linear-gradient(var(--c) 0 0) 0 100% / var(--g) var(--l),
+    linear-gradient(var(--c) 0 0) 100% 100% / var(--l) var(--g), linear-gradient(var(--c) 0 0) 100% 100% / var(--g) var(--l);
+  background-repeat: no-repeat;
+}
+.zona:hover:not([disabled]) { background: rgba(110,228,245,.24); border-color: var(--c); }
+.zona:focus-visible { outline: 4px solid #fff; outline-offset: 5px; }
+.zona.hecho .rotulo::after { content: " \2713"; }
+.zona.puerta { --c: #FFC27A; border-color: rgba(255,194,122,.8); background: rgba(255,194,122,.05); }
+.zona.puerta:hover:not([disabled]) { background: rgba(255,194,122,.2); }
+.zona[disabled] { --c: #C3CDD8; cursor: not-allowed; border-color: rgba(195,205,216,.5); background: none; }
+.describir { position: fixed; left: .9rem; bottom: .9rem; z-index: 4; }
+.describir .acciones { margin: 0; }
 
-/* --- Los objetos, encima de la escena ---
-   Posicionados en pixeles desde el motor, porque el render se recorta con
-   object-fit: cover y un porcentaje no caeria donde cae el objeto. */
-.capa-puntos { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
-.capa-puntos .punto { pointer-events: auto; }
+/* --- El tablero: donde se lee y se responde ---
+   Siempre en el mismo sitio y con fondo opaco. El objeto se ve al lado. */
+.tablero {
+  position: fixed; left: 2.2vw; top: 2.6vh; bottom: 2.6vh; width: 70vw; z-index: 4;
+  display: flex; flex-direction: column; padding: 20px 28px 18px;
+  background: #0F151E; border: 1px solid #2C3B4F; border-radius: 6px; line-height: 1.5;
+  /* En pantallas grandes el texto crece con el panel, y nunca baja del tamano elegido. */
+  font-size: max(1em, min(1.22vw, 2.3vh));
+}
+html[data-contraste="alto"] .tablero { background: #000; border-color: var(--borde); }
+.tablero-cabeza { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+  border-bottom: 1px solid #243040; padding-bottom: 10px; }
+.tablero-cabeza h1 { margin: 0; font-size: 1.11em; color: var(--acento); }
+.tablero-cabeza p { margin: 0; font-size: .89em; color: #B4C0CC; }
+.tablero > .instruccion-instrumento, .tablero > .aviso-ia { max-width: none; margin: 12px 0 0; font-size: .89em; color: #C3CDD8; }
+.tablero > .aviso-ia { color: var(--acento); }
+.tablero-cuerpo { flex: 1; min-height: 0; overflow: auto; display: flex; padding: 6px; margin: 6px -6px 0; }
+.tablero-centro { margin: auto 0; width: 100%; }
+.tablero-pie { display: flex; justify-content: space-between; gap: 1rem; margin-top: 12px; }
+.tablero-pie .btn, .puzle .btn { min-height: 48px; font-weight: 700; }
+.tablero-pie .btn:not(.btn-primario) { background: none; border-color: #5B7088; color: var(--texto); }
+.tablero-pie .btn[disabled] { opacity: 1; background: #1C2633; border-color: #5B7088; color: #B4C0CC; }
+.tablero.lectura .tablero-centro > p { font-size: 1.22em; line-height: 1.6; max-width: 62ch; margin: 0 0 1em; }
+.tablero.lectura .pensamiento { font-size: 1.1em; }
 
-.punto {
-  position: fixed;
-  transform: translate(-50%, -50%);
-  display: block; padding: 0; margin: 0;
-  background: transparent; cursor: pointer;
-  border: 2px solid transparent; border-radius: var(--radio);
-  color: var(--texto); font: inherit;
-}
-.punto .diana {
-  position: absolute; left: 50%; top: 50%;
-  width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
-  border: 2px solid var(--acento);
-  background: rgba(79,209,224,.22);
-  box-shadow: 0 0 0 4px rgba(10,14,20,.55);
-}
-/* Colgado de la diana y debajo, no al lado: al lado tapa el objeto vecino. */
-/* El rotulo cuelga del centro del punto, como siempre. Se probo anclarlo al
-   borde de la caja del objeto y salio peor: la caja que exporta Unity es la
-   envolvente proyectada y en el vano de la puerta mide media pantalla, asi que
-   el rotulo acababa a 400px de lo que nombra, caia dentro de la banda de
-   dialogo y tapaba al de al lado. Tres parches para no quedar peor que esto.
-   Lo que si cambia es el aspecto: fondo oscuro sin borde ni esquinas
-   redondeadas y corchete de esquina, lenguaje de nave y no globo del navegador.
-   El fondo no es adorno: sin el, el texto cae sobre lo que haya en el render y
-   el contraste deja de estar garantizado. */
-.punto .rotulo {
-  position: absolute; left: 50%; top: 50%;
-  transform: translate(-50%, 1rem);
-  display: block;
-  padding: .26rem .55rem .26rem .7rem;
-  background: rgba(10,14,20,.86);
-  border-left: 2px solid var(--acento);
-  text-align: left;
-  width: max-content; max-width: 13rem;
-}
-.punto .rotulo::before,
-.punto .rotulo::after {
-  content: ""; position: absolute; left: -2px; width: .5rem; height: 1px;
-  background: var(--acento);
-}
-.punto .rotulo::before { top: 0; }
-.punto .rotulo::after { bottom: 0; }
-.punto .rotulo-txt {
-  font-family: var(--mono);
-  font-size: .74rem; font-weight: 700;
-  letter-spacing: .09em; text-transform: uppercase;
-}
-.punto.arriba .rotulo { transform: translate(-50%, calc(-100% - 1rem)); }
-.punto.izquierda .rotulo { left: auto; right: 50%; transform: translate(.6rem, 1rem); }
-.punto.izquierda.arriba .rotulo { transform: translate(.6rem, calc(-100% - 1rem)); }
-.punto.derecha .rotulo { left: 50%; right: auto; transform: translate(calc(-100% + .6rem), 1rem); }
-.punto.derecha.arriba .rotulo { transform: translate(calc(-100% + .6rem), calc(-100% - 1rem)); }
+.tablero fieldset.item { border: 0; background: none; margin: 0; padding: 0; min-width: 0; }
+.tablero legend { padding: 0; display: block; }
+.tablero .raiz { display: block; color: var(--acento); font-size: 1.11em; margin: 0; font-weight: 400; }
+.tablero .enunciado { display: block; font-size: 1.45em; line-height: 1.35; font-weight: 700; }
+.tablero .opciones { grid-template-columns: repeat(var(--puntos, 5), minmax(0, 1fr)); gap: 6px; margin-top: 20px; }
+.tablero .opcion > span { flex-direction: column; align-items: center; justify-content: flex-start; text-align: center;
+  gap: 4px; min-height: 104px; padding: 10px 1px; border-color: #5B7088; background: #141C27;
+  font-size: max(16px, .89em); line-height: 1.3; letter-spacing: -.03em; overflow-wrap: normal; }
+.tablero .opcion .valor { font-size: 1.37em; }
+.tablero .opcion .aclara { font-size: 1em; letter-spacing: -.04em; color: #C3CDD8; }
+.tablero .opcion input:checked + span { background: var(--acento); border-color: var(--acento); border-width: 2px; color: #06121A; font-weight: 400; }
+.tablero .opcion input:checked + span .aclara { color: #06121A; }
+.tablero .opcion input:focus-visible + span { outline-color: #fff; }
 
-.punto:hover:not([disabled]) { border-color: rgba(79,209,224,.55); background: rgba(79,209,224,.07); }
-.punto:hover:not([disabled]) .rotulo { background: rgba(14,22,32,.94); }
-.punto:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
-.punto.con-items .diana { border-width: 3px; background: rgba(79,209,224,.4); }
-.punto.hecho .diana { background: transparent; border-style: dashed; }
-.punto.hecho .rotulo-txt::after { content: " \2713"; color: var(--acento); }
-.punto[disabled] { cursor: not-allowed; }
-.punto[disabled] .diana { border-color: var(--texto-2); background: transparent; }
-.punto[disabled] .rotulo { opacity: .6; }
+.ficha-completa { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px 26px; }
+.ficha-completa fieldset.ficha { display: flex; flex-direction: column; justify-content: flex-end; }
+.ficha-completa fieldset.ancho { grid-column: 1 / -1; }
+.ficha-completa legend { font-weight: 400; font-size: .95em; line-height: 1.35; margin-bottom: 6px; }
+.ficha-completa select, .tablero fieldset.ficha > input, .ficha-completa .campo input {
+  font: inherit; font-size: .95em; width: 100%; max-width: none; height: 48px; margin: 0; padding: 0 14px;
+  color: var(--texto); background: #141C27; border: 2px solid #5B7088; border-radius: 6px;
+}
+.ficha-completa select:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+.ficha-completa .campos { flex-wrap: nowrap; margin: 0; }
+.ficha-completa .campo { flex: 1; flex-direction: row; align-items: center; gap: .6rem; }
+.ficha-completa .campo-etq { order: 2; }
+.ficha-completa .nota { margin: 4px 0 0; }
+
+/* --- Puzles --- */
+.con-puzle .tablero-cuerpo { padding: 0; margin-top: 10px; }
+.con-puzle .tablero-centro { margin: 0; height: 100%; }
+.con-puzle .pregunta-puzle { margin: 14px 0 0; }
+.puzle { display: flex; gap: 26px; height: 100%; }
+.puzle-dibujo { flex: 1; min-width: 0; min-height: 0; }
+.puzle-dibujo svg { width: 100%; height: 100%; display: block; }
+.puzle-dibujo text { font-family: var(--mono); }
+.puzle-opciones { width: 216px; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 6px; }
+.puzle-opciones .btn { min-height: 56px; font-size: 1.11em; color: var(--texto); background: #141C27; border-color: #5B7088; }
+.puzle-opciones .btn[aria-pressed="true"] { background: var(--acento); border-color: var(--acento); color: #06121A; }
+.traza { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; animation: traza 1.5s ease-in-out both; }
+@keyframes traza { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.llega { fill: none; stroke: #FFB45C; stroke-width: 4; transform-box: fill-box; transform-origin: center; animation: llega .5s 1.4s ease-out both; }
+@keyframes llega { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+
+/* --- El final --- */
+.dictamen {
+  position: fixed; left: 50%; bottom: 9vh; transform: translateX(-50%); z-index: 5; margin: 0;
+  width: max-content; max-width: min(92vw, 34em); padding: .8em 1.4em; text-align: center; text-wrap: balance;
+  font-size: clamp(1.15rem, 2.3vw, 1.9rem); line-height: 1.5; color: #F0F5FA; background: rgba(8,12,18,.92);
+  animation: entrar .8s ease-out both;
+}
+.dictamen-pie { position: fixed; right: 1.2rem; bottom: 1.2rem; z-index: 6; }
 
 /* --- La banda de dialogo, anclada abajo ---
    Es la de VASSIP: un panel pegado al borde inferior, a todo lo ancho. */
@@ -396,26 +434,6 @@ body.en-escena #img-fondo { animation: llegar .5s ease-out both; }
 .banda p:not(.banda-etq) { margin: 0; font-size: 1.05em; }
 /* La banda no intercepta el raton, pero sus botones si */
 .banda .acciones { pointer-events: auto; margin-top: 1.5rem; }
-
-/* El titulo del destino, sobre el pasillo */
-body.en-escena .destino {
-  position: fixed; top: 4.5rem; left: 0; right: 0; z-index: 3;
-  text-align: center; border: 0; margin: 0; padding: .4rem 1rem;
-  text-shadow: 0 2px 14px rgba(0,0,0,.95);
-}
-
-/* --- La consola de preguntas, flotando sobre la escena ---
-   No debajo de la imagen: encima, con la escena visible alrededor. */
-.flotante {
-  position: relative; z-index: 3;
-  max-width: 46rem; margin: 0 auto;
-  padding: 4.5rem 1.25rem 3rem;
-}
-.flotante .consola {
-  background: linear-gradient(180deg, rgba(14,19,27,.96), rgba(8,11,16,.97));
-  box-shadow: 0 24px 60px rgba(0,0,0,.6);
-}
-body.en-escena .flotante .acciones { margin-bottom: .25rem; }
 
 /* --- Objetos de la sala (lista de respaldo) --- */
 .objetos { list-style: none; display: grid; gap: .9rem; margin: 1.5rem 0 0; padding: 0; }
@@ -647,31 +665,6 @@ body[data-fase="inicio"] #contenido > .panel-inicio { margin-top: 6vh; margin-bo
 .creditos li + li { margin-top: .7rem; }
 
 
-/* --- luz en movimiento ---
-   Va por encima del render y en modo screen, asi que suma luz en vez de tapar:
-   no baja el contraste de nada que haya debajo. Ningun ciclo baja de 4 s, muy
-   lejos del umbral de tres destellos por segundo de la 2.3.1. */
-
-.escena .luz {
-  position: absolute; inset: 0; z-index: 1;
-  pointer-events: none; opacity: 0;
-  mix-blend-mode: screen;
-  background: radial-gradient(circle at var(--luz-x, 50%) var(--luz-y, 50%),
-              rgba(150, 215, 240, .50), rgba(120, 190, 225, .16) 38%, transparent 68%);
-}
-.escena .luz.viaje    { animation: luz-viaje .62s ease-in forwards; }
-.escena .luz.llegada  { animation: luz-llegada .75s ease-out forwards; }
-.escena .luz.ambiente { animation: luz-ambiente 9s ease-in-out infinite; }
-
-@keyframes luz-viaje    { from { opacity: 0; } to { opacity: .85; } }
-@keyframes luz-llegada  { from { opacity: .8; } to { opacity: 0; } }
-@keyframes luz-ambiente { 0%, 100% { opacity: .05; } 50% { opacity: .17; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .escena .luz { animation: none !important; opacity: 0 !important; }
-}
-
-
 /* Objetivos de puntero: 44x44 minimo (WCAG 2.2, 2.5.8). El deslizador del
    volumen median 129x16 y el desplegable del tamano de texto 130x27. El
    recorrido visible del deslizador sigue siendo fino; lo que crece es el area
@@ -704,15 +697,6 @@ body[data-fase="inicio"] #contenido > .panel-inicio { margin-top: 6vh; margin-bo
   outline-offset: 2px;
 }
 
-
-/* El clip del recorrido, encima del fondo mientras dura. Mismo encuadre que
-   la imagen que tapa, asi que al quitarse no se nota el relevo. */
-.video-recorrido {
-  position: absolute; inset: 0;
-  width: 100%; height: 100%;
-  object-fit: cover;
-  z-index: 1;
-}
 
 /* El botón de avance de la apertura. La flecha va aparte del texto y marcada
    aria-hidden: un botón cuyo nombre accesible fuese "→" no dice nada. */

@@ -35,11 +35,15 @@ global.fetch = async r => { const f = path.join(RAIZ, r.replace(/^\//,"")); retu
   ? { ok:true, status:200, json: async()=>JSON.parse(fs.readFileSync(f,"utf8")) } : { ok:false, status:404 }; };
 const fallos=[]; const ok=(c,m)=>c?console.log("  ✓ "+m):(fallos.push(m),console.log("  ✗ "+m));
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const SEL = ".objetos button, .punto";   // lista o plano: el contrato es el mismo
+const SEL = ".objetos button, .zona";   // lista o imagen: el contrato es el mismo
+const AVANZA = "#contenido .btn-primario";
+// La IA dice lo suyo al entrar, un mensaje cada vez, antes de que haya objetos.
+const escuchar = () => { const d = []; for (let i = 0; i < 30 && !$(SEL) && $(".banda"); i++) { d.push($(".banda-caja p:not(.banda-etq)").textContent); $(AVANZA).click(); } return d; };
 const obj = t => $$(SEL).find(b=>b.getAttribute("aria-label").startsWith(t));
 const resolver = () => { for (const i of $$("fieldset.item input")) {
     if (i.type==="radio") { if(!document.querySelector(`input[name="${i.name}"]:checked`)) i.click(); }
-    else { i.value="12"; i.dispatchEvent(new window.Event("input",{bubbles:true})); } } };
+    else { i.value="12"; i.dispatchEvent(new window.Event("input",{bubbles:true})); } }
+  for (const x of $$("fieldset.item select")) { x.selectedIndex = 1; x.dispatchEvent(new window.Event("change",{bubbles:true})); } };
 const GU = JSON.parse(fs.readFileSync(path.join(RAIZ,"src/escenas/guion-es.json"),"utf8"));
 // El rotulo del objeto "terminal" del guion. Se lee del guion en vez de
 // escribirlo aqui: atar la prueba a la redaccion la rompe cada vez que se
@@ -75,7 +79,7 @@ for (let i=0;i<10 && document.querySelector(".intro");i++) document.querySelecto
 console.log("1. La sala es una lista de objetos");
 // La apertura va por bloques, uno por pulsacion. Se pulsa hasta llegar a la
 // sala en vez de contar los bloques: contarlos aqui ata la prueba al guion.
-for (let i = 0; i < 20 && !$(SEL); i++) $(".btn-primario")?.click();
+for (let i = 0; i < 20 && !$(SEL); i++) $(AVANZA)?.click();
 ok($(SEL), "la sala 1 muestra sus objetos");
 ok($$(SEL).length === 4, `4 objetos (hay ${$$(SEL).length})`);
 ok(obj("Puerta").disabled, "la puerta esta bloqueada hasta completar la verificacion");
@@ -91,27 +95,26 @@ ok(!etq.includes("Siete campos"), "y no arrastra la descripcion que ya no se ve"
 console.log("\n2. Un objeto cuenta su historia y despues abre preguntas");
 obj(TERMINAL).click();
 ok($$("fieldset.item").length === 0, "al abrirlo no hay items todavia");
-ok(!$(".consola-panel"), "ni panel de consola: lo que se lee no va en la consola");
+ok($(".tablero.lectura"), "lo que se lee va en una pantalla propia");
 const aPreguntas = $$("button").find(x => /Responder preguntas/.test(x.textContent));
 ok(aPreguntas, "hay un boton para pasar a las preguntas");
 aPreguntas.click();
-ok($(".consola-panel")?.getAttribute("aria-label") === TERMINAL,
-   "y entonces los items salen en el panel del objeto: " + $(".consola-panel")?.getAttribute("aria-label"));
-for (let i=0;i<4 && !$(SEL);i++){ resolver(); const b=$(".btn-primario"); if(b&&!b.disabled) b.click(); }
+ok($(".tablero.preguntas")?.getAttribute("aria-label") === TERMINAL,
+   "y entonces los items salen en el panel del objeto: " + $(".tablero.preguntas")?.getAttribute("aria-label"));
+ok($$("fieldset.item").length === 7, `la ficha sale entera (${$$("fieldset.item").length} campos)`);
+for (let i=0;i<4 && !$(SEL);i++){ resolver(); const b=$(AVANZA); if(b&&!b.disabled) b.click(); }
 ok($(SEL), "al terminar vuelve a la sala");
 ok(obj(TERMINAL).classList.contains("hecho"), "el objeto queda marcado como hecho");
 ok(!obj("Puerta").disabled, "la puerta ya esta habilitada");
 
 console.log("\n3. Transito entre salas");
 obj("Puerta").click();
-ok($(".destino"), "hay pantalla de transito al cruzar la puerta");
-ok($(".destino")?.textContent === "Sala común", "nombra el destino: " + $(".destino")?.textContent);
+ok(!$(SEL), "al llegar habla la IA y todavia no hay objetos");
 // Del guion, no escrito aqui: la frase se reescribio con la narrativa y la
 // prueba se puso roja por una mayuscula, no porque la IA dejara de hablar.
-const DICHO_AL_LLEGAR = Object.values(GU.salas).find(x => x.nombre === "Sala común")?.transito?.texto || "";
-ok(DICHO_AL_LLEGAR && document.body.textContent.includes(DICHO_AL_LLEGAR),
-   "la IA comenta el traslado: " + DICHO_AL_LLEGAR);
-$(".btn-primario").click();
+const S2 = GU.salas.sala2;
+const oido = escuchar();
+ok(oido.join("|") === [S2.transito, ...S2.entrada].map(x => x.texto).join("|"), `dice sus ${oido.length} mensajes, en orden`);
 ok($(".sala-titulo")?.textContent === "Sala común", "la sala lleva su nombre visible: " + $(".sala-titulo")?.textContent);
 
 // Abrir un objeto son dos pasos desde el 1 de diciembre: primero cuenta su
@@ -139,11 +142,11 @@ const recorrer = (nombre) => {
       ok(false, `${nombre}: sale mas de una pregunta por pantalla (${legs.length})`);
       break;
     }
-    vistos.push(legs[0].textContent);
+    vistos.push(legs[0].querySelector(".enunciado").textContent);
     resolver();
-    const b = $(".btn-primario");
+    const b = $(AVANZA);
     if (!b || b.disabled) { ok(false, `${nombre}: sin boton para avanzar`); break; }
-    const ultima = b.textContent.includes("Volver");
+    const ultima = b.textContent !== "Siguiente";
     b.click();
     if (ultima || $(SEL)) break;
   }
@@ -157,8 +160,9 @@ ok(conPreguntas.length === 3, `tres objetos con preguntas (hay ${conPreguntas.le
 // elegir deliberadamente en orden inverso al publicado
 abrir("Arcón");
 ok($$("fieldset.item").length === 1, `una sola pregunta en pantalla (hay ${$$("fieldset.item").length})`);
-ok(/Siguiente/.test($(".btn-primario")?.textContent || ""),
-   "y el boton dice Siguiente: " + $(".btn-primario")?.textContent);
+ok($(AVANZA)?.textContent === "Siguiente", "y el boton dice Siguiente");
+ok($(".raiz")?.textContent.startsWith("Yo soy alguien") && ($(".raiz").compareDocumentPosition($(".enunciado")) & 4) !== 0,
+   "la raiz va antes de la frase, dentro de la misma leyenda");
 const primeros = recorrer("Arcón");
 ok(primeros[0] === "Que tiende a estar callado/a.",
    "el objeto elegido primero entrega el item 1 del instrumento: " + primeros[0]);
@@ -177,7 +181,7 @@ ok(obj("Puerta").disabled, "la puerta sigue bloqueada: falta un objeto");
 obj("Taza").click();
 const pensado = $(".pensamiento");
 ok(!!pensado, "al abrir el objeto se piensa algo que lleva a las preguntas");
-ok(pensado && !pensado.closest(".consola"),
+ok(pensado && !pensado.closest(".banda"),
    "y no va en la consola de la IA: lo piensa quien juega, no lo dice la nave");
 $$("button").find(x => /Responder preguntas/.test(x.textContent)).click();
 const terceros = recorrer("Taza");
@@ -191,40 +195,61 @@ ok(puentes.every(x => !x.voz),
    "y ninguno se narra en voz alta: la voz es solo de la IA");
 
 console.log("\n4. Contenido opcional conviviendo con objetos de preguntas");
-// El encabezado del contenido no es el rotulo del objeto: el rotulo es la
-// palabra clave que se ve en la imagen, y el titulo es el del texto que se
-// abre. Confundirlos ataba la prueba a que coincidieran por casualidad.
 const VENTANA = ETQ("ventana2");
-const TITULO_VENTANA = GU.contenidos_opcionales["ventana_2"].titulo;
 obj(VENTANA).click();
-ok($("h2")?.textContent === TITULO_VENTANA, "abre el contenido opcional: " + TITULO_VENTANA);
-$(".btn-primario").click();
+ok($(".tablero-centro")?.textContent === GU.contenidos_opcionales["ventana_2"].texto, "abre el contenido opcional: " + VENTANA);
+ok(!$(".tablero-pie .btn-primario"), "y sin puzle no ofrece mirar de cerca");
+$$("button").find(x => /Volver a la sala/.test(x.textContent)).click();
 ok($(SEL), "vuelve a la sala");
 
+console.log("\n4b. Salir a mitad de un objeto no pierde lo respondido");
+{
+  const antes = JSON.stringify(JSON.parse(store["gra2_sesion"]).tramoDeObjeto);
+  obj("Taza").click(); $$("button").find(x => /Responder preguntas/.test(x.textContent)).click();
+  $$("button").find(x => /Volver a la sala/.test(x.textContent)).click();
+  ok(JSON.stringify(JSON.parse(store["gra2_sesion"]).tramoDeObjeto) === antes, "los items siguen repartidos igual");
+}
+
 console.log("\n5. Recorrido hasta el final");
-let g=0, esc6=false, esc7=false;
+let g=0, esc6=false, esc7=false, uwesSin=0;
+// El puzle no guarda nada: la sesion tiene que quedar igual que antes de abrirlo.
+const puzle4 = () => {
+  obj("Pertenencias").click();
+  const b = $$("button").find(x => x.textContent === "Mirar de cerca");
+  ok(b, "contestadas las preguntas, Pertenencias ofrece mirar de cerca");
+  b.click();
+  const antes = store["gra2_sesion"];
+  $$(".puzle-opciones button")[0].click(); $$(".puzle-opciones button")[3].click();
+  ok($$(".marca").length === 1 && $$(".puzle-opciones [aria-pressed=true]").length === 1, "dibuja solo el ultimo camino elegido");
+  ok(store["gra2_sesion"] === antes, "y no guarda nada del puzle");
+  $$("button").find(x => /Volver a la sala/.test(x.textContent)).click();
+};
 while (g++ < 300) {
   if ($(SEL)) {
-    const pend = $$(SEL).find(b=>b.classList.contains("con-items") && !b.classList.contains("hecho") && !b.disabled);
+    const pend = $$(SEL).reverse().find(b=>b.classList.contains("con-items") && !b.classList.contains("hecho") && !b.disabled);
     if (pend) { pend.click(); continue; }
     // Los objetos que hacen avanzar, segun el guion. Antes iban escritos aqui
     // a mano ("Puerta|Terminal de salida") y al acortar los rotulos el ultimo
     // dejo de encontrarse: el recorrido se paraba y la prueba culpaba al envio.
-    const pu = $$(SEL).find(b=>AVANZAN.some(e=>(b.getAttribute("aria-label")||"").startsWith(e)));
-    if (pu && !pu.disabled) { pu.click(); if ($(".destino")) $(".btn-primario").click(); continue; }
+    const pu = $$(SEL).find(b=>AVANZAN.some(e=>(b.getAttribute("aria-label")||"").startsWith(e.replace(/ cerrada$/, ""))));
+    if (pu && !pu.disabled) {
+      if (GU.salas.sala4.objetos.some(o => pu.textContent.startsWith(o.etiqueta.replace(/ cerrada$/, "")) && o.id === "puerta4")) puzle4();
+      pu.click(); escuchar(); continue;
+    }
     break;
   }
   const n = $$("fieldset.item")[0]?.querySelectorAll(".opcion").length;
-  if (n===6) esc6=true; if (n===7) esc7=true;
+  if (n===6) esc6=true; if (n===7) { esc7=true; if (!$(".instruccion-instrumento")) uwesSin++; }
   resolver();
-  const b=$(".btn-primario"); if(!b) break;
+  const b=$(AVANZA); if(!b) break;
   if (b.textContent.includes("Enviar")) break;
   if (b.disabled) break;
   b.click();
 }
 ok(esc6, "escala de 6 puntos (autoeficacia)");
 ok(esc7, "escala de 7 puntos (UWES)");
-ok($(".btn-primario")?.textContent.includes("Enviar"), "llega al envio");
+ok(uwesSin === 0, "la instruccion del UWES sale en todas sus preguntas, tambien si se empieza por Turnos");
+ok($(AVANZA)?.textContent.includes("Enviar"), "llega al envio");
 
 // La pantalla del resultado, que es donde el juego dice al participante en que
 // lo ha clasificado. El veredicto es AL AZAR y no depende de sus respuestas, y
@@ -240,7 +265,7 @@ ok(!!aviso, "el aviso de fuera de ficcion esta en la misma pantalla");
 ok(/azar/i.test(aviso?.textContent || ""), "y dice que se ha asignado al azar");
 ok(!/consola/.test(aviso?.className || ""), "sin marco de consola: no lo dice la IA");
 // El orden importa tanto como la presencia: despues del boton no lo lee nadie.
-const botonEnviar = $(".btn-primario");
+const botonEnviar = $(AVANZA);
 ok(aviso && botonEnviar &&
    (aviso.compareDocumentPosition(botonEnviar) & 4) !== 0,
    "y va antes del boton de enviar, no despues");

@@ -94,8 +94,12 @@ export function panelConsola(titulo, hijos) {
 // --- Un ítem Likert: fieldset + legend + grupo de radios ---
 export function itemLikert(item, escala, raiz, valor, alCambiar) {
   const fs = el("fieldset", { class: "item" });
-  fs.append(el("legend", { texto: item.enunciado }));
-  if (raiz) fs.prepend(el("p", { class: "raiz", texto: raiz }));
+  // La raiz ("Yo soy alguien...") va dentro de la leyenda y antes de la frase,
+  // que es como se lee en el cuestionario y como tiene que oirse.
+  fs.append(el("legend", {}, [
+    raiz ? el("span", { class: "raiz", texto: raiz + " " }) : null,
+    el("span", { class: "enunciado", texto: item.enunciado })
+  ]));
 
   const grupo = el("div", { class: "opciones", role: "presentation" });
   // El numero de puntos lo fija el instrumento y manda en la rejilla: los
@@ -123,7 +127,7 @@ export function itemLikert(item, escala, raiz, valor, alCambiar) {
 
 // --- Ítems de ficha: texto, número, opción, duración ---
 export function itemFicha(item, valor, alCambiar) {
-  const fs = el("fieldset", { class: "item" });
+  const fs = el("fieldset", { class: "item ficha" + (item.id === "SD5" ? " ancho" : "") });
   // La leyenda nombra al grupo, no al campo. Para los campos sueltos de texto
   // o numero hay que apuntar el nombre accesible a ella: si no, un lector de
   // pantalla anuncia "cuadro de edicion" y nada mas, y eso pasaba justo en el
@@ -132,19 +136,12 @@ export function itemFicha(item, valor, alCambiar) {
   fs.append(el("legend", { id: idLeyenda, texto: item.enunciado }));
 
   if (item.tipo === "opcion") {
-    const grupo = el("div", { class: "opciones-lista", role: "presentation" });
-    item.opciones.forEach((op, i) => {
-      const idr = `${item.id}_${i}`;
-      const input = el("input", {
-        type: "radio", name: item.id, id: idr, value: op,
-        onchange: () => alCambiar(item.id, op)
-      });
-      if (valor === op) input.checked = true;
-      grupo.append(el("label", { class: "opcion", for: idr }, [
-        input, el("span", {}, [el("span", { texto: op })])
-      ]));
-    });
-    fs.append(grupo);
+    const sel = el("select", { id: `${item.id}_v`, "aria-labelledby": idLeyenda,
+      onchange: e => alCambiar(item.id, e.target.value) },
+      [el("option", { value: "", texto: "Elija una opción" }),
+       ...item.opciones.map(op => el("option", { value: op, texto: op }))]);
+    sel.value = valor || "";
+    fs.append(sel);
   } else if (item.tipo === "duracion") {
     // Campos numéricos: clase propia. La de las opciones Likert oculta el input
     // a propósito, porque allí lo visible es el recuadro de al lado.
@@ -154,8 +151,7 @@ export function itemFicha(item, valor, alCambiar) {
       const idc = `${item.id}_${c.clave}`;
       const input = el("input", {
         type: "number", id: idc, min: "0", max: "80", inputmode: "numeric",
-        placeholder: "0",
-        // El estado se lee de un objeto compartido, no del valor capturado al
+                // El estado se lee de un objeto compartido, no del valor capturado al
         // dibujar: si no, escribir el segundo campo borraba el primero.
         oninput: e => { estado[c.clave] = e.target.value; alCambiar(item.id, { ...estado }); }
       });
@@ -223,55 +219,76 @@ function nombreDe(o, enPantalla = false) {
   return partes.join(". ");
 }
 
-// La sala no es una imagen dentro de la pagina: es la pantalla. El render de
-// Unity ocupa todo y los objetos van encima, cada uno donde esta de verdad.
+// Las zonas pulsables de la sala.
 //
-// El render se encuadra con object-fit: cover, asi que recorta, y un porcentaje
-// no cae donde cae el objeto. Hay que calcular el rectangulo que la imagen
-// ocupa de verdad y colocar los puntos ahi, en pixeles, y rehacerlo cuando
-// cambia el tamano de la ventana.
-let capaViva = null;
-
-function colocarPuntos(capa) {
-  const vw = window.innerWidth, vh = window.innerHeight;
-  const escala = Math.max(vw / 16, vh / 9);          // el render es 16:9
-  const w = 16 * escala, h = 9 * escala;
-  const x0 = (vw - w) / 2, y0 = (vh - h) / 2;
-  for (const b of capa.children) {
-    b.style.left = (x0 + parseFloat(b.dataset.x) * w) + "px";
-    b.style.top = (y0 + parseFloat(b.dataset.y) * h) + "px";
-    b.style.width = Math.max(44, parseFloat(b.dataset.ancho) * w) + "px";
-    b.style.height = Math.max(44, parseFloat(b.dataset.alto) * h) + "px";
-  }
-}
-
-export function puntosDelPlano(objetos, puntos, alElegir) {
+// Van en porcentajes dentro de una capa que ocupa exactamente lo mismo que la
+// imagen (.capa-puntos en estilos.css), asi que caen sobre su objeto con
+// cualquier tamano de ventana. Cada una se ve siempre, con su nombre encima,
+// y no se solapan: lo comprueba tools/prueba-planos.mjs.
+export function zonasDeSala(objetos, plano, alElegir) {
   const capa = el("div", { class: "capa-puntos" });
   for (const o of objetos) {
-    const p = puntos[o.id];
-    if (!p) continue;
+    const z = plano.objetos[o.id]?.zona;
+    if (!z) continue;
+    const puerta = o.accion === "avanzar";
+    const nombre = puerta && !o.desactivado ? o.etiqueta.replace(/ cerrada$/, "") : o.etiqueta;
     const b = el("button", {
       type: "button",
-      class: "punto" + (o.hecho ? " hecho" : "") + (o.accion === "items" ? " con-items" : "")
-             + (p.y > 0.66 ? " arriba" : "")
-             + (p.x < 0.22 ? " izquierda" : p.x > 0.78 ? " derecha" : ""),
-      "aria-label": nombreDe(o),
+      class: "zona" + (o.hecho ? " hecho" : "") + (o.accion === "items" ? " con-items" : "") + (puerta ? " puerta" : ""),
+      "aria-label": nombreDe({ ...o, etiqueta: nombre }),
       onclick: () => alElegir(o)
     }, [
-      el("span", { class: "diana", "aria-hidden": "true" }),
-      el("span", { class: "rotulo", "aria-hidden": "true" }, [
-        el("span", { class: "rotulo-txt", texto: o.etiqueta })
-      ])
+      el("span", { class: "rotulo", "aria-hidden": "true", texto: nombre }),
+      el("span", { class: "esquinas", "aria-hidden": "true" })
     ]);
     if (o.desactivado) b.disabled = true;
-    Object.assign(b.dataset, { x: p.x, y: p.y, ancho: p.ancho, alto: p.alto });
+    const [x0, y0, x1, y1] = z;
+    Object.assign(b.style, { left: x0 * 100 + "%", top: y0 * 100 + "%",
+                             width: (x1 - x0) * 100 + "%", height: (y1 - y0) * 100 + "%" });
     capa.append(b);
   }
-  if (capaViva) window.removeEventListener("resize", capaViva);
-  capaViva = () => colocarPuntos(capa);
-  window.addEventListener("resize", capaViva);
-  setTimeout(capaViva, 0);
   return capa;
+}
+
+// El panel de lectura y de preguntas. Uno solo para todo el juego: mismo sitio,
+// mismo tamano y fondo opaco, con el objeto a la vista al lado. Lo de arriba y
+// lo de abajo no se mueven; si algo no cabe, se desplaza lo de en medio.
+export function panel({ titulo, progreso = "", instruccion = [], cuerpo = [], izquierda = null, derecha = null, clase = "" }) {
+  const boton = (b, c) => b && el("button", { type: "button", class: "btn " + c, onclick: b.accion,
+                                              ...(b.desactivado ? { disabled: "" } : {}), texto: b.texto });
+  return el("section", { class: "tablero " + clase, "aria-label": titulo }, [
+    el("div", { class: "tablero-cabeza" }, [
+      el("h1", { texto: titulo }), progreso ? el("p", { texto: progreso }) : null ]),
+    ...[].concat(instruccion).filter(Boolean),
+    el("div", { class: "tablero-cuerpo" }, [el("div", { class: "tablero-centro" }, cuerpo)]),
+    el("div", { class: "tablero-pie" }, [
+      boton(izquierda, "") || el("span"), boton(derecha, "btn-primario") ])
+  ]);
+}
+
+// Un puzle: un dibujo y varias opciones. Al elegir una se dibuja su camino. No
+// puntua, no se guarda y no se dice si es la buena: se ve.
+const SVG = "http://www.w3.org/2000/svg";
+export function puzle(p) {
+  const dibujo = el("div", { class: "puzle-dibujo", role: "img", "aria-label": p.descripcion });
+  dibujo.innerHTML = p.dibujo;               // archivo propio, no entrada de nadie
+  const svg = dibujo.querySelector("svg");
+  const nodo = (t, a) => { const e = document.createElementNS(SVG, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const opciones = el("div", { class: "puzle-opciones", role: "group", "aria-label": p.pregunta });
+  for (const k of Object.keys(p.caminos)) {
+    const b = el("button", { type: "button", class: "btn", "aria-pressed": "false", texto: `${p.nombre} ${k}`, onclick: () => {
+      svg.querySelector(".marca")?.remove();
+      const g = nodo("g", { class: "marca" });
+      for (const [color, ancho] of p.trazo)
+        g.append(nodo("path", { d: p.caminos[k], class: "traza", stroke: color, "stroke-width": ancho, pathLength: 1 }));
+      if (p.llega && k === p.buena) g.append(nodo("circle", { class: "llega", ...p.llega }));
+      svg.append(g);
+      for (const x of opciones.children) x.setAttribute("aria-pressed", String(x === b));
+      anunciar((k === p.buena ? p.si : p.no).replace("@", k));
+    } });
+    opciones.append(b);
+  }
+  return el("div", { class: "puzle" }, [dibujo, opciones]);
 }
 
 // La banda de dialogo, anclada abajo sobre la escena. Es la de VASSIP: alli era

@@ -66,6 +66,9 @@ ok(!/tierra|recursos|agotamiento|habitable/.test(todo),
 
 console.log("\n4. El final entra en la nave");
 while ($(".intro")) principal().click();
+// El despertar es un video y en jsdom no se reproduce: se salta con su boton.
+document.querySelector(".btn-saltar")?.click();
+await new Promise(r => setTimeout(r, 1700));
 ok(document.body.textContent.includes("Bienvenido a bordo"), "ahora si habla la IA");
 ok(document.body.dataset.fase === "juego", "y el cuerpo pasa a fase de juego");
 console.log(fallos.length ? `\nFALLOS: ${fallos.length}` : "\nTodo correcto.");

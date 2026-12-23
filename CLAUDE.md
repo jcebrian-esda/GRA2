@@ -7,10 +7,11 @@ entre la versión tradicional y la gamificada.
 
 Se llama **VASSIP**, como la versión anterior.
 
-Runtime: página web estática (HTML/CSS/JS). Unity se usa solo para autoría
-visual: las escenas se renderizan a imagen y la web las compone. No hay build
-WebGL. El montaje y el render los hace `tools/unity/GRA2_Planos.cs`, que vive en
-el proyecto de Unity y se lanza desde su menú **GRA2**.
+Runtime: página web estática (HTML/CSS/JS). Desde el 23 de diciembre las salas,
+los clips y los personajes se renderizan en Blender con `tools/blender/`, y la web
+los compone. Unity ya no interviene: `tools/unity/`, `assets/render/`,
+`puntos.json` y los clips antiguos de `assets/video/` son de la versión anterior y
+el juego no los usa. Ver `docs/decisiones/2026-12-23-rediseno-de-las-salas.md`.
 
 ## Reglas duras
 
@@ -69,18 +70,23 @@ Tres capas que no se mezclan:
 - `data/items/` los instrumentos como datos: enunciado, anclas, puntos, inversos,
   escala de pertenencia.
 - `src/escenas/` el guion narrativo: escenas, textos de la IA, qué bloque va en
-  qué sala. Y `puntos.json`, que dice dónde cae cada objeto dentro de su plano;
-  lo genera Unity y no se edita a mano.
+  qué sala. `planos.json` dice qué imagen tiene cada sala, dónde se pulsa cada
+  objeto y qué clips lleva; lo escribe `tools/blender/montar_assets.py`.
+  `puzles.json` trae los dos puzles.
 
-## La escena es la pantalla
+## La sala es la pantalla
 
-Lo que se hace en Unity ocupa el viewport entero y la interfaz va encima,
-anclada a los bordes, como hacía VASSIP. Nunca una imagen metida en una columna
-con el texto debajo: eso se lee como una presentación.
+Cada sala se ve **desde un solo sitio**, entera, en un marco de 16:9. Las zonas
+pulsables ocupan ese mismo marco, se ven siempre y no se solapan. Al pulsar un
+objeto la cámara va hasta él sin cortes y vuelve por el mismo camino. Se lee y se
+responde en un único panel opaco, con el objeto a la vista al lado. Con
+movimiento reducido no hay clips.
 
-Cada objeto interactuable tiene **dos** renders, el general de su sala y uno
-corto desde delante. Al pulsarlo, la cámara viaja hasta él y al llegar se
-interactúa. Con movimiento reducido no hay viaje.
+**No se sabe qué es el jugador hasta el final.** No se ven sus manos ni su
+reflejo, ni se oye su respiración.
+
+**Al jugador se le trata de usted**, salvo en el consentimiento, que tiene la
+redacción literal que aprobó el CEICA y no se cambia sin consultarlo.
 
 ## Convenciones
 

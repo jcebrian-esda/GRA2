@@ -159,59 +159,32 @@ function encender() {
 
 // Entrar al juego: se va la imagen del menu y con ella la musica, que es del
 // menu y de la introduccion, no de la nave.
-// El viaje hacia un objeto: la escena entera se acerca al punto pulsado. Lo
-// hace la escena porque la escena ES la pantalla.
-// --- luz ---
-//
-// La luz de las salas esta cocida en el render: Unity ya la puso. Esto es solo
-// la luz que se mueve, que un PNG no puede tener. Son tres y ninguna es
-// decoracion suelta:
-//   viaje     la lampara barre hacia donde vas, mientras te acercas
-//   llegada   se asienta al llegar, como un foco que termina de encender
-//   ambiente  deriva lentisima, para que la nave no parezca una foto
-//
-// Dos reglas duras. Con movimiento reducido no se enciende ninguna. Y ninguna
-// puede estar viva detras de un item: si la luz cambia mientras alguien lee un
-// enunciado y elige una opcion, las condiciones de lectura dejan de ser las
-// mismas para todos, y esa es justo la diferencia que el estudio mide. Ver
-// docs/02-direccion-visual.md.
+// La luz de las salas va en el render. Aqui no se mueve ninguna: detras de un
+// item, las condiciones de lectura tienen que ser las mismas para todos.
+export function apagarLuz() { $("escena")?.querySelector(".luz")?.remove(); }
 
-function capaLuz() {
-  const e = $("escena");
-  if (!e) return null;
-  let l = e.querySelector(".luz");
-  if (!l) { l = document.createElement("div"); l.className = "luz"; l.setAttribute("aria-hidden", "true"); e.appendChild(l); }
-  return l;
+// --- el paso entre dos vistas ---
+//
+// Una sala se ve desde un solo sitio. Al pulsar un objeto la camara va hasta
+// el sin cortes, y al terminar vuelve por el mismo camino al mismo plano.
+//
+// La sala se encuadra entera (contain), para que ningun objeto quede fuera de
+// la pantalla. Un primer plano la llena, porque ahi el panel tapa un lado. En
+// una ventana mas ancha que 16:9 eso son dos tamanos distintos, y pasar de uno
+// a otro de golpe seria un salto: por eso el clip crece mientras se reproduce,
+// y termina exactamente al tamano de la imagen que lo releva.
+export function medirMarco() {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const ancho = Math.min(vw, vh * 16 / 9);
+  document.documentElement.style.setProperty("--lleno", String(Math.max(1, vw / ancho)));
 }
 
-export function luz(modo, x, y) {
-  const l = capaLuz();
-  if (!l) return;
-  l.classList.remove("viaje", "llegada", "ambiente");
-  if (!modo || sinMovimiento()) return;
-  if (x != null) l.style.setProperty("--luz-x", (x * 100).toFixed(2) + "%");
-  if (y != null) l.style.setProperty("--luz-y", (y * 100).toFixed(2) + "%");
-  void l.offsetWidth;
-  l.classList.add(modo);
-}
-
-export function apagarLuz() { luz(null); }
-
-// El recorrido: los fotogramas que Unity ha renderizado a lo largo del camino
-// hasta el objeto. Esto es andar. El acercamiento por CSS de mas abajo solo
-// finge andar, porque amplia una imagen quieta y no hay paralaje; se queda como
-// respaldo para los puntos que no tengan fotogramas.
 const precargadas = new Map();
 
 export function precargar(lista) {
-  // document.createElement en vez de new Image(): Image es un global del
-  // navegador que no tiene por que existir en otros entornos, y una precarga,
-  // que es una optimizacion, no puede tumbar la pantalla que la pide. De ahi
-  // tambien el try: si esto falla, se juega igual, solo que el primer
-  // fotograma del viaje llega un pelin tarde.
   try {
     for (const src of lista || []) {
-      if (precargadas.has(src)) continue;
+      if (!src || precargadas.has(src)) continue;
       const im = document.createElement("img");
       im.src = src;
       precargadas.set(src, im);
@@ -219,15 +192,6 @@ export function precargar(lista) {
   } catch { /* se juega igual */ }
 }
 
-// --- el recorrido en video ---
-//
-// Tres imagenes por recorrido son cinco por segundo, y eso no se lee como
-// moverse sino como un pase de diapositivas. El clip va a 30 y pesa unos
-// 100 KB, que es menos que las tres imagenes que sustituye.
-//
-// El <video> se crea aparte y se pone encima del fondo mientras dura; al
-// acabar se quita y queda la imagen del primer plano, que es exactamente el
-// ultimo fotograma del clip, asi que no hay salto.
 const precargados = new Map();
 
 export function precargarVideo(src) {
@@ -239,122 +203,104 @@ export function precargarVideo(src) {
   } catch { /* se juega igual */ }
 }
 
-export function recorridoEnVideo(src, alTerminar, { velocidad = 1, fin = null } = {}) {
-  const capa = document.getElementById("escena");
-  if (!capa || !src || sinMovimiento()) return alTerminar();
-  let v;
-  try {
-    v = document.createElement("video");
-  } catch { return alTerminar(); }
-  v.className = "video-recorrido";
-  v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = src;
-  // Pase lo que pase se sigue: un clip que no carga no puede dejar al
-  // participante mirando una pantalla quieta sin forma de continuar.
-  let hecho = false;
-  let red = null;
+// Reproduce un clip y deja puesta la imagen en la que termina.
+//
+//   fin       imagen que queda al acabar, igual al ultimo fotograma
+//   cerca     la imagen final es un primer plano
+//   crece     "entra" (de sala a primer plano) o "sale" (al reves)
+//   sonido    el clip trae su propia pista y la persona ha querido sonido
+//   saltar    texto del boton para saltarlo, en los clips largos
+//   enTiempo  { segundo, funcion }, para lo que se escribe encima
+export function recorridoEnVideo(src, alTerminar, op = {}) {
+  const { fin = null, cerca = false, crece = null, sonido = false, volumen = 1,
+          saltar = null, enTiempo = null, velocidad = 1, alt = "" } = op;
+  const capa = $("escena");
+  if (!capa || !src || sinMovimiento()) { if (fin) imagen(fin, alt, { cerca }); return alTerminar(); }
+  encender();
+  const v = document.createElement("video");
+  v.className = "video-recorrido" + (crece ? " " + crece : "");
+  v.muted = !sonido; v.volume = Math.max(0, Math.min(1, volumen));
+  v.playsInline = true; v.preload = "auto"; v.src = src;
+  let boton = null, red = null, hecho = false, avisado = false;
+
   const acabar = () => {
-    if (hecho) return;
+    if (hecho) return;                       // una sola vez, pase lo que pase
     hecho = true;
-    if (red) { clearTimeout(red); red = null; }
-    // El relevo, en este orden: primero se pone debajo la imagen en la que
-    // termina el clip, y solo despues se quita el video. Al reves se veia un
-    // parpadeo, porque entre quitar el video y tener la imagen cargada hay un
-    // fotograma con el fondo anterior o con nada.
+    clearTimeout(red);
+    boton?.remove();
     const img = $("img-fondo");
-    const soltar = () => { try { v.remove(); } catch { /* ya no estaba */ } alTerminar(); };
-    if (fin && img && img.getAttribute("src") !== fin) {
-      img.addEventListener("load", soltar, { once: true });
-      img.addEventListener("error", soltar, { once: true });
-      img.src = fin;
-      img.hidden = false;
-      setTimeout(soltar, 400);     // por si la imagen ya estaba en cache
-    } else soltar();
+    let soltado = false;
+    const soltar = () => {
+      if (soltado) return;                   // "load" y la red de abajo no se suman
+      soltado = true;
+      v.pause(); v.remove();
+      alTerminar();
+    };
+    if (!fin || !img) return soltar();
+    // Primero se pone debajo la imagen final y solo despues se quita el clip.
+    imagen(fin, alt, { cerca });
+    if (img.complete && img.naturalWidth) return requestAnimationFrame(() => requestAnimationFrame(soltar));
+    img.addEventListener("load", soltar, { once: true });
+    img.addEventListener("error", soltar, { once: true });
+    setTimeout(soltar, 1500);
   };
+
   v.addEventListener("ended", acabar, { once: true });
   v.addEventListener("error", acabar, { once: true });
-  // Red de seguridad: si el navegador no dispara "ended" (pasa), el recorrido
-  // no puede quedarse colgado para siempre.
-  //
-  // Pero la red tiene que ser mas larga que el clip, y antes eran cuatro
-  // segundos fijos, medidos cuando el clip mas largo duraba 1,4. El cruce
-  // entre salas dura casi ocho, asi que la red saltaba a mitad de camino y
-  // cortaba el plano: exactamente el salto que el cruce venia a quitar.
-  //
-  // Se arranca con un valor prudente y, en cuanto el navegador dice cuanto
-  // dura el clip, se ajusta a su duracion con margen.
-  const margen = 1500;
-  red = setTimeout(acabar, 6000);
+  if (enTiempo) v.addEventListener("timeupdate", () => {
+    if (!avisado && v.currentTime >= enTiempo.segundo) { avisado = true; enTiempo.funcion(); }
+  });
+  // Red de seguridad por si el navegador no avisa del final. Se ajusta a la
+  // duracion del clip en cuanto se conoce.
+  red = setTimeout(acabar, 8000);
   v.addEventListener("loadedmetadata", () => {
     if (hecho || !isFinite(v.duration) || v.duration <= 0) return;
+    const ms = v.duration * 1000 / velocidad;
+    v.style.setProperty("--dura", ms + "ms");
     clearTimeout(red);
-    red = setTimeout(acabar, (v.duration * 1000) / (velocidad || 1) + margen);
+    red = setTimeout(acabar, ms + 2500);
   }, { once: true });
   capa.append(v);
-  // La vuelta se reproduce algo mas deprisa que la ida: uno se acerca a mirar
-  // algo despacio y se retira de un paso. Ademas recorta medio segundo por
-  // objeto, y son diecinueve.
+  if (saltar) {
+    boton = document.createElement("button");
+    boton.type = "button"; boton.className = "btn btn-saltar"; boton.textContent = saltar;
+    boton.onclick = acabar;
+    document.body.append(boton);
+    boton.focus();
+  }
   try { v.playbackRate = velocidad; } catch { /* no todos lo permiten */ }
   const p = v.play();
-  if (p && p.catch) p.catch(acabar);
-}
-
-// Una secuencia de fotogramas sin viaje: la camara no se mueve, se mueve algo
-// dentro del cuadro. Es lo que abre las puertas. No lleva luz de viaje a
-// proposito: barrer la luz aqui diria "te estas desplazando", y no es cierto.
-export function secuencia(lista, ms, alTerminar) {
-  const img = $("img-fondo");
-  if (!img || !lista?.length) return alTerminar();
-  const cada = ms / lista.length;
-  let i = 0;
-  const siguiente = () => {
-    if (i >= lista.length) return alTerminar();
-    img.src = lista[i++];
-    setTimeout(siguiente, cada);
-  };
-  siguiente();
-}
-
-export function recorrido(lista, x, y, ms, alTerminar) {
-  const img = $("img-fondo");
-  if (!img || !lista?.length) return alTerminar();
-  luz("viaje", x, y);
-  // El ultimo tramo lo ocupa el primer plano, que lo pinta quien nos llamo.
-  const cada = ms / (lista.length + 1);
-  let i = 0;
-  const siguiente = () => {
-    if (i >= lista.length) return alTerminar();
-    img.src = lista[i++];
-    setTimeout(siguiente, cada);
-  };
-  siguiente();
-}
-
-export function viajar(x, y) {
-  const e = $("escena");
-  if (!e) return;
-  luz("viaje", x, y);
-  e.style.setProperty("--hacia-x", (x * 100).toFixed(2) + "%");
-  e.style.setProperty("--hacia-y", (y * 100).toFixed(2) + "%");
-  e.classList.remove("viajando");
-  void e.offsetWidth;                 // reiniciar la animacion
-  e.classList.add("viajando");
+  if (p && p.catch) p.catch(() => {
+    // Con sonido puede negarse; sin el, no. Se intenta mudo antes de rendirse.
+    if (v.muted || hecho) return acabar();
+    v.muted = true;
+    v.play().catch(acabar);
+  });
 }
 
 // El alt no es un adorno: hasta ahora el render se servia con alt="", es decir
 // declarado decorativo, y no lo es. La disposicion de la sala (que hay a la
 // izquierda, que hay al fondo) solo estaba en la imagen, y eso es justo lo que
 // la 1.1.1 pide dar en texto. Ver docs/00-accesibilidad.md.
-export function imagen(src, alt = "") {
+export function imagen(src, alt = "", { cerca = false, fundido = false } = {}) {
   const v = $("video-fondo"), img = $("img-fondo"), m = musica();
   encender();
-  const ee = $("escena");
-  if (ee) ee.classList.remove("viajando");
   if (v) { v.hidden = true; v.pause?.(); }
   if (m && !m.paused) bajar(m, true);
   if (!img) return;
-  apagarLuz();            // cada pantalla enciende la suya, si le toca
+  const ee = $("escena");
+  // El fundido se hace con una copia de lo que habia, encima de lo nuevo.
+  if (fundido && ee && !sinMovimiento() && !img.hidden && img.getAttribute("src") && img.getAttribute("src") !== src) {
+    const c = img.cloneNode();
+    c.removeAttribute("id"); c.alt = "";
+    c.className = "saliente" + (ee.classList.contains("cerca") ? " era-cerca" : "");
+    ee.append(c);
+    setTimeout(() => c.remove(), 600);
+  }
+  ee?.classList.toggle("cerca", !!cerca);
+  apagarLuz();
   if (!src) { img.hidden = true; img.removeAttribute("src"); return; }
-  img.src = src;
+  if (img.getAttribute("src") !== src) img.src = src;
   img.alt = alt;
   img.hidden = false;
 }

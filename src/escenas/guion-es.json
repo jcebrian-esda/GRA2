@@ -161,10 +161,9 @@
   "veredictos": {
     "nota": "Se elige uno al azar en cada partida. No depende de las puntuaciones.",
     "opciones": [
-      "tripulante humano",
-      "organismo no identificado",
-      "unidad sintética",
-      "híbrido no catalogado"
+      "humano",
+      "robot",
+      "organismo no identificado"
     ]
   },
   "trasfondo": {
@@ -180,10 +179,11 @@
       "id": "co-diario_1"
     },
     "mesa_1": {
-      "titulo": "Mesa de instrumentos",
+      "titulo": "Mapas",
       "voz": "ia_suave",
-      "texto": "Aquí se analizan las muestras y los datos que la nave recoge por el camino. El encargo no era sólo encontrar un sitio donde vivir: era entender por qué el anterior dejó de servir, para no montar lo mismo otra vez.",
-      "id": "co-mesa_1"
+      "texto": "Mapas y globos de uno de los planetas que la nave estudia. El encargo no era sólo encontrar un sitio donde vivir: era entender por qué el anterior dejó de servir, para no montar lo mismo otra vez.",
+      "id": "co-mesa_1",
+      "puzle": "laberinto"
     },
     "diario_2": {
       "titulo": "Diario de a bordo, entrada 2",
@@ -219,7 +219,8 @@
       "titulo": "Pertenencias sin reclamar",
       "voz": "ia_suave",
       "texto": "Un bulto cubierto con una lona, atado y etiquetado a nombre de alguien que no llegó a subir a bordo. Lleva ahí desde el despegue. La lona está desatada por un lado y vuelta a atar con otro nudo.",
-      "id": "co-pertenencias_4"
+      "id": "co-pertenencias_4",
+      "puzle": "cabos"
     }
   },
   "progreso": {
@@ -299,9 +300,9 @@
         },
         {
           "id": "mesa1",
-          "etiqueta": "Instrumental",
+          "etiqueta": "Mapas",
           "accion": "leer",
-          "descripcion": "Superficie de trabajo del módulo",
+          "descripcion": "Mapas y globos de otro planeta",
           "contenido": "mesa_1",
           "asset": "EssentialsKit/FBX (Unity)/Prop_Desk_Medium.fbx"
         },
@@ -330,8 +331,8 @@
       "fondo": "assets/render/criogenizacion.webp",
       "plano": "01_criogenizacion",
       "descripcion": {
-        "corta": "Módulo de criogenización: un pasillo de nave con un terminal de registro en el centro y una puerta iluminada al fondo.",
-        "larga": "Estás en un módulo alargado, como un tramo de pasillo ancho. Las paredes son paneles claros con un zócalo oscuro a media altura, y el techo queda en penumbra. A tu izquierda sube una columna de celosía metálica iluminada en ámbar, el único color cálido del módulo. Delante de ella, a tu izquierda y a media distancia, está el terminal de registro: un pedestal oscuro a la altura de la cintura, con una pantalla inclinada arriba, dentro de un charco de luz azulada. En el centro del fondo hay un vano abierto, y detrás se ve un pasillo iluminado que continúa. A la derecha del vano, pegada a la pared, corre una mesa de instrumentos larga y baja. Más a la derecha, montada en la pared, hay una pantalla pequeña: el terminal de registro de a bordo."
+        "corta": "Módulo de criogenización: una mesa con mapas y globos a la izquierda, una puerta cerrada al fondo, y a la derecha un terminal y un panel de registro.",
+        "larga": "Una sala de nave de paredes metálicas grises y techo bajo. A la izquierda hay una mesa con mapas y globos de un planeta, una pantalla y la maqueta de un satélite. En el centro del fondo está la puerta, cerrada y marcada con una línea de luz ámbar. A la derecha de la puerta, más cerca, hay un terminal de pie con la pantalla encendida. Más a la derecha, en la pared, está el panel del registro de la nave."
       }
     },
     "sala2": {
@@ -406,7 +407,7 @@
           "descripcion": "Diez preguntas",
           "intro": {
             "voz": "ia_fuerte",
-            "texto": "Un arcón con las iniciales de un tripulante. Pesa poco. El límite de equipaje fue el mismo para todos.",
+            "texto": "Un arcón con el nombre de la nave. Pesa poco. El límite de equipaje fue el mismo para todos.",
             "id": "obj-arcon-intro",
             "origen": "nuevo"
           },
@@ -469,8 +470,8 @@
         "id": "sala2-transito"
       },
       "descripcion": {
-        "corta": "Sala común: un mostrador curvo en el centro con una taza encima y una puerta iluminada al fondo.",
-        "larga": "El mismo tipo de módulo alargado, con paneles claros y el techo en penumbra. A la izquierda sube otra vez la columna de celosía, aquí sin luz cálida. En el centro, ocupando casi todo el ancho, hay un mostrador curvo a la altura del pecho, iluminado desde arriba; en su extremo izquierdo hay una taza. A la derecha del mostrador, más bajo, está el arcón personal. Al fondo, en el centro, el vano abierto con el pasillo iluminado detrás. En la pared de la derecha, una pantalla pequeña: el terminal de registro de a bordo. La ventana de observación está en la pared del fondo a la derecha."
+        "corta": "Sala común: una ventana y una taza a la izquierda, una puerta cerrada al fondo, y a la derecha la maqueta de una sonda, un arcón y un panel de registro.",
+        "larga": "Una sala del mismo tipo que la anterior. A la izquierda, en la pared, hay una ventana por la que se ven estrellas. Delante de ella, una mesa redonda pequeña con una taza encima y una silla al lado. En el centro del fondo está la puerta, cerrada y marcada con una línea de luz ámbar. A la derecha hay un pedestal con la maqueta de una sonda, que lleva la antena sujeta con cinta amarilla. Junto al pedestal, en el suelo, un arcón metálico con la palabra VASSIP. Encima del arcón, en la pared, está el panel del registro de la nave."
       }
     },
     "sala3": {
@@ -554,8 +555,8 @@
         "id": "sala3-transito"
       },
       "descripcion": {
-        "corta": "Laboratorio: un banco de trabajo a la izquierda, un contenedor de muestras en el suelo y una puerta iluminada al fondo.",
-        "larga": "Otro módulo alargado del mismo tipo. A la izquierda, la columna de celosía. Pegado a la pared izquierda corre un banco de trabajo largo y oscuro, con un cilindro oscuro encima. En el centro, delante del vano, hay un mueble bajo y ancho iluminado desde arriba. En el suelo, a la derecha del centro, está el contenedor de muestras: un cilindro con tapa, a la altura de la rodilla. Al fondo, el vano abierto y el pasillo iluminado. En la pared derecha, la pantalla del terminal de registro de a bordo."
+        "corta": "Laboratorio: un contenedor de cristal con plantas a la izquierda, una puerta cerrada al fondo, y a la derecha un banco de trabajo y un panel de registro.",
+        "larga": "Una sala del mismo tipo que las anteriores. A la izquierda hay un contenedor de cristal cerrado, con tierra y plantas de tres alturas, y cinco cajones debajo. En el centro del fondo está la puerta, cerrada y marcada con una línea de luz ámbar. A la derecha hay un banco de trabajo con un mecanismo de ruedas a medio montar, un plano a medio dibujar que cuelga del borde, herramientas y una placa electrónica con los cables sueltos. Encima del banco, en la pared, está el panel del registro de la nave."
       }
     },
     "sala4": {
@@ -628,7 +629,7 @@
           "id": "pertenencias",
           "etiqueta": "Pertenencias",
           "accion": "leer",
-          "descripcion": "Una caja metálica grande, cerrada",
+          "descripcion": "Un bulto cubierto con una lona y atado",
           "contenido": "pertenencias_4",
           "asset": "EssentialsKit/FBX (Unity)/Prop_Crate_Tarp.fbx"
         },
@@ -636,13 +637,13 @@
           "id": "capsulas4",
           "etiqueta": "Cápsulas",
           "accion": "leer",
-          "descripcion": "Ver las cápsulas desde el pasillo",
+          "descripcion": "Ver las cápsulas a través del cristal",
           "contenido": "capsulas_4",
           "asset": "MegaKit/FBX (Unity)/Walls/WallWindow_Straight.fbx"
         },
         {
           "id": "puerta4",
-          "etiqueta": "Salida",
+          "etiqueta": "Salida cerrada",
           "accion": "avanzar",
           "descripcion": "Finalizar la verificación"
         }
@@ -667,8 +668,8 @@
         "id": "sala4-transito"
       },
       "descripcion": {
-        "corta": "Camarote de tripulación: una caja metálica grande en el centro, una taquilla a la izquierda y el terminal de salida al fondo.",
-        "larga": "El último módulo, igual de alargado y más apagado que los anteriores. A la izquierda, la columna de celosía, y delante de ella una taquilla personal alta y estrecha, a la altura del hombro. En el centro, ocupando el paso hacia el fondo, hay una caja metálica grande de costados acanalados, apoyada en ruedas: son las pertenencias sin reclamar. Detrás de ella, el vano abierto con el pasillo iluminado. En la pared de la derecha está el registro de turnos, y en la del fondo a la derecha, la ventanilla de criogenización, desde la que se ven las cápsulas. El terminal de salida está en el vano."
+        "corta": "Camarote de tripulación: una ventana con cápsulas y un bulto con lona a la izquierda, la salida al fondo, y a la derecha una taquilla y una pantalla de turnos.",
+        "larga": "El último módulo. A la izquierda, en la pared, una ventana da a doce cápsulas de criogenización, colocadas en dos filas de seis. Debajo de la ventana, en el suelo, hay un bulto cubierto con una lona verde y atado con cuerdas, con una etiqueta. En el centro del fondo está la puerta, cerrada, con la palabra SALIDA. A la derecha de la puerta hay una taquilla alta con el número 12 y la puerta de cristal, con mantas, una caja, libretas y botas dentro. Más a la derecha, en la pared, está la pantalla de turnos, y debajo una litera."
       }
     }
   }

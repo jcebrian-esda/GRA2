@@ -52,7 +52,9 @@ await import(path.join(RAIZ, "src/engine/motor.js"));
 await esperar(250);
 
 const guion = JSON.parse(fs.readFileSync(path.join(RAIZ, "src/escenas/guion-es.json"), "utf8"));
-const apertura = guion.secuencias.apertura.lineas;
+// Los seis mensajes de la apertura y, a continuacion, lo que la IA dice al
+// entrar en la primera sala: todo va igual, un mensaje cada vez.
+const apertura = [...guion.secuencias.apertura.lineas, ...guion.salas.sala1.entrada];
 
 // El aviso de sonido va antes del menu.
 $$("#contenido .acciones .btn").find(b => b.textContent.startsWith("Entrar"))?.click();
@@ -68,10 +70,13 @@ if (!jugar) { console.log("  ✗ no aparece el menú"); process.exit(1); }
 jugar.click();
 document.getElementById("cons-acepto").click();
 for (let i = 0; i < 10 && $(".intro"); i++) $("#contenido .btn-primario")?.click();
+// El despertar es un video y en jsdom no se reproduce: se salta con su boton.
+document.querySelector(".btn-saltar")?.click();
+await new Promise(r => setTimeout(r, 1700));
 await esperar(120);
 
 console.log(`\nLa apertura, ${apertura.length} bloques`);
-const SALA = ".punto, .objetos button";
+const SALA = ".zona, .objetos button";
 const textos = [];
 let vueltas = 0;
 while (!$(SALA) && vueltas < 20) {

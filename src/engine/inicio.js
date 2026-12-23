@@ -37,12 +37,12 @@ export function pintarAviso({ onEntrar }) {
     v.el("div", { class: "panel-inicio aviso" }, [
       v.el("p", { class: "distintivo", texto: "Antes de entrar" }),
       v.el("h1", { texto: "Este juego tiene sonido" }),
-      v.el("p", { texto: "Puedes entrar con él o sin él. Se cambia cuando quieras, también a mitad de partida." }),
+      v.el("p", { texto: "Puede entrar con él o sin él. Se cambia cuando quiera, también a mitad de partida." }),
       // Decir aqui que el sonido incluye la voz, y decirlo ANTES de que suene
       // nada, es lo que permite que la narracion venga encendida sin emboscar
       // a nadie: quien no la quiera tiene el otro boton al lado, no escondido
       // detras de un menu que habria que buscar con dos voces hablando encima.
-      v.el("p", { texto: "Con sonido, una voz lee en alto lo que dice la inteligencia artificial de la nave. Si ya usas un lector de pantalla, entra sin sonido: si no, hablarían los dos a la vez. Nunca lee las preguntas ni las opciones de respuesta." }),
+      v.el("p", { texto: "Con sonido, una voz lee en alto lo que dice la inteligencia artificial de la nave. Si ya usa un lector de pantalla, entre sin sonido: si no, hablarían los dos a la vez. Nunca lee las preguntas ni las opciones de respuesta." }),
       v.el("p", { texto: "El juego tiene además opciones de accesibilidad: tamaño del texto, contraste alto, movimiento reducido y narración en voz alta. Están en Accesibilidad, en el menú, y se pueden tocar en cualquier momento sin perder lo respondido." }),
       v.el("div", { class: "acciones" }, [
         v.el("button", { type: "button", class: "btn btn-primario",
@@ -130,11 +130,11 @@ export function pintarComoSeJuega(volver) {
     v.el("h1", { texto: "Cómo jugar" }),
     v.el("div", { class: "consola consola-voz" }, [
       v.el("div", { class: "consola-cuerpo" }, [
-        v.el("p", { texto: "El juego te lleva solo. No hay que moverse, ni apuntar, ni darse prisa." }),
-        v.el("p", { texto: "En cada módulo de la nave encontrarás objetos con los que puedes interactuar. Algunos te cuentan cosas sobre la misión y son opcionales. Otros abren las preguntas que la inteligencia artificial de la nave necesita hacerte." }),
-        v.el("p", { texto: "Lo único que se te pide es responder cuando te pregunte, con sinceridad. No hay respuestas correctas ni incorrectas." }),
-        v.el("p", { texto: "Puedes recorrer los objetos con el tabulador y activarlos con intro. No hay límite de tiempo en ninguna pantalla." }),
-        v.el("p", { texto: "Si cierras la ventana por error, al volver podrás continuar donde lo dejaste. Nada se envía hasta que pulses el botón del final." })
+        v.el("p", { texto: "El juego le lleva solo. No hay que moverse ni darse prisa." }),
+        v.el("p", { texto: "En cada módulo de la nave encontrará objetos señalados con un recuadro y su nombre. Algunos le cuentan cosas sobre la misión y son opcionales. Otros abren las preguntas que la inteligencia artificial de la nave necesita hacerle." }),
+        v.el("p", { texto: "Lo único que se le pide es responder cuando le pregunte, con sinceridad. No hay respuestas correctas ni incorrectas." }),
+        v.el("p", { texto: "Puede recorrer los objetos con el tabulador y activarlos con intro. No hay límite de tiempo en ninguna pantalla." }),
+        v.el("p", { texto: "Si cierra la ventana por error, al volver podrá continuar donde lo dejó. Nada se envía hasta que pulse el botón del final." })
       ])
     ]),
     v.botones([{ texto: "Volver al menú", primario: true, accion: volver }])
@@ -258,7 +258,7 @@ export function pedirConsentimiento(config, onAcepta) {
     v.limpiar();
     v.contenido().append(
       v.el("h1", { texto: "Gracias de todas formas" }),
-      v.el("p", { texto: "No se ha guardado ni enviado ninguna respuesta. Ya puedes cerrar esta ventana." })
+      v.el("p", { texto: "No se ha guardado ni enviado ninguna respuesta. Ya puede cerrar esta ventana." })
     );
     v.foco();
   };

@@ -19,7 +19,7 @@ import * as esc from "./escena.js";
 import * as voz from "./voz.js";
 import * as sfx from "./sonido.js";
 
-let CFG, BANCO, GUION, PUNTOS, S;
+let CFG, BANCO, GUION, PLANOS, PUZLES, S;
 let tIni = {}, tOpcionales = 0;
 
 const SALAS = () => Object.keys(GUION.salas);
@@ -56,68 +56,20 @@ const entraDescribiendo = () => !!document.getElementById("aj-descripcion")?.che
 // Antes la narrativa y los items compartian pantalla, y entonces la ficcion se
 // lee como parte del enunciado: justo la frontera que este estudio necesita
 // limpia para poder defender que los dos formatos preguntan lo mismo.
-// Lo que la IA dice al llegar a una sala por haber cruzado andando. Se consume
-// al pintar la sala: es de un viaje, no un estado de la sala.
-let dichoAlLlegar = null;
+// Lo que la IA dice al entrar en una sala, un mensaje cada vez. Mientras habla
+// no hay nada que pulsar en la sala: asi la banda nunca tapa un objeto.
+let mensajes = null, iMensaje = 0;
 let presentando = false;
 let objetoActivo = null; // objeto cuyas preguntas se están respondiendo
-let pantallaObjeto = 0;  // pantalla dentro de ese objeto
 let iItem = 0;           // pregunta dentro del objeto, cuando van de una en una
 
 const salaActual = () => GUION.salas[SALAS()[iSala]];
 
-// El fondo de la escena es el render de Unity de la sala en la que se esta.
-// Mientras una sala no tenga render, se queda en negro: mejor nada que la
-// imagen de otro sitio.
-// El pasillo por el que se sale de un modulo. Mismo render, otro encuadre:
-// assets/render/criogenizacion.webp -> assets/render/criogenizacion__transito.webp
-function transitoDe(sala) {
-  const f = sala?.fondo;
-  return f ? f.replace(/\.webp$/, "__transito.webp") : null;
-}
+// Lo que se ve en esta sala: imagen, zonas pulsables, primeros planos y clips.
+// Cada sala se ve desde un unico sitio. Ver src/escenas/planos.json.
+const plano = () => PLANOS?.salas?.[salaActual()?.plano] || null;
+const vistaDe = o => plano()?.objetos?.[o?.id] || {};
 
-// Donde esta plantado el jugador dentro del modulo.
-//
-// Hasta ahora cada modulo se veia desde un unico sitio, siempre el mismo, y
-// eso hace que la sala se lea como un decorado: uno va a un objeto, vuelve, y
-// el plano es exactamente el de antes. Se cambia de puesto al terminar con un
-// objeto, asi que la sala se ve distinta cada vez que se vuelve a ella.
-//
-// Vive en la sesion, no en una variable suelta, para que al retomar una
-// partida el jugador siga donde estaba y no reaparezca en la puerta.
-function puestosDeSala() {
-  const s = salaActual();
-  return (PUNTOS?.salas && s?.plano) ? PUNTOS.salas[s.plano] : null;
-}
-
-function iPuesto() {
-  const s = salaActual();
-  const n = puestosDeSala()?.puestos?.length || 1;
-  return ((S.puestos?.[s?.numero] || 0) % n + n) % n;
-}
-
-function cambiarDePuesto() {
-  const s = salaActual();
-  const n = puestosDeSala()?.puestos?.length || 1;
-  if (n < 2 || !s) return;
-  S.puestos = { ...(S.puestos || {}), [s.numero]: (iPuesto() + 1) % n };
-  alm.guardar(S);
-}
-
-// Los puntos interactuables del plano, desde donde esta el jugador.
-function puntosDeSala() {
-  return puestosDeSala()?.puestos?.[iPuesto()] || null;
-}
-
-// El render del modulo desde donde esta el jugador.
-function fondoDePuesto() {
-  const f = puestosDeSala()?.fondos;
-  return (f && f[iPuesto()]) || salaActual()?.fondo || null;
-}
-
-// Con plano, el render va dentro de la sala y no de fondo: si estuviera en los
-// dos sitios se veria la misma imagen dos veces y los puntos no cuadrarian,
-// porque el fondo recorta y el plano no.
 // La descripcion de la sala. La corta va de alt del render; la larga se pide
 // con un boton que esta para todo el mundo, no escondido para lectores de
 // pantalla: esconderlo seria dar a unos lo que no tienen otros, que es la
@@ -128,8 +80,8 @@ function descripcionDe(sala) {
   return typeof d === "string" ? { corta: d, larga: d } : d;
 }
 
-function fondoDeSala() {
-  esc.imagen(fondoDePuesto(), descripcionDe(salaActual()).corta);
+function fondoDeSala(op) {
+  esc.imagen(plano()?.fondo || null, descripcionDe(salaActual()).corta, op);
 }
 
 function responder(id, valor) {
@@ -139,7 +91,7 @@ function responder(id, valor) {
   // Acotado al contenido: fuera de el hay otro .btn-primario, el de aceptar el
   // consentimiento, y un querySelector suelto lo alcanza cuando la pantalla de
   // turno no tiene boton propio.
-  const btn = document.querySelector("#contenido .btn-primario");
+  const btn = document.querySelector("#contenido .tablero-pie .btn-primario");
   if (btn) btn.disabled = !pantallaCompleta();
 }
 
@@ -176,10 +128,8 @@ function itemsDePantalla() {
     const todos = itemsDelObjeto();
     return todos[iItem] ? [todos[iItem]] : [];
   }
-  const s = salaActual();
-  const idx = S.tramoDeObjeto[objetoActivo.id] + pantallaObjeto;
-  const [a, z] = s.tramos[idx];
-  return bloque(s.bloque).items.slice(a, z);
+  // La ficha se ensena entera, en una sola pantalla.
+  return itemsDelObjeto();
 }
 
 function respondido(item) {
@@ -232,10 +182,19 @@ function pintarIntro() {
   v.foco();
 }
 
+// El despertar: lo primero que se ve de la nave, desde los ojos del jugador. El
+// clip termina en el plano de la primera sala y ahi habla la IA. Con movimiento
+// reducido no hay clip: se empieza directamente en la sala.
 function entrarEnLaNave() {
   slide = 0;
   fase = "apertura";
-  pintar();
+  document.body.dataset.fase = "juego";
+  document.body.classList.add("en-escena");
+  v.limpiar();
+  esc.recorridoEnVideo(plano()?.despertar, pintar, {
+    fin: plano()?.fondo, alt: descripcionDe(salaActual()).corta,
+    sonido: !!S.ajustes?.audio, volumen: S.ajustes?.volumen ?? 0.8, saltar: "Saltar el vídeo"
+  });
 }
 
 // La apertura va por bloques: una linea cada vez en la banda de abajo, y una
@@ -288,218 +247,114 @@ function pintarApertura() {
   v.foco();
 }
 
-function pintarSala() {
+function pintarSala(op = {}) {
   sfx.silencio(false);
   const s = salaActual();
-  fondoDeSala();
-  const listo = objetosCompletados(s);
+  fondoDeSala(op);
+  document.body.classList.toggle("en-escena", !!plano());
+  const desc = descripcionDe(s);
   const primeraVez = !S.salas_vistas.includes(s.numero);
-  // La sala no se da por vista mientras se esta describiendo. Si se diera, al
-  // cerrar la descripcion la narrativa de entrada ya estaria consumida y la
-  // banda saldria vacia: quien activa la descripcion se quedaria sin lo que
-  // dice la IA, que es justo el fallo que esto venia a arreglar.
-  if (primeraVez && !describiendo) { S.salas_vistas.push(s.numero); alm.guardar(S); }
 
+  // Primero la descripcion, si se ha pedido; despues lo que dice la IA; y solo
+  // entonces los objetos. No compiten por el mismo sitio, van en orden.
+  if (describiendo) return pintarBanda([{ texto: desc.larga }], "Descripción del módulo", "Continuar",
+                                       () => { describiendo = false; pintar(); });
+  if (primeraVez) {
+    mensajes ||= [iSala > 0 ? s.transito : null, ...s.entrada].filter(Boolean);
+    const ultimo = iMensaje >= mensajes.length - 1;
+    voz.decir(mensajes[iMensaje]);
+    return pintarBanda([mensajes[iMensaje]], "IA de a bordo", ultimo ? "Continuar" : "Siguiente", () => {
+      voz.callar();
+      if (!ultimo) { iMensaje++; return pintarSala(); }
+      mensajes = null; iMensaje = 0;
+      S.salas_vistas.push(s.numero); alm.guardar(S);
+      pintarSala();
+    });
+  }
+
+  const listo = objetosCompletados(s);
   v.limpiar();
   const c = v.contenido();
   c.append(v.el("h1", { class: "sala-titulo", texto: s.nombre }));
-  // Lo que la IA decia en la pantalla de transito se dice aqui cuando se ha
-  // llegado andando, delante de lo que dice al entrar.
-  const alLlegar = dichoAlLlegar ? [dichoAlLlegar] : [];
-  dichoAlLlegar = null;
-  const dicho = primeraVez ? [...alLlegar, ...s.entrada]
-              : alLlegar.length ? alLlegar
-              : listo ? [{ texto: "Verificación de este módulo completada." }] : null;
-  // Solo suena lo que dice la IA la primera vez. El recordatorio de "modulo
-  // completado" no se locuta porque no esta grabado: no es narrativa, es
-  // estado, y se genera en el motor.
-  if (primeraVez && !describiendo) voz.decirVarias(dicho);
-
   const objetos = s.objetos.map(o => ({
     ...o,
     // La salida no se habilita hasta terminar las preguntas de la sala.
     desactivado: o.accion === "avanzar" && !listo,
     hecho: S.objetos_hechos.includes(o.id) || S.contenidos_abiertos.includes(o.contenido)
   }));
-  const puntos = puntosDeSala();
-  document.body.classList.toggle("en-escena", !!puntos);
-  const desc = descripcionDe(s);
-  if (puntos) {
-    esc.luz("ambiente", 0.5, 0.42);
-    if (!esc.sinMovimiento())
-      for (const q of Object.values(puntos)) {
-        esc.precargar(q?.pasos); esc.precargar(q?.abre);
-        // El clip del recorrido pesa unos 100 KB y tiene que empezar en cuanto
-        // se pulsa: si se baja en ese momento, se ve el paron justo donde el
-        // juego promete movimiento.
-        esc.precargarVideo(q?.video);
-      }
-    c.append(v.puntosDelPlano(objetos, puntos, elegir));
-    // El boton existe solo con el ajuste encendido. A quien ve el plano no le
-    // aporta nada y le alarga la partida; a quien no lo ve, le hace falta desde
-    // el primer modulo. Ver docs/00-accesibilidad.md.
-    const quiereDesc = !!document.getElementById("aj-descripcion")?.checked;
-    const describir = (desc.larga && quiereDesc)
-      ? v.botones([{ texto: describiendo ? "Continuar" : "Describir el módulo",
-                     accion: () => { describiendo = !describiendo; pintar(); } }])
-      : null;
-    const lineas = describiendo ? [{ texto: desc.larga }] : (dicho || []);
-    if (lineas.length || describir)
-      c.append(v.banda(lineas, describiendo ? "Descripción del módulo" : "IA de a bordo", describir));
-  } else {
-    if (dicho) c.append(v.dialogoIA(dicho));
-    c.append(v.objetosDeSala(objetos, elegir));
-  }
-  v.progreso(`Módulo ${s.numero} de ${SALAS().length}`);
+  const p = plano();
+  if (p) {
+    for (const q of Object.values(p.objetos)) { esc.precargar([q.cerca]); esc.precargarVideo(q.ida); esc.precargarVideo(q.vuelta); }
+    if (listo) { esc.precargarVideo(p.cruce); esc.precargar([PLANOS.salas[GUION.salas[SALAS()[iSala + 1]]?.plano]?.fondo]); }
+    c.append(v.zonasDeSala(objetos, p, elegir));
+    if (desc.larga && document.getElementById("aj-descripcion")?.checked)
+      c.append(v.el("div", { class: "describir" }, [v.botones([{ texto: "Describir el módulo",
+        accion: () => { describiendo = true; pintar(); } }])]));
+  } else c.append(v.objetosDeSala(objetos, elegir));
+  v.progreso(`Módulo ${s.numero} de ${SALAS().length}` + (listo ? ", completado" : ""));
   v.foco();
 
   function elegir(o) {
     S.orden_objetos.push({ sala: s.numero, objeto: o.id, t: Date.now() });
     alm.guardar(S);
-    // Primero se va hasta el objeto, y despues se interactua. El desplazamiento
-    // es lo que convierte esto en un sitio por el que uno se mueve y no en un
-    // menu con fondo.
-    viajarA(o, () => {
-      if (o.accion === "avanzar") return cruzarAlSiguiente(o);
-      if (o.accion === "items")  return abrirItems(o);
-      return abrirContenido(o);
-    });
+    if (o.accion === "avanzar") return cruzarAlSiguiente();
+    // Primero se va hasta el objeto y despues se abre.
+    irA(o, () => o.accion === "items" ? abrirItems(o) : abrirContenido(o));
   }
 }
 
-// El viaje: el plano se acerca al punto pulsado y, al llegar, se cambia de
-// pantalla. Con movimiento reducido no hay viaje, se llega y ya: el requisito
-// vestibular manda sobre el efecto.
-function viajarA(o, alLlegar) {
-  const p = puntosDeSala()?.[o.id];
-  if (!p || esc.sinMovimiento()) return alLlegar();
-  document.querySelector(".capa-puntos")?.classList.add("yendo");
-  // Tres escalones, de mejor a peor, para que ninguna pieza que falte deje al
-  // participante sin poder avanzar:
-  //   1. El clip de 30 fps renderizado en Unity desde donde esta plantado.
-  //   2. Los fotogramas sueltos, si quedara alguno de la tuberia vieja.
-  //   3. El acercamiento por CSS, que no necesita ningun archivo.
-  if (p.video) {
-    return esc.recorridoEnVideo(p.video, alLlegar, { fin: p.cerca });
-  }
-  if (p.pasos?.length) return esc.recorrido(p.pasos, p.x, p.y, 620, alLlegar);
-  esc.viajar(p.x, p.y);
-  setTimeout(alLlegar, 620);
+function pintarBanda(lineas, etiqueta, boton, alSeguir) {
+  v.limpiar();
+  v.contenido().append(
+    v.el("h1", { class: "visualmente-oculto", texto: salaActual().nombre }),
+    v.banda(lineas, etiqueta, v.botones([{ texto: boton, primario: true, flecha: boton === "Siguiente", accion: alSeguir }])));
+  v.progreso(mensajes && mensajes.length > 1 ? `Mensaje ${iMensaje + 1} de ${mensajes.length}` : "");
+  v.foco();
 }
 
-// La puerta se abre antes de cruzarla. Sin esto, pulsar la puerta y aparecer
-// en el pasillo es teletransportarse: lo que convierte una transicion en un
-// gesto es ver moverse la cosa que uno ha tocado.
-//
-// Si el punto no trae fotogramas de apertura, o el participante ha pedido
-// movimiento reducido, se cruza directamente. Ninguna informacion vive aqui.
-function abrirPuertaY(o, alSeguir) {
-  const p = puntosDeSala()?.[o.id];
-  if (!p?.abre?.length || esc.sinMovimiento()) return alSeguir();
-  sfx.efecto("puerta");
-  esc.secuencia(p.abre, 540, alSeguir);
+// Del plano de la sala al primer plano del objeto, y vuelta. Un solo clip por
+// objeto y sentido, que empieza y termina en las dos imagenes fijas. Si no hay
+// clip, se funden las dos imagenes.
+let moviendose = false;
+
+function irA(o, alLlegar) {
+  if (moviendose) return;
+  const q = vistaDe(o);
+  v.limpiar();
+  if (!q.ida || esc.sinMovimiento()) return alLlegar();
+  moviendose = true;
+  esc.recorridoEnVideo(q.ida, () => { moviendose = false; alLlegar(); }, { fin: q.cerca, cerca: true, crece: "entra" });
 }
 
-// Cruzar a la sala siguiente, en una sola toma.
-//
-// Esto eran cuatro cortes seguidos: el clip de acercarse a la puerta, tres
-// fotogramas de apertura a cinco imagenes por segundo, una pantalla fija del
-// pasillo con un boton "Entrar", y un corte a la sala nueva. Jorge lo describio
-// como que "de repente desaparece una escena para aparecer otra", y tenia
-// razon: no era falta de fluidez, es que no habia transicion, habia cuatro
-// saltos.
-//
-// Ahora el cruce es un unico clip que arranca justo donde termino el clip de
-// acercarse (el primer plano de la puerta), la abre, recorre el pasillo y
-// llega al primer puesto de la sala siguiente. Sin boton de por medio: el
-// boton era el cuarto corte.
-//
-// Lo que la IA decia al cruzar no se pierde. Se dice al llegar, en la banda de
-// la sala nueva, junto a lo que ya dice al entrar.
-//
-// Sin clip, o con movimiento reducido, se mantiene el camino de antes: la
-// pantalla de transito con su boton. Quien pide movimiento reducido lo pide
-// por mareo, y un travelling de cinco segundos es exactamente lo que no debe
-// recibir.
-// Mientras se cruza no se admite otro clic. Sin esto, la salida sigue en el
-// DOM detras del video y un segundo clic vuelve a entrar aqui: se encadenan
-// dos avances y el participante se salta un modulo entero, o sea un
-// instrumento completo. No es un problema de estetica, es un agujero en los
-// datos. Lo encontro la auditoria del 1 de diciembre, que al recorrer el juego
-// se salto la sala comun sin que nada fallara a la vista.
-let cruzando = false;
-
-function cruzarAlSiguiente(o) {
-  if (cruzando) return;
-  const cruce = puestosDeSala()?.cruce;
-  if (!cruce || esc.sinMovimiento()) return abrirPuertaY(o, avanzarSala);
-  cruzando = true;
-  sfx.efecto("puerta");
-  const siguiente = SALAS()[iSala + 1];
-  const llegada = (siguiente?.plano && PUNTOS?.salas?.[siguiente.plano]?.fondos?.[0])
-                  || siguiente?.fondo || null;
-  esc.recorridoEnVideo(cruce, () => {
-    cruzando = false;
-    dichoAlLlegar = siguiente?.transito || null;
-    avanzarSala({ directo: true });
-  }, { fin: llegada });
+function volverALaSala(o) {
+  if (moviendose) return;
+  objetoActivo = null; presentando = false;
+  const q = vistaDe(o);
+  v.limpiar(); voz.callar();
+  if (!q.vuelta || esc.sinMovimiento()) return pintarSala({ fundido: true });
+  moviendose = true;
+  esc.recorridoEnVideo(q.vuelta, () => { moviendose = false; pintarSala(); },
+    { fin: plano().fondo, crece: "sale", alt: descripcionDe(salaActual()).corta });
 }
 
-// La vuelta del objeto al modulo, en dos tramos encadenados.
+// Cruzar a la sala siguiente, en una sola toma: se abre la puerta con la camara
+// quieta y despues se avanza hasta el plano fijo de la sala nueva.
 //
-// Antes esto era un corte seco: se cerraba el objeto, la imagen cambiaba de
-// golpe, y encima cambiaba el puesto, asi que saltaban dos cosas a la vez.
-// Jorge lo describio como que "se congelan los frames". No era congelacion,
-// era que no habia nada entre las dos imagenes.
-//
-// Ahora: primero el camino de ida reproducido al reves (uno se retira de lo
-// que estaba mirando), y despues el traslado al otro puesto. Ninguno de los
-// dos hace falta que exista: si falta cualquiera se sigue, y lo peor que pasa
-// es que vuelve el corte de antes.
-//
-// La vuelta se reproduce mas deprisa que la ida. Uno se acerca a mirar algo
-// despacio y se retira de un paso, y ademas recorta medio segundo por objeto,
-// que por diecinueve objetos son diez segundos de partida.
-const VUELTA_MAS_RAPIDA = 1.35;
-
-function vueltaDe(o) {
-  const v = puntosDeSala()?.[o?.id]?.video;
-  return v ? v.replace(/\.mp4$/, "__vuelta.mp4") : null;
-}
-
-function trasladoAlSiguiente() {
-  const n = puestosDeSala()?.puestos?.length || 1;
-  if (n < 2) return null;
-  return puestosDeSala()?.traslados?.[`${iPuesto()}-${(iPuesto() + 1) % n}`] || null;
-}
-
-function volverAlModulo(o, alFinal) {
-  const vuelta = vueltaDe(o);
-  const seguir = () => {
-    const traslado = trasladoAlSiguiente();
-    const destino = () => { cambiarDePuesto(); alFinal(); };
-    if (!traslado || esc.sinMovimiento()) return destino();
-    // El traslado termina en el plano general del OTRO puesto, que es donde
-    // se queda el jugador: hay que decirselo para que el relevo no parpadee.
-    const n = puestosDeSala()?.puestos?.length || 1;
-    const fin = puestosDeSala()?.fondos?.[(iPuesto() + 1) % n] || null;
-    esc.recorridoEnVideo(traslado, destino, { fin });
-  };
-  if (!vuelta || esc.sinMovimiento()) return seguir();
-  esc.recorridoEnVideo(vuelta, seguir,
-                       { velocidad: VUELTA_MAS_RAPIDA, fin: fondoDePuesto() });
-}
-
-// El plano corto del objeto en el que se esta, si lo hay.
-function cercaDe(o) {
-  const p = puntosDeSala()?.[o?.id];
-  return p?.cerca || null;
+// Mientras se cruza no se admite otro clic. Un segundo clic encadenaria dos
+// avances y el participante se saltaria un modulo entero, o sea un instrumento.
+function cruzarAlSiguiente() {
+  if (moviendose) return;
+  moviendose = true;
+  v.limpiar(); v.progreso("");
+  const p = plano(), destino = PLANOS?.salas?.[GUION.salas[SALAS()[iSala + 1]]?.plano];
+  if (p?.cruce && !esc.sinMovimiento()) setTimeout(() => sfx.efecto("puerta"), 500); else sfx.efecto("puerta");
+  const seguir = () => { moviendose = false; avanzarSala(); };
+  if (!p?.cruce) return seguir();
+  esc.recorridoEnVideo(p.cruce, seguir, { fin: destino?.fondo || null, saltar: "Saltar el vídeo" });
 }
 
 function abrirItems(o) {
   objetoActivo = o;
-  pantallaObjeto = 0;
-  iItem = 0;
   presentando = !!o.intro;
   if (S.tramoDeObjeto[o.id] == null) {
     // Toma el siguiente tramo sin consumir: el orden lo fija el instrumento,
@@ -509,53 +364,38 @@ function abrirItems(o) {
     S.objetos_con_items.push(o.id);
     alm.guardar(S);
   }
+  // Quien vuelve a un objeto a medias sigue en la primera sin responder.
+  const todos = itemsDelObjeto(), falta = todos.findIndex(it => !respondido(it));
+  iItem = unoPorPantalla() ? (falta < 0 ? todos.length - 1 : falta) : 0;
   pintarPantallaItems();
 }
 
+function verDeCerca(o) {
+  const q = vistaDe(o);
+  esc.imagen(q.cerca || plano()?.fondo || null, "", { cerca: !!q.cerca, fundido: true });
+  document.body.classList.toggle("en-escena", !!plano());
+}
+
 function pintarPantallaItems() {
-  const s = salaActual();
-  const o = objetoActivo;
-  const b = bloque(s.bloque);
-  // escalaItem, no esc: esc es el modulo de la escena y aqui se usa.
+  const s = salaActual(), o = objetoActivo, b = bloque(s.bloque);
   const escalaItem = s.escala ? BANCO.escalas[s.escala] : null;
-  const items = itemsDePantalla();
-
-  const cerca = cercaDe(o);
-  esc.imagen(cerca || s.fondo || null);
-  if (presentando && cerca) esc.luz("llegada", 0.5, 0.5); else esc.apagarLuz();
-  document.body.classList.toggle("en-escena", !!cerca);
+  verDeCerca(o);
   v.limpiar();
-  const c = v.contenido();
-  const dentro = [];
+  const salir = { texto: "Volver a la sala", accion: () => volverALaSala(o) };
 
-  // Pantalla de presentacion: solo lo que el objeto cuenta, y un boton.
+  // Lo que el objeto cuenta va antes y en pantalla aparte: la ficcion no puede
+  // leerse como parte del enunciado.
   if (presentando) {
-    // Los botones sueltos, sin panel de consola: un panel con el nombre del
-    // objeto y nada dentro salvo dos botones se ve hueco, y la consola es
-    // para lo que se responde, no para lo que se lee.
-    dentro.push(v.dialogoIA([o.intro]));
-    // Y lo que el objeto le remueve, que es lo que enlaza con las preguntas.
-    // Hasta ahora del objeto se saltaba al banco de items sin nada en medio:
-    // la descripcion no llevaba a ninguna parte y las preguntas aparecian
-    // porque si. No se narra: la voz es solo de la IA y esto lo piensa quien
-    // juega. No lo dice nadie de a bordo.
-    if (o.puente) dentro.push(v.pensamiento(o.puente.texto || o.puente));
     sfx.silencio(false);
-    // Cada objeto suena a lo que es. No es adorno: si todo suena igual, el
-    // jugador aprende que el sonido significa "he pulsado"; si cada cosa suena
-    // a lo suyo, aprende que significa "he abierto una taquilla". Si a un
-    // objeto le faltara su sonido, queda el generico y no se nota un agujero.
     sfx.efecto("obj-" + o.id, { respaldo: "objeto" });
     voz.decir(o.intro);
-    dentro.push(v.botones([{
-      texto: "Responder preguntas", primario: true,
-      accion: () => { presentando = false; pintarPantallaItems(); }
-    }, {
-      texto: "Volver al módulo",
-      accion: () => { presentando = false; objetoActivo = null; pintar(); }
-    }]));
-    c.append(v.flotante(dentro));
-    v.foco();
+    v.contenido().append(v.panel({
+      titulo: o.etiqueta, clase: "lectura",
+      cuerpo: [v.el("p", { texto: o.intro.texto }), o.puente ? v.pensamiento(o.puente.texto || o.puente) : null],
+      izquierda: salir,
+      derecha: { texto: "Responder preguntas", accion: () => { presentando = false; pintarPantallaItems(); } }
+    }));
+    v.progreso(""); v.foco();
     return;
   }
 
@@ -563,38 +403,28 @@ function pintarPantallaItems() {
   voz.callar();
   sfx.silencio(true);
 
-  // Pantalla de preguntas: las instrucciones van aqui, pegadas a los items,
-  // que es donde estan en el formulario en papel. Ver docs/01-instrumentos.md.
-  // Con las preguntas de una en una la instruccion va en todas: en el
-  // cuestionario en papel encabeza la pagina y se tiene delante mientras se
-  // responde. Ensenarla solo en la primera dejaria sin marco de respuesta a
-  // las otras nueve, que no es la misma prueba.
-  if (pantallaObjeto === 0 || unoPorPantalla()) {
-    // Lo que dice la IA va en su consola; lo que es del instrumento, no.
-    // "Nunca en boca de la IA" (docs/01-instrumentos.md): hasta hoy estaba en
-    // la pantalla correcta pero dentro del marco rotulado "IA de a bordo", o
-    // sea atribuida a un personaje. En la condicion de control la misma
-    // instruccion es texto del cuestionario y nada mas, y esa diferencia de
-    // atribucion es justo la clase de cosa que este estudio existe para no
-    // tener. El dato que decide es "origen", que ya lo traia el guion.
-    const esDelInstrumento = x => x && x.origen === "instrumento";
-    const suyas = [o.instruccion, o.instruccion_instrumento].filter(x => x && !esDelInstrumento(x));
-    const delInstrumento = [o.instruccion, o.instruccion_instrumento].filter(esDelInstrumento);
-    if (suyas.length) dentro.push(v.dialogoIA(suyas));
-    for (const x of delInstrumento) dentro.push(v.instruccionInstrumento(x.texto));
-  }
+  // La instruccion del instrumento va en todas las preguntas, como en papel, y
+  // no en boca de la IA: lo decide "origen", que lo trae el guion.
+  //
+  // Es del cuestionario y no del objeto: si solo la llevara uno, quien empezase
+  // por otro responderia sin ella. El aviso de que cambia la escala sale una
+  // vez, en la primera pregunta de la sala, sea cual sea el objeto.
+  const deLaSala = k => s.objetos.map(x => x[k]).find(Boolean);
+  const aviso = S.tramoDeObjeto[o.id] === 0 && iItem === 0 ? deLaSala("instruccion") : null;
+  const delInstrumento = deLaSala("instruccion_instrumento");
+  const instruccion = [
+    aviso ? v.el("p", { class: "aviso-ia", texto: aviso.texto }) : null,
+    delInstrumento ? v.instruccionInstrumento(delInstrumento.texto) : null
+  ];
 
-  const form = v.el("form", { novalidate: "" });
+  const items = itemsDePantalla();
+  const form = v.el("form", { novalidate: "", class: escalaItem ? "" : "ficha-completa" });
   form.addEventListener("submit", e => e.preventDefault());
   for (const it of items) {
     tIni[it.id] = Date.now();
-    // Si el identificador vino en el enlace, se enseña y no se vuelve a pedir:
-    // escribir 24 caracteres a mano es una fuente de erratas justo en el campo
-    // que une cada respuesta con su participante.
+    // Si el identificador vino en el enlace, se ensena y no se vuelve a pedir.
     let item = it;
     if (it.clave === "prolific_id" && S.participante) {
-      // Se rellena al llegar a la ficha, no al cargar: si se rellenase antes,
-      // el menu creeria que hay una partida empezada y ofreceria continuar.
       if (!S.respuestas[it.id]) { S.respuestas[it.id] = S.participante; alm.guardar(S); }
       item = { ...it, soloLectura: true, ayuda: "Viene de su enlace. No hace falta escribirlo." };
     }
@@ -604,74 +434,65 @@ function pintarPantallaItems() {
   }
 
   const total = unoPorPantalla() ? itemsDelObjeto().length : 0;
-  const quedan = unoPorPantalla()
-    ? iItem + 1 < total
-    : pantallaObjeto + 1 < o.pantallas;
-
-  dentro.push(v.panelConsola(o.etiqueta, [form, v.botones([{
-    texto: quedan ? "Siguiente" : "Volver al módulo",
-    primario: true, desactivado: !pantallaCompleta(),
-    accion: () => {
-      if (!pantallaCompleta()) return;
-      if (unoPorPantalla()) {
+  const quedan = unoPorPantalla() && iItem + 1 < total;
+  v.contenido().append(v.panel({
+    titulo: o.etiqueta, clase: "preguntas",
+    progreso: unoPorPantalla() ? `Pregunta ${iItem + 1} de ${total}` : "Expediente",
+    instruccion, cuerpo: [form], izquierda: salir,
+    derecha: {
+      texto: quedan ? "Siguiente" : unoPorPantalla() ? "Terminar" : "Guardar expediente",
+      desactivado: !pantallaCompleta(),
+      accion: () => {
+        if (!pantallaCompleta()) return;
         if (quedan) { iItem++; return pintarPantallaItems(); }
-      } else {
-        pantallaObjeto++;
-        if (pantallaObjeto < o.pantallas) return pintarPantallaItems();
+        if (!S.objetos_hechos.includes(o.id)) S.objetos_hechos.push(o.id);
+        alm.guardar(S);
+        anunciarHito(s.bloque);
+        volverALaSala(o);
       }
-      if (!S.objetos_hechos.includes(o.id)) S.objetos_hechos.push(o.id);
-      presentando = false;
-      alm.guardar(S);
-      anunciarHito(salaActual().bloque);
-      // Se retira del objeto y camina al otro puesto; cambiarDePuesto() va
-      // dentro, al final, para que el traslado salga de donde se estaba.
-      volverAlModulo(o, () => { objetoActivo = null; pintarSala(); });
     }
-  }])]));
-  c.append(v.flotante(dentro));
-
-  if (unoPorPantalla()) v.progreso(`${o.etiqueta} · pregunta ${iItem + 1} de ${total}`);
-  else if (o.pantallas > 1) v.progreso(`${o.etiqueta} · parte ${pantallaObjeto + 1} de ${o.pantallas}`);
-  v.foco();
+  }));
+  v.progreso(""); v.foco();
 }
 
 function abrirContenido(o) {
-  const t0 = Date.now();
+  let t0 = Date.now();
   const cont = GUION.contenidos_opcionales[o.contenido];
   if (!S.contenidos_abiertos.includes(o.contenido)) S.contenidos_abiertos.push(o.contenido);
   alm.guardar(S);
-  const cerca = cercaDe(o);
-  esc.imagen(cerca || salaActual().fondo || null);
-  if (cerca) esc.luz("llegada", 0.5, 0.5); else esc.apagarLuz();
-  document.body.classList.toggle("en-escena", !!cerca);
-  // El sonido del objeto suena tambien aqui. Estaba solo en la rama de los
-  // objetos que presentan su historia antes de preguntar, asi que los ocho que
-  // solo se leen (diarios, ventana, muestras, pertenencias, capsulas, mesa) se
-  // abrian en silencio: se pulsaba una cosa y no respondia.
+  verDeCerca(o);
   sfx.silencio(false);
   sfx.efecto("obj-" + o.id, { respaldo: "objeto" });
-
-  // Esto NO lo locuta la voz del juego. Un diario, una ficha o un registro son
-  // documentos que el jugador lee; no los esta diciendo la IA. Quien no pueda
-  // leerlos los oye con su lector de pantalla, igual que la descripcion del
-  // modulo y por el mismo motivo. Se locuto por error el 1 de diciembre y lo
-  // corrigio Jorge al oirlo.
+  // Esto no lo locuta la voz del juego: son cosas que el jugador lee, no las
+  // esta diciendo la IA. Lo corrigio Jorge el 1 de diciembre.
   voz.callar();
+
+  // El tiempo de lectura se cierra al salir o al abrir el puzle. Del puzle no se
+  // guarda nada, tampoco cuanto se ha estado en el.
+  const cerrarLectura = () => {
+    if (t0 == null) return;
+    tOpcionales += Date.now() - t0; t0 = null;
+    S.tiempo_en_opcionales_ms = tOpcionales;
+    S.n_contenidos_abiertos = S.contenidos_abiertos.length;
+    alm.guardar(S);
+  };
+  const salir = { texto: "Volver a la sala", accion: () => { cerrarLectura(); volverALaSala(o); } };
+  const pz = PUZLES?.[cont.puzle];
+  const hayPuzle = pz && (!pz.tras_preguntas || objetosCompletados(salaActual()));
   v.limpiar();
-  v.contenido().append(
-    v.consolaFlotante(cont.titulo, [
-    v.el("h2", { texto: cont.titulo }),
-    v.el("p", { texto: cont.texto }),
-    v.botones([{ texto: "Volver al módulo", primario: true, accion: () => {
-      tOpcionales += Date.now() - t0;
-      S.tiempo_en_opcionales_ms = tOpcionales;
-      S.n_contenidos_abiertos = S.contenidos_abiertos.length;
-      alm.guardar(S);
-      volverAlModulo(o, pintarSala);
-    }}])
-    ])
-  );
-  v.foco();
+  v.contenido().append(v.panel({
+    titulo: o.etiqueta, clase: "lectura", cuerpo: [v.el("p", { texto: cont.texto })],
+    izquierda: salir,
+    derecha: hayPuzle ? { texto: "Mirar de cerca", accion: () => {
+      cerrarLectura();
+      v.limpiar();
+      v.contenido().append(v.panel({ titulo: o.etiqueta, clase: "con-puzle",
+        instruccion: [v.el("p", { class: "pregunta-puzle", texto: pz.pregunta })],
+        cuerpo: [v.puzle(pz)], izquierda: salir }));
+      v.foco();
+    } } : null
+  }));
+  v.progreso(""); v.foco();
 }
 
 function anunciarHito(bloqueId) {
@@ -682,33 +503,12 @@ function anunciarHito(bloqueId) {
   v.anunciar(h.texto);
 }
 
-function avanzarSala(op = {}) {
-  const dejando = salaActual();
+function avanzarSala() {
   iSala++;
   describiendo = entraDescribiendo();
-  tramoPendiente = 0;
-  if (iSala >= SALAS().length) { fase = "cierre"; return pintar(); }
-  // Se ha llegado andando: la sala ya esta en pantalla al acabar el clip, y
-  // meter aqui una pantalla con un boton seria volver a cortar el camino.
-  if (op.directo) { fondoDeSala(); return pintar(); }
-  // Tránsito explícito: sin él, cruzar la puerta es saltar de una imagen a otra
-  // y no se percibe que uno se ha movido de sitio. Lo que se ve es el pasillo
-  // del módulo del que se sale, no el destino: el destino se enseña al llegar.
-  const s = salaActual();
-  if (!s.transito) { fondoDeSala(); return pintar(); }
-  const pasillo = transitoDe(dejando);
-  esc.imagen(pasillo || s.fondo || null);
-  document.body.classList.toggle("en-escena", !!pasillo);
-  v.limpiar();
-  v.contenido().append(
-    v.el("h1", { class: "destino", texto: s.nombre }),
-    v.banda([s.transito], "IA de a bordo",
-      v.botones([{ texto: "Entrar", primario: true, accion: pintar }]))
-  );
-  voz.decir(s.transito);
-  v.progreso(`Módulo ${s.numero} de 4`);
-  v.anunciar(`Entrando en: ${s.nombre}`);
-  v.foco();
+  tramoPendiente = 0; mensajes = null; iMensaje = 0;
+  if (iSala >= SALAS().length) fase = "cierre";
+  pintar();
 }
 
 function pintarCierre() {
@@ -723,10 +523,30 @@ function pintarCierre() {
   v.contenido().append(
     v.dialogoIA(sec("cierre").lineas),
     v.botones([{ texto: "Ver resultado", primario: true,
-                 accion: () => { fase = "resultado"; pintar(); } }])
+                 accion: verFinal }])
   );
   v.progreso("Verificación completada");
   v.foco();
+}
+
+// El final: el escaner, el personaje en silueta y lo que ha determinado la IA.
+// El texto es texto de la pagina y no va dentro del video, para que lo lea un
+// lector de pantalla. Con movimiento reducido se ve la imagen final, quieta.
+function verFinal() {
+  const q = PLANOS?.finales?.[S.veredicto];
+  const seguir = () => { fase = "resultado"; pintar(); };
+  if (!q) return seguir();
+  voz.callar(); v.limpiar(); v.progreso("");
+  document.body.classList.add("en-escena");
+  const decir = () => { v.contenido().append(v.el("p", { class: "dictamen", texto: q.texto })); v.anunciar(q.texto); };
+  if (esc.sinMovimiento()) {
+    esc.imagen(q.imagen, "");
+    decir();
+    v.contenido().append(v.el("div", { class: "dictamen-pie" }, [v.botones([{ texto: "Continuar", primario: true, accion: seguir }])]));
+    return v.foco();
+  }
+  esc.recorridoEnVideo(q.video, seguir, { sonido: !!S.ajustes?.audio, volumen: S.ajustes?.volumen ?? 0.8,
+    saltar: "Saltar el vídeo", enTiempo: { segundo: q.segundo, funcion: decir } });
 }
 
 // La clasificacion, en pantalla propia.
@@ -800,7 +620,7 @@ function empezarDeNuevo() {
     S = alm.nuevaSesion(idParticipante(CFG));
     S.objetos_hechos = []; S.objetos_con_items = [];
     S.orden_objetos = []; S.salas_vistas = []; S.tramoDeObjeto = {};
-    iSala = 0; tramoPendiente = 0; objetoActivo = null; pantallaObjeto = 0;
+    iSala = 0; tramoPendiente = 0; objetoActivo = null; mensajes = null; iMensaje = 0;
     slide = 0;
     fase = "intro";
     pintar();
@@ -883,7 +703,10 @@ function ajustes() {
     sfx.ajustar({ volumen: vol });
     document.documentElement.dataset.texto = t;
     document.documentElement.dataset.contraste = c ? "alto" : "normal";
-    ini.fondo(CFG, m);
+    // El video del menu solo vuelve si se esta en el menu. Tocar un ajuste en
+    // mitad de una pregunta no puede cambiar lo que se ve detras.
+    if (["sala", "apertura", "cierre", "resultado"].includes(fase)) esc.reducirMovimiento(m);
+    else ini.fondo(CFG, m);
     S.ajustes = { texto: t, contraste: c, movimiento: m, audio: a, descripcion: desc,
                   volumen: vol, cambios: (S.ajustes.cambios || 0) + 1 };
     alm.guardar(S);
@@ -911,7 +734,7 @@ function ajustes() {
 
 (async function inicio() {
   try {
-    ({ config: CFG, banco: BANCO, guion: GUION, puntos: PUNTOS } = await cargar());
+    ({ config: CFG, banco: BANCO, guion: GUION, planos: PLANOS, puzles: PUZLES } = await cargar());
   } catch (e) {
     v.contenido().append(v.el("h1", { texto: "No se ha podido iniciar" }),
                          v.el("pre", { class: "error", texto: e.message }));
@@ -930,6 +753,8 @@ function ajustes() {
   S.orden_objetos ||= []; S.salas_vistas ||= []; S.tramoDeObjeto ||= {};
   ajustes();
   esc.reducirMovimiento(document.getElementById("aj-movimiento").checked);
+  esc.medirMarco();
+  window.addEventListener("resize", esc.medirMarco);
   // El menu se ve SIEMPRE. Si habia una sesion a medias, se retoma desde ahi
   // con el boton "Continuar", pero nunca se entra al juego sin pasar por la
   // puerta: saltarsela fue lo que hizo creer que la pantalla de inicio no

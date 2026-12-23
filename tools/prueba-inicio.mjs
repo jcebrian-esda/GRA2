@@ -70,7 +70,7 @@ ok($(".velo"), "el velo sigue entre el video y la interfaz");
 
 console.log("\n3. Como se juega");
 btn("Cómo jugar").click();
-ok(document.body.textContent.includes("El juego te lleva solo"), "explica que no hay que moverse");
+ok(document.body.textContent.includes("El juego le lleva solo"), "explica que no hay que moverse");
 ok(document.body.textContent.includes("tabulador"), "menciona la navegacion por teclado");
 ok(document.body.textContent.includes("No hay respuestas correctas"), "dice que no hay respuesta correcta");
 $(".btn-primario").click(); ok($(".inicio"), "vuelve al menu");

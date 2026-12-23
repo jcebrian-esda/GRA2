@@ -73,16 +73,13 @@ L(!/lineas_del_banco/.test(gen), "ya no existe la función que recorría el banc
 L(/"voz" in nodo and "texto" in nodo/.test(gen), "el selector es el propio campo voz del guion");
 
 console.log("\nQuién dice cada cosa en pantalla");
-L(/esDelInstrumento/.test(motor), "el motor separa lo suyo de lo del instrumento");
-L(/instruccionInstrumento/.test(motor) && /export function instruccionInstrumento/.test(vista),
-  "y lo del instrumento se pinta fuera de la consola de la IA");
-// Se ancla en esDelInstrumento, que es el reparto en si, y no en el "if" que
-// lo envuelve: ese if cambia cada vez que cambia cuando se ensena la
-// instruccion, y entonces el slice salia vacio y la prueba fallaba sin que
-// nadie hubiera tocado quien dice que.
-const bloque = motor.slice(motor.indexOf("const esDelInstrumento"), motor.indexOf("const form ="));
-L(/dialogoIA\(suyas\)/.test(bloque), "a la consola de la IA sólo va lo suyo");
-L(!/dialogoIA\(previas\)/.test(bloque), "ya no van juntas en el mismo marco");
+const items = motor.slice(motor.indexOf("function pintarPantallaItems"), motor.indexOf("function abrirContenido"));
+L(/instruccionInstrumento\(delInstrumento\.texto\)/.test(items) && /export function instruccionInstrumento/.test(vista),
+  "la instrucción del instrumento se pinta aparte de lo que dice la IA");
+L(!/dialogoIA|banda\(/.test(items), "y en la pantalla de preguntas no hay ninguna consola de la IA");
+// La instruccion es del cuestionario, no del objeto. Estuvo solo en Taquilla, y
+// quien abria antes Turnos respondia nueve items del UWES sin haberla leido.
+L(/deLaSala\("instruccion_instrumento"\)/.test(items), "sale con cualquier objeto de la sala, no sólo con uno");
 
 console.log(malas ? `\n${malas} fallos.` : "\nTodo correcto.");
 process.exit(malas ? 1 : 0);

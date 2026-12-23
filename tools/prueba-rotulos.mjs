@@ -1,17 +1,12 @@
 // Los rotulos de los objetos.
 //
-// Dos cosas que se descubrieron juntas el 1 de diciembre:
+// El alto y el cuerpo del rotulo son una fraccion de la imagen, asi que lo que
+// cabe en una pantalla cabe en todas. Aqui se comprueba que ninguno pisa a otro
+// ni se sale, con el ancho que ocupa cada palabra en monoespaciada.
 //
-// 1. Los rotulos se dimensionan en rem, que es una medida absoluta, mientras
-//    que su posicion es una fraccion de la imagen. Cuanto mas estrecha la
-//    pantalla, mayor la porcion del cuadro que ocupa cada rotulo. Acortados a
-//    palabras clave caben sin pisarse a partir de 880 px, y por debajo de ahi
-//    el juego no se juega: lo tapa el aviso de pantalla estrecha. Aqui se
-//    comprueba que caben en los dos anchos que el juego acepta.
-//
-// 2. En la vista de lista la descripcion se ve en pantalla pero iba marcada
-//    aria-hidden sin sustituto, asi que quien escuchaba oia menos de lo que los
-//    demas leian.
+// En la vista de lista la descripcion se ve en pantalla pero iba marcada
+// aria-hidden sin sustituto, asi que quien escuchaba oia menos de lo que los
+// demas leian.
 //
 //   node tools/prueba-rotulos.mjs
 
@@ -19,64 +14,29 @@ import fs from "fs"; import path from "path";
 const RAIZ = process.env.RAIZ || new URL("..", import.meta.url).pathname;
 const L = (ok, t) => { console.log(`  ${ok ? "✓" : "✗"} ${t}`); if (!ok) malas++; };
 let malas = 0;
-
 const guion = JSON.parse(fs.readFileSync(path.join(RAIZ, "src/escenas/guion-es.json"), "utf8"));
-const puntos = JSON.parse(fs.readFileSync(path.join(RAIZ, "src/escenas/puntos.json"), "utf8")).salas;
-const css = fs.readFileSync(path.join(RAIZ, "src/engine/estilos.css"), "utf8");
+const planos = JSON.parse(fs.readFileSync(path.join(RAIZ, "src/escenas/planos.json"), "utf8")).salas;
+const vista = fs.readFileSync(path.join(RAIZ, "src/engine/vista.js"), "utf8");
 
-// Lo que dice el CSS, no lo que yo recuerde que dice.
-const tope = parseFloat(/\.punto \.rotulo[^}]*max-width:\s*([\d.]+)rem/s.exec(css)?.[1] ?? "13");
-const cuerpo = parseFloat(/\.rotulo-txt[^}]*font-size:\s*([\d.]+)rem/s.exec(css)?.[1] ?? ".74");
-const espaciado = parseFloat(/\.rotulo-txt[^}]*letter-spacing:\s*([\d.]+)em/s.exec(css)?.[1] ?? ".09");
-// Monoespaciado: cada caracter ocupa ~0.6 del cuerpo, mas el espaciado.
-const porCaracter = cuerpo * (0.6 + espaciado);
-const relleno = 1.25;
-const anchoRem = t => Math.min(t.length * porCaracter + relleno, tope);
-
-const etq = {};
-const salas = Object.values(guion.salas);
-for (const s of salas) for (const o of s.objetos || []) etq[o.id] = o.etiqueta;
-
-console.log(`\nRotulos (tope ${tope}rem, ${porCaracter.toFixed(3)}rem por caracter)`);
-const largo = Object.entries(etq).filter(([, t]) => t.length > 16);
-L(largo.length === 0,
-  largo.length ? `hay rotulos largos: ${largo.map(([k, t]) => `${k}=${JSON.stringify(t)}`).join(", ")}`
-               : "todos son palabras clave (16 caracteres o menos)");
-
-// Los dos anchos que se comprueban son el comodo y el mas estrecho que el
-// juego acepta. Por debajo de 880 px no se mide nada: ahi no se juega, porque
-// el aviso de pantalla estrecha tapa el juego entero (ver prueba-ancho). Esto
-// sustituye a la version del 1 de diciembre por la mañana, que avisaba de
-// solapes a 390 px como si hubiera que arreglarlos; no hay que arreglarlos,
-// hay que no jugar ahi, que es lo que estaba decidido desde el principio y lo
-// que el codigo no hacia.
-const ESTRECHO = 880;
-
-for (const ancho of [1280, ESTRECHO]) {
-  console.log(`\nEn pantalla de ${ancho} px`);
-  for (const [sala, pts] of Object.entries(puntos)) {
-    const items = Object.entries(pts);
-    const choques = [];
-    for (let i = 0; i < items.length; i++)
-      for (let j = 0; j < i; j++) {
-        const [ka, a] = items[i], [kb, b] = items[j];
-        const wa = anchoRem(etq[ka] ?? "") * 16 / ancho;
-        const wb = anchoRem(etq[kb] ?? "") * 16 / ancho;
-        if (Math.abs(a.x - b.x) < (wa + wb) / 2 && Math.abs(a.y - b.y) < 0.09)
-          choques.push(`${kb}+${ka}`);
-      }
-    L(choques.length === 0,
-      `${sala}: ${choques.length ? "se pisan " + choques.join(", ") : "sin choques"}`);
-  }
+// En fracciones de la imagen de 1280x720: letra de 0,6 em con cuerpo de 2,6 %
+// del alto, margen de 1,2 em, y dos caracteres mas por la marca de visitado.
+const ALTO = 0.041, em = 0.026 * 720 / 1280;
+const rot = (z, t) => [z[0], z[1] - ALTO, z[0] + ((t.length + 2) * 0.6 + 1.2) * em, z[1]];
+const pisa = (a, b) => Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > 0.001 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > 0.001;
+for (const s of Object.values(guion.salas)) {
+  const q = s.objetos.map(o => ({ t: o.etiqueta, z: planos[s.plano].objetos[o.id].zona }));
+  L(q.every(x => x.t.length <= 16), `${s.nombre}: rotulos de 16 caracteres o menos`);
+  const mal = [];
+  for (const a of q) { const r = rot(a.z, a.t); if (r[1] < 0 || r[2] > 1) mal.push(a.t + " se sale");
+    for (const b of q) if (a !== b && (pisa(r, b.z) || pisa(r, rot(b.z, b.t)))) mal.push(`${a.t} pisa ${b.t}`); }
+  L(!mal.length, `${s.nombre}: ${mal.length ? mal.join(", ") : "ningun rotulo pisa a otro"}`);
 }
 
-// Y que el nombre accesible diga lo que se ve, en cada una de las dos vistas.
-const vista = fs.readFileSync(path.join(RAIZ, "src/engine/vista.js"), "utf8");
 console.log("\nNombre accesible");
 L(/function nombreDe\(o, enPantalla = false\)/.test(vista), "nombreDe distingue las dos vistas");
 L(/enPantalla && o\.descripcion/.test(vista), "incluye la descripcion solo cuando esta en pantalla");
 L(/"aria-label": nombreDe\(o, true\)/.test(vista), "la lista la incluye, porque ahi se lee debajo");
-L(/"aria-label": nombreDe\(o\),/.test(vista), "sobre la imagen no, porque ahi no se ve");
+L(/"aria-label": nombreDe\(\{ \.\.\.o, etiqueta: nombre \}\)/.test(vista), "sobre la imagen no, porque ahi no se ve");
 
 console.log(malas ? `\n${malas} fallos.` : "\nTodo correcto.");
 process.exit(malas ? 1 : 0);

@@ -75,17 +75,17 @@ ok(!$(".inicio"), "sale del menu");
 ok(document.body.dataset.fase === "juego", "el cuerpo pasa a fase de juego");
 ok(document.body.textContent.includes(sala1.nombre), `entra en ${sala1.nombre}`);
 ok(!document.body.textContent.includes("Continuar al juego"), "no repite la apertura");
-ok($$(".objetos button, .punto").length === sala1.objetos.length,
+ok($$(".zona").length === sala1.objetos.length,
    `estan los ${sala1.objetos.length} objetos del modulo`);
 
-console.log("\n3. La escena ocupa la pantalla y los objetos van encima");
-ok($("#img-fondo")?.getAttribute("src") === sala1.fondo,
+console.log("\n3. La sala se ve entera y los objetos van encima");
+const plano1 = JSON.parse(fs.readFileSync(path.join(RAIZ, "src/escenas/planos.json"), "utf8")).salas[sala1.plano];
+ok($("#img-fondo")?.getAttribute("src") === plano1.fondo,
    "la escena muestra " + ($("#img-fondo")?.getAttribute("src") || "nada"));
 ok(document.body.classList.contains("en-escena"), "la pagina se pone en modo escena");
 ok($(".capa-puntos"), "los objetos van en una capa sobre la escena");
-ok($$(".punto").every(b => b.getAttribute("aria-label")), "y cada uno conserva su nombre accesible");
+ok($$(".zona").every(b => b.getAttribute("aria-label")), "y cada uno conserva su nombre accesible");
 ok($("#video-fondo")?.hidden, "y el video del menu se ha quitado");
-ok($$(".punto").every(b => b.getAttribute("aria-label")), "cada objeto conserva su nombre accesible");
 
 console.log("\n4. Al pulsar un objeto, se viaja hasta el");
 const escena = $("#escena");
@@ -95,39 +95,36 @@ const ETQ_TERMINAL = (() => {
   for (const s of salas) for (const o of s.objetos || []) if (o.id === "terminal") return o.etiqueta;
   throw new Error("no hay objeto terminal en el guion");
 })();
-const destino = $$(".punto").find(b => (b.getAttribute("aria-label") || "").startsWith(ETQ_TERMINAL));
-ok(destino, "el terminal de registro tiene su punto en el plano");
+const destino = $$(".zona").find(b => (b.getAttribute("aria-label") || "").startsWith(ETQ_TERMINAL));
+ok(destino, "el terminal de registro tiene su zona en la imagen");
 destino.click();
-// Hay dos formas de viajar y las dos valen: con fotogramas renderizados por
-// Unity, que es andar de verdad, o con el acercamiento por CSS de respaldo.
-// El recorrido tiene tres escalones, de mejor a peor, y cualquiera de los
-// tres vale: el clip de 30 fps, los fotogramas sueltos de la tuberia vieja, o
-// el acercamiento por CSS, que no necesita ningun archivo. Lo que no vale es
-// que no pase nada.
+// El clip va del plano de la sala al primer plano. Sin clip, o con movimiento
+// reducido, se llega igual.
+const clip = plano1.objetos.terminal;
 const video = $(".video-recorrido");
-const conFotogramas = ($("#img-fondo")?.getAttribute("src") || "").includes("__paso");
-ok(video || conFotogramas || escena.classList.contains("viajando"),
-   video ? "la escena reproduce el clip del recorrido: " + video.getAttribute("src")
-         : conFotogramas ? "la escena pasa los fotogramas del recorrido"
-                         : "la escena arranca el acercamiento de respaldo");
-if (video) {
-  ok(video.muted, "en silencio: el sonido del recorrido no va pegado al video");
-  // jsdom no reproduce nada, asi que "ended" no llega nunca. En el navegador
-  // si; aqui se fuerza para seguir la prueba.
-  video.dispatchEvent(new window.Event("ended"));
-} else if (!conFotogramas) {
-  ok(escena.style.getPropertyValue("--hacia-x"), "y lo dirige al punto pulsado");
-}
-await new Promise(r => setTimeout(r, 750));
-ok($("#img-fondo")?.getAttribute("src")?.includes("__") || !!$(".flotante"),
-   "al llegar se abre el objeto: " + ($("#img-fondo")?.getAttribute("src") || ""));
-// Al llegar a un objeto lo primero es su historia, no las preguntas: la
-// consola aparece despues de pulsar "Responder preguntas".
-ok($(".flotante .consola-voz"), "lo primero que se lee es lo que cuenta el objeto");
+ok(video?.getAttribute("src") === clip.ida, "la escena reproduce el clip de ida: " + video?.getAttribute("src"));
+ok(video?.muted, "en silencio: el sonido del recorrido no va pegado al video");
+ok(!$(".zona"), "y mientras tanto no hay nada mas que pulsar");
+// jsdom no reproduce nada, asi que "ended" se fuerza. Dos veces, porque el fallo
+// que tenia el juego era ejecutar el final por duplicado.
+video.dispatchEvent(new window.Event("ended"));
+video.dispatchEvent(new window.Event("ended"));
+await new Promise(r => setTimeout(r, 1700));
+ok($("#img-fondo")?.getAttribute("src") === clip.cerca, "al llegar queda el primer plano: " + $("#img-fondo")?.getAttribute("src"));
+ok($$(".tablero").length === 1 && $(".tablero.lectura"), "lo primero que se lee es lo que cuenta el objeto");
 const aPreg = $$("button").find(x => /Responder preguntas/.test(x.textContent));
 ok(aPreg, "y hay un boton para pasar a las preguntas");
 aPreg.click();
-ok($(".flotante .consola-panel"), "entonces la consola de preguntas flota encima, no debajo");
+ok($(".tablero.preguntas fieldset.item"), "entonces salen las preguntas, en el mismo panel");
+
+console.log("\n5. Y se vuelve por el mismo camino");
+$$("button").find(x => /Volver a la sala/.test(x.textContent)).click();
+const vuelta = $(".video-recorrido");
+ok(vuelta?.getAttribute("src") === clip.vuelta, "reproduce el clip de vuelta: " + vuelta?.getAttribute("src"));
+vuelta.dispatchEvent(new window.Event("ended"));
+await new Promise(r => setTimeout(r, 1700));
+ok($("#img-fondo")?.getAttribute("src") === plano1.fondo, "y acaba en el mismo plano de la sala");
+ok($$(".zona").length === sala1.objetos.length, "con todos sus objetos");
 
 console.log(fallos.length ? `\nFALLOS: ${fallos.length}` : "\nTodo correcto.");
 process.exit(fallos.length ? 1 : 0);

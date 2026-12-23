@@ -104,7 +104,7 @@ L(/voz\.callar\(\)/.test(items), "calla al entrar en una pantalla de ítems");
 L(/aj-volumen/.test(motor) && /voz\.ajustar\(\{ audio: a, volumen: vol \}\)/.test(motor),
   "lee el control de volumen, que antes no leía nadie");
 L(/voz\.decir\(lineas\[i\]\)/.test(motor), "dice el bloque de apertura que está a la vista");
-L(/voz\.decir\(s\.transito\)/.test(motor), "y la línea de cruzar la puerta");
+L(/s\.transito/.test(motor) && /voz\.decir\(mensajes\[iMensaje\]\)/.test(motor), "y lo que dice al llegar a cada sala, con la línea de cruzar la puerta");
 // Un diario no lo dice la IA: lo lee el jugador.
 const abrir = motor.slice(motor.indexOf("function abrirContenido"),
                           motor.indexOf("function abrirContenido") + 1400);

@@ -43,26 +43,20 @@ document.getElementById("cons-acepto").click();
 // atravesar la introduccion narrativa
 for (let i=0;i<10 && document.querySelector(".intro");i++) document.querySelector("#contenido .btn-primario").click();
 // La apertura va por bloques, uno por pulsacion: se pulsa hasta llegar.
-for (let i = 0; i < 20 && !$(".punto, .objetos button"); i++) $(".btn-primario")?.click();
+for (let i = 0; i < 20 && !$(".zona, .objetos button"); i++) $(".btn-primario")?.click();
 // la ficha vive dentro de un objeto de la sala, no en una pantalla suelta
 // Los objetos son puntos sobre el plano desde que el juego va a pantalla
 // completa; .objetos es el reparto de respaldo, que esta sala ya no usa.
-const obj = $$(".punto, .objetos button").find(b=>b.className.includes("con-items"));
+const obj = $$(".zona, .objetos button").find(b=>b.className.includes("con-items"));
 ok(obj, "hay un objeto con preguntas en la sala");
 obj.click();
-// avanzar hasta el tramo 3 de la ficha, donde esta la duracion
-for (let i=0;i<4 && !$(".campos");i++){
-  for (const inp of $$("fieldset.item input")) {
-    if (inp.type==="radio") { if (!document.querySelector(`input[name="${inp.name}"]:checked`)) inp.click(); }
-    else if (inp.type!=="number" || !inp.closest(".campos")) { inp.value="30"; inp.dispatchEvent(new window.Event("input",{bubbles:true})); }
-  }
-  const b=$(".btn-primario"); if (b && !b.disabled) b.click();
-}
+// primero cuenta su historia; despues, la ficha entera en una pantalla
+$$("button").find(b => /Responder preguntas/.test(b.textContent)).click();
+for (const inp of $$("fieldset.item input")) if (!inp.closest(".campos")) { inp.value="30"; inp.dispatchEvent(new window.Event("input",{bubbles:true})); }
 ok($(".campos"), "se llega a la pregunta de experiencia");
 // En esta misma pantalla esta tambien el tipo de contrato: responderlo
-for (const inp of $$("fieldset.item input[type=radio]"))
-  if (!document.querySelector(`input[name="${inp.name}"]:checked`)) inp.click();
-ok($(".btn-primario").disabled === true, "sigue bloqueado: falta la experiencia");
+for (const sel of $$("fieldset.item select")) { sel.selectedIndex = 1; sel.dispatchEvent(new window.Event("change",{bubbles:true})); }
+ok($("#contenido .tablero-pie .btn-primario").disabled === true, "sigue bloqueado: falta la experiencia");
 const nums = $$(".campo input");
 ok(nums.length === 2, `dos campos numericos (hay ${nums.length})`);
 ok($$(".campo-etq").map(e=>e.textContent).join("/") === "años/meses", "etiquetados: " + $$(".campo-etq").map(e=>e.textContent).join("/"));
@@ -74,11 +68,11 @@ ok($$(".campo label").every(l=>l.getAttribute("for")), "cada etiqueta apunta a s
 nums[0].value="12"; nums[0].dispatchEvent(new window.Event("input",{bubbles:true}));
 let s=JSON.parse(store["gra2_sesion"]);
 ok(s.respuestas.SD7?.anios === "12", "guarda los años: " + JSON.stringify(s.respuestas.SD7));
-ok($(".btn-primario").disabled === true, "no deja continuar con solo los años");
+ok($("#contenido .tablero-pie .btn-primario").disabled === true, "no deja continuar con solo los años");
 nums[1].value="7"; nums[1].dispatchEvent(new window.Event("input",{bubbles:true}));
 s=JSON.parse(store["gra2_sesion"]);
 ok(s.respuestas.SD7?.anios === "12" && s.respuestas.SD7?.meses === "7",
    "conserva los años al escribir los meses: " + JSON.stringify(s.respuestas.SD7));
-ok($(".btn-primario").disabled === false, "ya deja continuar");
+ok($("#contenido .tablero-pie .btn-primario").disabled === false, "ya deja continuar");
 console.log(fallos.length?`\nFALLOS: ${fallos.length}`:"\nTodo correcto.");
 process.exit(fallos.length?1:0);

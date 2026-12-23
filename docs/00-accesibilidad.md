@@ -2,6 +2,12 @@
 
 Fecha: 2026-11-28
 
+> Rediseño del 23 de diciembre de 2026: cada sala se ve desde un solo sitio y las
+> zonas pulsables están siempre a la vista. Los requisitos de este documento no
+> cambian. Sí cambia lo que cuenta de los puntos sobre el plano y de los rótulos
+> colgados, que es de la versión anterior. Ver
+> `decisiones/2026-12-23-rediseno-de-las-salas.md`.
+
 ## Por qué este documento va primero
 
 En este proyecto la accesibilidad no es solo un compromiso con los participantes.

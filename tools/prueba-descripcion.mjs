@@ -67,8 +67,11 @@ $$(".menu .btn").find(b => b.textContent === "Jugar")?.click();
 document.getElementById("cons-acepto").click();
 await esperar(100);
 for (let i = 0; i < 10 && $(".intro"); i++) $("#contenido .btn-primario")?.click();
-// La apertura va por bloques: se pulsa hasta que aparezca la sala.
-for (let i = 0; i < 20 && !$(".punto, .objetos button"); i++) $("#contenido .btn-primario")?.click();
+// El despertar es un video y en jsdom no se reproduce: se salta con su boton.
+document.querySelector(".btn-saltar")?.click();
+await new Promise(r => setTimeout(r, 1700));
+// La apertura va por bloques: se pulsa hasta que termine y salga la descripcion.
+for (let i = 0; i < guion.secuencias.apertura.lineas.length; i++) $("#contenido .btn-primario")?.click();
 await esperar(150);
 
 ok(banda() === "Descripción del módulo", "la banda es la descripcion: " + banda());

@@ -57,6 +57,19 @@ mucho de un paquete a otro y conviene leerlas de una en una.
 | Modular Sci-Fi MegaKit [Standard] | Quaternius (@Quaternius) | https://quaternius.com/packs/modularscifimegakit.html | CC0 1.0 Universal | Sí | No exigida. Se cita igualmente en créditos | 2026-11-29 |
 | Sci-Fi Essentials Kit [Standard] | Quaternius (@Quaternius) | https://quaternius.com/packs/scifiessentialskit.html | CC0 1.0 Universal | Sí | No exigida. Se cita igualmente en créditos | 2026-11-29 |
 
+| Malla base de MakeHuman | MakeHuman Community | https://github.com/makehumancommunity/makehuman | CC0 1.0 Universal (`LICENSE.ASSETS.md`) | Sí | No exigida. Se cita igualmente en créditos | 2026-12-22 |
+
+La malla de MakeHuman es la base de los tres personajes de los finales. Se ven
+siempre en silueta. El uniforme, el pelo, el robot y la deformación del alien
+están hechos a medida.
+
+Hecho a medida, sin material de terceros: el planeta de la mesa de Mapas (ruido
+fractal, sin datos de la Tierra), los objetos de las salas que no son de los kits,
+los dos puzles y los sonidos del despertar y de los finales (síntesis).
+
+Desde el 23 de diciembre las salas se renderizan en Blender con las piezas glTF de
+los dos kits de Quaternius, que antes estaban apartadas en `_formatos_no_usados/`.
+
 ## El kit principal
 
 Decidido el 2026-11-29: Quaternius, MegaKit más Essentials Kit. Razonamiento en

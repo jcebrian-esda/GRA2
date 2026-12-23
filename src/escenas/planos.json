@@ -1,0 +1,246 @@
+{
+ "nota": "Lo que se ve en cada sala. Las zonas son fracciones de la imagen: izquierda, arriba, derecha, abajo.",
+ "salas": {
+  "01_criogenizacion": {
+   "fondo": "assets/salas/sala1.webp",
+   "objetos": {
+    "mesa1": {
+     "zona": [
+      0.018,
+      0.3722,
+      0.3523,
+      0.8486
+     ],
+     "cerca": "assets/salas/mesa1.webp",
+     "ida": "assets/salas/mesa1__ida.mp4",
+     "vuelta": "assets/salas/mesa1__vuelta.mp4"
+    },
+    "terminal": {
+     "zona": [
+      0.643,
+      0.3986,
+      0.7922,
+      0.9181
+     ],
+     "cerca": "assets/salas/terminal.webp",
+     "ida": "assets/salas/terminal__ida.mp4",
+     "vuelta": "assets/salas/terminal__vuelta.mp4"
+    },
+    "diario1": {
+     "zona": [
+      0.8211,
+      0.2889,
+      0.9594,
+      0.5236
+     ],
+     "cerca": "assets/salas/diario1.webp",
+     "ida": "assets/salas/diario1__ida.mp4",
+     "vuelta": "assets/salas/diario1__vuelta.mp4"
+    },
+    "puerta1": {
+     "zona": [
+      0.3695,
+      0.1889,
+      0.6305,
+      0.6931
+     ]
+    }
+   },
+   "despertar": "assets/salas/despertar.mp4",
+   "cruce": "assets/salas/cruce1.mp4"
+  },
+  "02_sala_comun": {
+   "fondo": "assets/salas/sala2.webp",
+   "objetos": {
+    "ventana2": {
+     "zona": [
+      0.0156,
+      0.2236,
+      0.282,
+      0.4903
+     ],
+     "cerca": "assets/salas/ventana2.webp",
+     "ida": "assets/salas/ventana2__ida.mp4",
+     "vuelta": "assets/salas/ventana2__vuelta.mp4"
+    },
+    "taza": {
+     "zona": [
+      0.0852,
+      0.55,
+      0.2562,
+      0.9486
+     ],
+     "cerca": "assets/salas/taza.webp",
+     "ida": "assets/salas/taza__ida.mp4",
+     "vuelta": "assets/salas/taza__vuelta.mp4"
+    },
+    "maqueta": {
+     "zona": [
+      0.6492,
+      0.3486,
+      0.7875,
+      0.9083
+     ],
+     "cerca": "assets/salas/maqueta.webp",
+     "ida": "assets/salas/maqueta__ida.mp4",
+     "vuelta": "assets/salas/maqueta__vuelta.mp4"
+    },
+    "arcon": {
+     "zona": [
+      0.7961,
+      0.6236,
+      0.9922,
+      0.8583
+     ],
+     "cerca": "assets/salas/arcon.webp",
+     "ida": "assets/salas/arcon__ida.mp4",
+     "vuelta": "assets/salas/arcon__vuelta.mp4"
+    },
+    "diario2": {
+     "zona": [
+      0.8219,
+      0.2681,
+      0.9602,
+      0.5014
+     ],
+     "cerca": "assets/salas/diario2.webp",
+     "ida": "assets/salas/diario2__ida.mp4",
+     "vuelta": "assets/salas/diario2__vuelta.mp4"
+    },
+    "puerta2": {
+     "zona": [
+      0.3695,
+      0.1889,
+      0.6305,
+      0.6931
+     ]
+    }
+   },
+   "cruce": "assets/salas/cruce2.mp4"
+  },
+  "03_laboratorio": {
+   "fondo": "assets/salas/sala3.webp",
+   "objetos": {
+    "muestras": {
+     "zona": [
+      0.0383,
+      0.4375,
+      0.3172,
+      0.8222
+     ],
+     "cerca": "assets/salas/muestras.webp",
+     "ida": "assets/salas/muestras__ida.mp4",
+     "vuelta": "assets/salas/muestras__vuelta.mp4"
+    },
+    "banco": {
+     "zona": [
+      0.6352,
+      0.4861,
+      0.9852,
+      0.8819
+     ],
+     "cerca": "assets/salas/banco.webp",
+     "ida": "assets/salas/banco__ida.mp4",
+     "vuelta": "assets/salas/banco__vuelta.mp4"
+    },
+    "diario3": {
+     "zona": [
+      0.8227,
+      0.2389,
+      0.9609,
+      0.4708
+     ],
+     "cerca": "assets/salas/diario3.webp",
+     "ida": "assets/salas/diario3__ida.mp4",
+     "vuelta": "assets/salas/diario3__vuelta.mp4"
+    },
+    "puerta3": {
+     "zona": [
+      0.3695,
+      0.1889,
+      0.6305,
+      0.6931
+     ]
+    }
+   },
+   "cruce": "assets/salas/cruce3.mp4"
+  },
+  "04_camarote": {
+   "fondo": "assets/salas/sala4.webp",
+   "objetos": {
+    "capsulas4": {
+     "zona": [
+      0.0078,
+      0.1819,
+      0.2641,
+      0.5306
+     ],
+     "cerca": "assets/salas/capsulas4.webp",
+     "ida": "assets/salas/capsulas4__ida.mp4",
+     "vuelta": "assets/salas/capsulas4__vuelta.mp4"
+    },
+    "pertenencias": {
+     "zona": [
+      0.0297,
+      0.575,
+      0.3141,
+      0.9319
+     ],
+     "cerca": "assets/salas/pertenencias.webp",
+     "ida": "assets/salas/pertenencias__ida.mp4",
+     "vuelta": "assets/salas/pertenencias__vuelta.mp4"
+    },
+    "taquilla": {
+     "zona": [
+      0.6422,
+      0.2611,
+      0.7945,
+      0.9153
+     ],
+     "cerca": "assets/salas/taquilla.webp",
+     "ida": "assets/salas/taquilla__ida.mp4",
+     "vuelta": "assets/salas/taquilla__vuelta.mp4"
+    },
+    "registro_turnos": {
+     "zona": [
+      0.8008,
+      0.2264,
+      0.9922,
+      0.4681
+     ],
+     "cerca": "assets/salas/registro_turnos.webp",
+     "ida": "assets/salas/registro_turnos__ida.mp4",
+     "vuelta": "assets/salas/registro_turnos__vuelta.mp4"
+    },
+    "puerta4": {
+     "zona": [
+      0.3695,
+      0.1889,
+      0.6305,
+      0.6931
+     ]
+    }
+   }
+  }
+ },
+ "finales": {
+  "humano": {
+   "video": "assets/salas/final-humano.mp4",
+   "imagen": "assets/salas/final-humano.webp",
+   "segundo": 9.4,
+   "texto": "La inteligencia artificial ha determinado que usted es un ser humano"
+  },
+  "robot": {
+   "video": "assets/salas/final-robot.mp4",
+   "imagen": "assets/salas/final-robot.webp",
+   "segundo": 9.4,
+   "texto": "La inteligencia artificial ha determinado que usted es un robot"
+  },
+  "organismo no identificado": {
+   "video": "assets/salas/final-alien.mp4",
+   "imagen": "assets/salas/final-alien.webp",
+   "segundo": 11.1,
+   "texto": "La inteligencia artificial ha determinado que usted es un organismo no identificado"
+  }
+ }
+}

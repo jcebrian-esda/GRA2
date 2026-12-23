@@ -1,7 +1,14 @@
 # Dirección visual
 
 Fecha: 2026-11-28
-Camino elegido: 3D de kit único en Unity, renderizado a vídeo.
+Camino elegido: 3D de kit único, renderizado a vídeo.
+
+> **Desde el 23 de diciembre de 2026 las salas se hacen en Blender y se ven desde
+> un solo sitio.** Todo lo que este documento dice del proyecto de Unity, del
+> exportador, de `puntos.json`, de los puestos del jugador y de los fotogramas de
+> apertura describe la versión anterior y se conserva como historia. Lo vigente
+> está en `decisiones/2026-12-23-rediseno-de-las-salas.md`. La paleta, el contraste
+> y los criterios de calidad siguen valiendo.
 
 ## Por qué el listón está donde está
 
