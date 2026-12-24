@@ -723,7 +723,7 @@ el guion.** Nadie lo habría notado mientras nadie dependiera del texto.
 > han vuelto sólo en los trayectos entre salas, a petición de Jorge. Van en la pista
 > de audio de cada vídeo, una por paso de la cámara y todas distintas. Siguen el
 > interruptor de sonido y callan al saltar el vídeo. No llevan información: lo que
-> dicen ya se ve. Se generan con `tools/blender/pisadas.py`.
+> dicen ya se ve. La compuerta de esos trayectos va en la misma pista. Se generan con `tools/blender/pisadas.py`.
 
 Pisadas durante el recorrido, un aviso de consola al abrir un objeto y el
 servomotor de la compuerta. Tres reglas, las mismas de siempre:

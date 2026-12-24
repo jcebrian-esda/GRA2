@@ -74,6 +74,11 @@ alternaban en cada recorrido corto. Ahora un trayecto dura hasta 19 segundos and
 el silencio se nota. Hay 18, 25 y 32 pisadas, cada una en el instante en que la cámara
 da el paso: más seguidas cuando anda deprisa, más espaciadas al frenar.
 
+La primera versión añadía una resonancia de plancha metálica y a Jorge le sonó artificial.
+Ahora son grabaciones de zapato sobre suelo firme (Oculus Audio Pack 01, CC BY 4.0), sin
+resonancia y unos 10 dB por debajo de la puerta. La compuerta es la misma de siempre y va
+en la pista del vídeo, así que lo que se oye en la muestra es lo que se oye en el juego.
+
 ## Un fallo que afectaba a la medida
 
 La instrucción del UWES estaba solo en Taquilla. Quien abría antes Turnos

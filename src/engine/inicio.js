@@ -192,6 +192,8 @@ export function pintarCreditos(config, volver) {
         v.el("ul", {}, (c.assets || [
           { obra: "Modular Sci-Fi MegaKit", autor: "Quaternius", licencia: "CC0 1.0 Universal" },
           { obra: "Sci-Fi Essentials Kit", autor: "Quaternius", licencia: "CC0 1.0 Universal" },
+          { obra: "Oculus Audio Pack 01 (pisadas, modificadas)", autor: "Oculus VR, LLC", licencia: "CC BY 4.0",
+            donde: "developers.meta.com/vr/downloads/package/oculus-audio-pack-1/" },
           { obra: "Synthwave Cyberpunk", autor: "fidelfortune", licencia: "Pixabay Content License",
             donde: "pixabay.com/music/synthwave-cyberpunk-synthwave-351505/" },
           { obra: "Space Station, Space Travel", autor: "AdisResic", licencia: "Pixabay Content License",

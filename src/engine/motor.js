@@ -352,16 +352,14 @@ function cruzarAlSiguiente() {
   moviendose = true;
   v.limpiar(); v.progreso("");
   const p = plano(), destino = PLANOS?.salas?.[GUION.salas[SALAS()[iSala + 1]]?.plano];
-  // Una compuerta que suena por cada puerta que se abre en la toma.
-  const suena = () => sfx.efecto("puerta");
-  if (!p?.cruce || esc.sinMovimiento()) suena();
+  // Sin video, la compuerta suena sola.
+  if (!p?.cruce || esc.sinMovimiento()) sfx.efecto("puerta");
   const seguir = () => { moviendose = false; avanzarSala(); };
   if (!p?.cruce) return seguir();
-  // Las pisadas van en la pista del propio video: a la par del paso de la camara,
-  // callan si se salta y siguen el interruptor de sonido.
+  // Las puertas y las pisadas van en la pista del propio video: a la par de la
+  // imagen, callan si se salta y siguen el interruptor de sonido.
   esc.recorridoEnVideo(p.cruce, seguir, { fin: destino?.fondo || null, saltar: "Saltar el vídeo",
-    sonido: !!S.ajustes?.audio, volumen: S.ajustes?.volumen ?? 0.8,
-    enTiempo: (p.compuertas || [0.4]).map(segundo => ({ segundo, funcion: suena })) });
+    sonido: !!S.ajustes?.audio, volumen: S.ajustes?.volumen ?? 0.8 });
 }
 
 function abrirItems(o) {

@@ -104,8 +104,12 @@ L(!/sfx\.pisadas\(/.test(motor), "el motor ya no dispara pisadas");
   const planos = JSON.parse(fs.readFileSync(path.join(RAIZ, "src/escenas/planos.json"), "utf8"));
   const conSonido = f => fs.readFileSync(path.join(RAIZ, f)).includes("mp4a");
   const cruces = Object.values(planos.salas).map(s => s.cruce).filter(Boolean);
-  L(cruces.length === 3 && cruces.every(f => conSonido(f) && conSonido(f.replace("salas/", "salas/ligero/"))), "los tres trayectos llevan sus pisadas, tambien en ligero");
+  L(cruces.length === 3 && cruces.every(f => conSonido(f) && conSonido(f.replace("salas/", "salas/ligero/"))), "los tres trayectos llevan puertas y pisadas, tambien en ligero");
   L(Object.values(planos.salas).flatMap(s => Object.values(s.objetos)).every(o => !o.ida || (!conSonido(o.ida) && !conSonido(o.vuelta))), "los acercamientos a un objeto, no");
+  // La puerta va dentro del video: si ademas la disparase el motor, sonaria dos veces.
+  L(!/enTiempo/.test(motor.slice(motor.indexOf("function cruzarAlSiguiente"), motor.indexOf("function abrirItems"))), "la puerta del trayecto no suena dos veces");
+  // CC BY 4.0: sin el credito, las grabaciones no se pueden usar.
+  L(/Oculus Audio Pack 01[^}]*CC BY 4\.0/s.test(fs.readFileSync(path.join(RAIZ, "src/engine/inicio.js"), "utf8")), "y las grabaciones estan citadas en los creditos");
   L(/recorridoEnVideo\(p\.cruce, seguir,[^;]*sonido: !!S\.ajustes\?\.audio/s.test(motor), "y siguen el interruptor de sonido");
 }
 L(/sfx\.efecto\("puerta"\)/.test(motor), "la compuerta al abrir la puerta");
