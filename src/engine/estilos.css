@@ -277,12 +277,22 @@ body.en-escena .sala-titulo {
   font-size: .95em; background: rgba(10,14,20,.88); border-radius: var(--radio);
 }
 body[data-fase="juego"] .escena { background: #05080c; }
-body[data-fase="juego"] .escena img, .video-recorrido, .capa-puntos {
+/* Las salas se dibujan mas anchas que 16:9: el centro es lo que se juega y los
+   lados llenan la ventana, asi que no quedan franjas. La sala y sus videos
+   comparten esta regla. Si no, al acabar un video la imagen cambia de tamaño.
+   ".escena .video-recorrido" va asi, con dos clases, para ganar a ".escena video". */
+.capa-puntos {
   position: absolute; inset: 0; margin: auto;
-  width: min(100vw, 177.778vh); height: min(100vh, 56.25vw); object-fit: fill;
+  width: min(100vw, 177.778vh); height: min(100vh, 56.25vw);
 }
-.video-recorrido { z-index: 1; }
-.escena.cerca #img-fondo, .escena .saliente.era-cerca, .video-recorrido.sale { transform: scale(var(--lleno, 1)); }
+body[data-fase="juego"] .escena img, .escena .video-recorrido {
+  position: absolute; top: 50%; left: 50%; translate: -50% -50%;
+  height: min(100vh, 56.25vw); width: auto; max-width: none;
+  aspect-ratio: auto 2368 / 1080; object-fit: fill;
+}
+/* El borde tapa lo que haya debajo si el video es mas estrecho que la ventana. */
+.escena .video-recorrido { z-index: 1; box-shadow: 0 0 0 100vmax #000; }
+.escena.cerca #img-fondo, .escena .saliente.era-cerca, .escena .video-recorrido.sale { transform: scale(var(--lleno, 1)); }
 .video-recorrido.entra { animation: crecer var(--dura) cubic-bezier(.45, 0, .55, 1) forwards; }
 .video-recorrido.sale { animation: encoger var(--dura) cubic-bezier(.45, 0, .55, 1) forwards; }
 @keyframes crecer { to { transform: scale(var(--lleno, 1)); } }

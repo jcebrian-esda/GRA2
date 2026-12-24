@@ -17,6 +17,26 @@ No forman parte del juego: el juego solo usa el resultado.
 Las rutas están escritas a mano al principio de `esc.py` (`M`), de `sala.py`
 (`K0`) y de `montar_assets.py` (`J`). Hay que cambiarlas por las de cada equipo.
 
+## Alta resolución
+
+Las imágenes y los vídeos del juego van a 2368x1080. El centro, 1920x1080, es lo
+que se juega; los lados llenan las ventanas más anchas que 16:9. Los vídeos van a
+60 imágenes por segundo.
+
+Renderizar cada fotograma a ese tamaño tardaría días. Se renderizan unas doscientas
+claves y los demás se calculan: como la geometría de la sala se conoce exacta, cada
+píxel se busca en las claves más cercanas. No es interpolación a ojo, no emborrona.
+
+1. `gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC rep.c -o rep.so -lm`
+2. `hdg.py 12|23|34`, `hds.py 1|2|3|4` y `hdgd.py`: geometría y cámaras.
+3. `hdk.py <clips>`: elige las claves hasta que casi todo se vea desde alguna.
+4. `hdr.py 1|2|3|4|12|23|34|des`: render de las claves. Los cristales, aparte.
+5. `hdv.py <clip> ida|vuelta|todo salida.mp4` y `desphd.py salida.mp4`: montaje.
+6. `pon_hd.py`: lo lleva al juego y hace la versión ligera.
+
+Los fotogramas de baja resolución (`recorre.py`, `acerca.py`, `cercas2.py`,
+`desp.py`) hacen falta: tapan los huecos que no se ven desde ninguna clave.
+
 ## Quién hace qué
 
 `nave.py` coloca las cuatro salas en su sitio: la 2 en el centro, la 3 a su

@@ -137,6 +137,7 @@ no desde Google Fonts: una petición a un tercero en un estudio con comité de
 | Obra | Autor | Licencia | Uso |
 |---|---|---|---|
 | `assets/audio/inicio.mp3` — *Synthwave Cyberpunk* | fidelfortune, vía Pixabay | Pixabay Content License | Música del menú y la introducción |
+| Pisadas de los trayectos (`assets/salas/cruce*.mp4`) — *Impact Sounds* | Kenney (kenney.nl) | CC0 1.0 | Mezcladas y procesadas en `tools/blender/pisadas.py` |
 | `assets/video/inicio.mp4` — *Space Station, Space Travel* | AdisResic, vía Pixabay | Pixabay Content License | Vídeo del menú y la introducción |
 
 Origen: `pixabay.com/music/synthwave-cyberpunk-synthwave-351505/` y

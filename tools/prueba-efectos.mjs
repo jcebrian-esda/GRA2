@@ -98,6 +98,16 @@ const motor = fs.readFileSync(path.join(RAIZ, "src/engine/motor.js"), "utf8");
 L(/sfx\.silencio\(true\)/.test(motor), "manda callar al entrar en los ítems");
 L(/sfx\.silencio\(false\)/.test(motor), "y lo levanta al volver al módulo");
 L(!/sfx\.pisadas\(/.test(motor), "el motor ya no dispara pisadas");
+// El 24 de diciembre vuelven, solo en los trayectos y dentro de cada video: una
+// por paso y todas distintas. Los demas clips siguen mudos.
+{
+  const planos = JSON.parse(fs.readFileSync(path.join(RAIZ, "src/escenas/planos.json"), "utf8"));
+  const conSonido = f => fs.readFileSync(path.join(RAIZ, f)).includes("mp4a");
+  const cruces = Object.values(planos.salas).map(s => s.cruce).filter(Boolean);
+  L(cruces.length === 3 && cruces.every(f => conSonido(f) && conSonido(f.replace("salas/", "salas/ligero/"))), "los tres trayectos llevan sus pisadas, tambien en ligero");
+  L(Object.values(planos.salas).flatMap(s => Object.values(s.objetos)).every(o => !o.ida || (!conSonido(o.ida) && !conSonido(o.vuelta))), "los acercamientos a un objeto, no");
+  L(/recorridoEnVideo\(p\.cruce, seguir,[^;]*sonido: !!S\.ajustes\?\.audio/s.test(motor), "y siguen el interruptor de sonido");
+}
 L(/sfx\.efecto\("puerta"\)/.test(motor), "la compuerta al abrir la puerta");
 L(/sfx\.efecto\("obj-" \+ o\.id/.test(motor), "y el sonido propio de cada objeto");
 L(/sfx\.ajustar\(\{ volumen/.test(motor), "y sigue el control de volumen");

@@ -192,15 +192,58 @@ export function precargar(lista) {
   } catch { /* se juega igual */ }
 }
 
-const precargados = new Map();
-
-export function precargarVideo(src) {
-  if (!src || precargados.has(src) || sinMovimiento()) return;
+// Los clips van a 2368x1080 y 60 imagenes por segundo. Un equipo que no pueda
+// con eso los veria a tirones, que marea mas que verlos con menos detalle: a ese
+// se le dan los de assets/salas/ligero, iguales pero a 1578x720 y 30. Los finales
+// no tienen version ligera: ya son de 720p.
+let ligero = false;
+export async function elegirCalidad() {
   try {
-    const v = document.createElement("video");
-    v.preload = "auto"; v.muted = true; v.playsInline = true; v.src = src;
-    precargados.set(src, v);
-  } catch { /* se juega igual */ }
+    const red = navigator.connection;
+    if (red && (red.saveData || /2g|3g/.test(red.effectiveType || ""))) { ligero = true; return ligero; }
+    const r = await navigator.mediaCapabilities?.decodingInfo({ type: "file", video: {
+      contentType: 'video/mp4; codecs="avc1.640033"', width: 2368, height: 1080, bitrate: 8e6, framerate: 60 } });
+    if (r) ligero = !(r.supported && r.smooth);
+  } catch { /* sin datos, se queda la buena */ }
+  return ligero;
+}
+// El navegador a veces dice que puede y no puede. Se mira cuantas imagenes ha
+// perdido cada clip: si son muchas, los siguientes van en ligero.
+function medirCalidad(v) {
+  const q = v.getVideoPlaybackQuality?.();
+  if (q && q.totalVideoFrames > 40 && q.droppedVideoFrames / q.totalVideoFrames > .2) ligero = true;
+}
+const segunEquipo = src => ligero && src ? src.replace(/^(assets\/salas\/)((?!final-)[^/]+\.mp4)$/, "$1ligero/$2") : src;
+
+// Los clips se bajan enteros antes de hacer falta, de dos en dos. Antes se
+// precargaban con un <video> oculto por clip, y cada uno se quedaba con una
+// conexion abierta: con diez en una sala, el trayecto siguiente no llegaba a
+// cargar y se saltaba entero (visto el 24 de diciembre).
+const precargados = new Map();                 // direccion -> blob: ya listo
+const cola = [];
+let bajando = 0;
+
+function bajarClips() {
+  while (bajando < 2 && cola.length) {
+    const src = cola.shift();
+    bajando++;
+    fetch(src).then(r => r.ok ? r.blob() : Promise.reject(new Error(r.status)))
+      .then(b => precargados.set(src, URL.createObjectURL(b)))
+      .catch(() => precargados.delete(src))    // se pedira al reproducirlo
+      .finally(() => { bajando--; bajarClips(); });
+  }
+}
+
+// urgente: pasa delante de lo que este esperando.
+export function precargarVideo(src, { urgente = false } = {}) {
+  src = segunEquipo(src);
+  if (!src || sinMovimiento() || typeof fetch !== "function" || typeof URL.createObjectURL !== "function") return;
+  const espera = cola.indexOf(src);
+  if (espera >= 0 && urgente) cola.unshift(...cola.splice(espera, 1));
+  if (precargados.has(src)) return;
+  precargados.set(src, null);
+  cola[urgente ? "unshift" : "push"](src);
+  bajarClips();
 }
 
 // Reproduce un clip y deja puesta la imagen en la que termina.
@@ -220,13 +263,17 @@ export function recorridoEnVideo(src, alTerminar, op = {}) {
   const v = document.createElement("video");
   v.className = "video-recorrido" + (crece ? " " + crece : "");
   v.muted = !sonido; v.volume = Math.max(0, Math.min(1, volumen));
-  v.playsInline = true; v.preload = "auto"; v.src = src;
+  v.playsInline = true; v.preload = "auto";
+  // Por orden: el que ya esta bajado, el que le toca a este equipo y el bueno.
+  const intentos = [...new Set([precargados.get(segunEquipo(src)), segunEquipo(src), src])].filter(Boolean);
+  v.src = intentos.shift();
   let boton = null, red = null, hecho = false;
 
   const acabar = () => {
     if (hecho) return;                       // una sola vez, pase lo que pase
     hecho = true;
-    clearTimeout(red);
+    medirCalidad(v);
+    clearInterval(red);
     boton?.remove();
     const img = $("img-fondo");
     let soltado = false;
@@ -246,21 +293,26 @@ export function recorridoEnVideo(src, alTerminar, op = {}) {
   };
 
   v.addEventListener("ended", acabar, { once: true });
-  v.addEventListener("error", acabar, { once: true });
+  const otro = () => {
+    if (hecho) return;
+    if (!intentos.length) return acabar();
+    v.src = intentos.shift(); andar();
+  };
+  v.addEventListener("error", otro);
   const citas = [].concat(enTiempo || []).map(c => ({ ...c }));
   if (citas.length) v.addEventListener("timeupdate", () => {
     for (const c of citas) if (!c.hecha && v.currentTime >= c.segundo) { c.hecha = true; c.funcion(); }
   });
-  // Red de seguridad por si el navegador no avisa del final. Se ajusta a la
-  // duracion del clip en cuanto se conoce.
-  red = setTimeout(acabar, 8000);
+  // Red de seguridad: si el clip lleva ocho segundos sin avanzar, se sigue sin el
+  // y los siguientes van en ligero. Mientras avance, aunque sea a ratos, se espera.
+  let ultimo = -1, visto = Date.now();
+  red = setInterval(() => {
+    if (v.currentTime !== ultimo) { ultimo = v.currentTime; visto = Date.now(); }
+    else if (Date.now() - visto > 8000) { ligero = true; acabar(); }
+  }, 500);
   v.addEventListener("loadedmetadata", () => {
-    if (hecho || !isFinite(v.duration) || v.duration <= 0) return;
-    const ms = v.duration * 1000 / velocidad;
-    v.style.setProperty("--dura", ms + "ms");
-    clearTimeout(red);
-    red = setTimeout(acabar, ms + 2500);
-  }, { once: true });
+    if (!hecho && isFinite(v.duration) && v.duration > 0) v.style.setProperty("--dura", v.duration * 1000 / velocidad + "ms");
+  });
   capa.append(v);
   if (saltar) {
     boton = document.createElement("button");
@@ -270,13 +322,18 @@ export function recorridoEnVideo(src, alTerminar, op = {}) {
     boton.focus();
   }
   try { v.playbackRate = velocidad; } catch { /* no todos lo permiten */ }
-  const p = v.play();
-  if (p && p.catch) p.catch(() => {
-    // Con sonido puede negarse; sin el, no. Se intenta mudo antes de rendirse.
-    if (v.muted || hecho) return acabar();
-    v.muted = true;
-    v.play().catch(acabar);
-  });
+  // Con sonido el navegador puede negarse; sin el, no. Se intenta mudo antes de
+  // rendirse. Que falle el archivo es otra cosa, y de eso se ocupa "otro".
+  function andar() {
+    const p = v.play();
+    if (p && p.catch) p.catch(e => {
+      if (hecho || e?.name !== "NotAllowedError") return;
+      if (v.muted) return acabar();
+      v.muted = true;
+      v.play().catch(acabar);
+    });
+  }
+  andar();
 }
 
 // El alt no es un adorno: hasta ahora el render se servia con alt="", es decir

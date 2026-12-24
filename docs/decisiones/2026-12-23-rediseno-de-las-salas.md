@@ -50,6 +50,30 @@ aburría.
 - Al elegir una respuesta con el ratón o el dedo se pasa a la siguiente pregunta.
   Se avisa antes y se puede quitar. "Atrás" enseña la respuesta guardada.
 
+## Nitidez y encuadre
+
+24 de diciembre. Al jugar la versión publicada, dos fallos:
+
+- El vídeo llenaba la ventana y la sala se dibujaba más pequeña, con franjas. Al
+  acabar cada vídeo había un salto. Era del CSS: `.escena video` ganaba a
+  `.video-recorrido`. Ahora sala y vídeos comparten regla y ocupan toda la ventana
+  hasta una proporción de 2,19:1. `prueba-planos.mjs` lo vigila.
+- Los vídeos se veían borrosos y mareaban. Iban a 800x450 y 960x540, ampliados por
+  el navegador, con fotogramas intermedios inventados. Se han rehecho a 1080p y 60.
+
+Pesan unas tres veces más. Un equipo que no pueda con ellos, o una red lenta, recibe
+los de `assets/salas/ligero` (720p a 30). Lo decide `elegirCalidad` al empezar y
+`medirCalidad` después de cada clip, según las imágenes perdidas.
+
+Los tres finales y el vídeo de la portada siguen a 1280x720.
+
+## Las pisadas vuelven, sólo en los trayectos
+
+24 de diciembre. Jorge las había quitado el 1 de diciembre: eran dos muestras que se
+alternaban en cada recorrido corto. Ahora un trayecto dura hasta 19 segundos andando y
+el silencio se nota. Hay 18, 25 y 32 pisadas, cada una en el instante en que la cámara
+da el paso: más seguidas cuando anda deprisa, más espaciadas al frenar.
+
 ## Un fallo que afectaba a la medida
 
 La instrucción del UWES estaba solo en Taquilla. Quien abría antes Turnos

@@ -1,4 +1,4 @@
-// Los efectos: pisadas, avisos de consola y la compuerta.
+// Los efectos: avisos de consola y la compuerta.
 //
 // Las tres reglas, de docs/00-accesibilidad.md, y por que:
 //
@@ -66,8 +66,8 @@ export function efecto(nombre, { volumen: v, respaldo } = {}) {
   if (base && respaldo && !existe(nombre)) base = cargar(respaldo);
   if (!base) return false;
   try {
-    // Una copia por disparo: dos pisadas seguidas se solapan un poco, y con
-    // un solo elemento la segunda cortaria a la primera.
+    // Una copia por disparo: dos seguidos se solapan un poco, y con
+    // un solo elemento el segundo cortaria al primero.
     const a = base.cloneNode();
     a.volume = Math.max(0, Math.min(1, (v ?? 1) * volumen));
     const p = a.play();
@@ -76,11 +76,10 @@ export function efecto(nombre, { volumen: v, respaldo } = {}) {
   } catch { return false; }
 }
 
-// Las pisadas se quitaron el 1 de diciembre. Jorge, al jugarlo: "son
-// repetitivas y no suman nada". Tenia razon y el motivo es de fondo: un paso
-// grabado se repite identico, y el oido lo caza a la segunda o tercera vez,
-// con lo que lo que deberia hacer el recorrido mas creible lo delata. Un
-// recorrido de camara sin pisadas se lee como una camara moviendose, que es
-// lo que es; con pisadas de archivo se lee como un bucle.
+// Las pisadas no salen de aqui. Jorge las quito el 1 de diciembre ("son repetitivas
+// y no suman nada": eran dos muestras que se alternaban en cada recorrido) y el 24
+// pidio recuperarlas en los trayectos entre salas, donde se anda hasta veinte
+// segundos. Van en la pista de audio de cada video, una por paso y todas distintas:
+// tools/blender/pisadas.py. Los acercamientos a un objeto siguen sin ellas.
 //
 // Los sonidos de los objetos se quedan: esos suenan una vez cada uno.

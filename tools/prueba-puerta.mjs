@@ -30,7 +30,9 @@ L(/if \(moviendose\) return;\s*moviendose = true/.test(cruzar), "un segundo clic
 L(/moviendose = false; avanzarSala\(\)/.test(cruzar), "y se vuelve a admitir al terminar");
 L(/saltar:/.test(cruzar), "se puede saltar");
 L(/sinMovimiento\(\)\) \{ if \(fin\) imagen\(fin/.test(escena), "con movimiento reducido no hay clip, se llega a la imagen final");
-L(/loadedmetadata/.test(escena) && /ms \+ 2500/.test(escena), "la red de seguridad se ajusta a la duracion del clip");
+L(/v\.currentTime !== ultimo/.test(escena) && /Date\.now\(\) - visto > 8000/.test(escena), "un clip solo se da por perdido si lleva ocho segundos sin avanzar");
+// Con un <video> oculto por clip se agotaban las conexiones y el trayecto se saltaba.
+L(/while \(bajando < 2 && cola\.length\)/.test(escena) && /intentos\.shift\(\)/.test(escena), "los clips se bajan de dos en dos, y si uno falla se prueba el siguiente");
 // La vuelta de cada objeto se ejecutaba dos veces.
 L(/if \(soltado\) return;/.test(escena) && /if \(hecho\) return;/.test(escena), "el final de un clip se ejecuta una sola vez");
 

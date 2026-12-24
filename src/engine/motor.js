@@ -288,7 +288,8 @@ function pintarSala(op = {}) {
   const p = plano();
   if (p) {
     for (const q of Object.values(p.objetos)) { esc.precargar([q.cerca]); esc.precargarVideo(q.ida); esc.precargarVideo(q.vuelta); }
-    if (listo) { esc.precargarVideo(p.cruce); esc.precargar([PLANOS.salas[GUION.salas[SALAS()[iSala + 1]]?.plano]?.fondo]); }
+    esc.precargarVideo(p.cruce, { urgente: listo });
+    if (listo) { esc.precargar([PLANOS.salas[GUION.salas[SALAS()[iSala + 1]]?.plano]?.fondo]); }
     c.append(v.zonasDeSala(objetos, p, elegir));
     if (desc.larga && document.getElementById("aj-descripcion")?.checked)
       c.append(v.el("div", { class: "describir" }, [v.botones([{ texto: "Describir el módulo",
@@ -356,7 +357,10 @@ function cruzarAlSiguiente() {
   if (!p?.cruce || esc.sinMovimiento()) suena();
   const seguir = () => { moviendose = false; avanzarSala(); };
   if (!p?.cruce) return seguir();
+  // Las pisadas van en la pista del propio video: a la par del paso de la camara,
+  // callan si se salta y siguen el interruptor de sonido.
   esc.recorridoEnVideo(p.cruce, seguir, { fin: destino?.fondo || null, saltar: "Saltar el vídeo",
+    sonido: !!S.ajustes?.audio, volumen: S.ajustes?.volumen ?? 0.8,
     enTiempo: (p.compuertas || [0.4]).map(segundo => ({ segundo, funcion: suena })) });
 }
 
@@ -811,6 +815,7 @@ function ajustes() {
   ajustes();
   esc.reducirMovimiento(document.getElementById("aj-movimiento").checked);
   esc.medirMarco();
+  esc.elegirCalidad().then(() => esc.precargarVideo(PLANOS?.salas?.[GUION.salas[SALAS()[0]]?.plano]?.despertar));
   window.addEventListener("resize", esc.medirMarco);
   // El menu se ve SIEMPRE. Si habia una sesion a medias, se retoma desde ahi
   // con el boton "Continuar", pero nunca se entra al juego sin pasar por la
