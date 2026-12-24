@@ -17,16 +17,24 @@ No forman parte del juego: el juego solo usa el resultado.
 Las rutas están escritas a mano al principio de `esc.py` (`M`), de `sala.py`
 (`K0`) y de `montar_assets.py` (`J`). Hay que cambiarlas por las de cada equipo.
 
+## Quién hace qué
+
+`nave.py` coloca las cuatro salas en su sitio: la 2 en el centro, la 3 a su
+izquierda y la 4 a su derecha. Los objetos de las salas 3 y 4 siguen en
+`sala3.py` y `sala4.py`. `cercas.py`, `cruce.py`, `cruces.py` e `idas.py` son de
+la versión en línea recta; `nave.py` y `cercas2.py` aún leen datos de alguno.
+
 ## Orden
 
 | Paso | Guion |
 |---|---|
-| Imagen fija de cada sala y sus zonas | `sala1.py full` … `sala4.py full` |
-| Ver las zonas marcadas y si se solapan | `marcar.py salida.jpg sala1` |
+| Imagen fija de la sala 1 y sus zonas | `sala1.py full` |
+| Imagen fija de las salas 2 a 4 y sus zonas | `nave.py 2 r`, `nave.py 3 r`, `nave.py 4 r` |
+| Ver las zonas marcadas y si se solapan | `marcar.py salida.jpg sala1`, `marcar.py salida.jpg sala2b` |
 | Primer plano y acercamiento, sala 1 | `acerca.py r` |
-| Primeros planos, salas 2 a 4 | `cercas.py r` |
-| Acercamientos, salas 2 a 4 | `idas.py` |
-| Cruces de puerta | `cruce.py r`, `cruces.py 2 r`, `cruces.py 3 r` |
+| Primeros planos, salas 2 a 4 | `cercas2.py r` |
+| Acercamientos, salas 2 a 4 | `cercas2.py i` |
+| Recorridos entre salas | `recorre.py 12 r`, `recorre.py 23 r`, `recorre.py 34 r` |
 | Despertar | `desp.py r`, `montaje_desp.py`, sonido en `son_desp.py` |
 | Personajes y finales | `partes.py`, `pers.py`, `final.py`, `montaje_final.py`, sonido en `sonido.py` |
 | Puzles | `puzle.py`, `puzle_datos.py` |

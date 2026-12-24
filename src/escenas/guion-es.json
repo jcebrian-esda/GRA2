@@ -447,15 +447,17 @@
         },
         {
           "id": "puerta2",
-          "etiqueta": "Laboratorio cerrado",
+          "etiqueta": "Puerta cerrada",
+          "lado": "a la izquierda",
           "accion": "avanzar",
-          "descripcion": "Puerta de la izquierda. Continuar hacia el laboratorio"
+          "descripcion": "Continuar hacia el siguiente módulo"
         },
         {
           "id": "puerta2b",
-          "etiqueta": "Camarote cerrado",
+          "etiqueta": "Puerta cerrada",
+          "lado": "a la derecha",
           "accion": "cerrada",
-          "descripcion": "Puerta de la derecha. Se abrirá después del laboratorio"
+          "descripcion": "Se abrirá más adelante"
         }
       ],
       "tramos": [
@@ -482,8 +484,8 @@
         "id": "sala2-transito"
       },
       "descripcion": {
-        "corta": "Sala común: una ventana al fondo y dos puertas cerradas, la del laboratorio a la izquierda y la del camarote a la derecha. Delante, una taza sobre una mesa, un arcón y la maqueta de una sonda. Junto a la ventana, un panel de registro.",
-        "larga": "La sala que une los demás módulos. En la pared del fondo hay una ventana ancha por la que se ven estrellas y, a su derecha, el panel del registro de la nave. A la izquierda está la puerta del laboratorio, cerrada y marcada con una línea de luz ámbar. A la derecha, la puerta del camarote, cerrada y con la luz casi apagada. En el centro, de izquierda a derecha, hay una mesa redonda pequeña con una taza encima, un arcón metálico con la palabra VASSIP y un pedestal bajo con la maqueta de una sonda, que lleva la antena sujeta con cinta amarilla."
+        "corta": "Sala común: una ventana al fondo y dos puertas cerradas, una a la izquierda y otra a la derecha. Delante, una taza sobre una mesa, un arcón y la maqueta de una sonda. Junto a la ventana, un panel de registro.",
+        "larga": "La sala que une los demás módulos. En la pared del fondo hay una ventana ancha por la que se ven estrellas y, a su derecha, el panel del registro de la nave. A la izquierda hay una puerta cerrada, marcada con una línea de luz ámbar. A la derecha, otra puerta cerrada, con la luz casi apagada. En el centro, de izquierda a derecha, hay una mesa redonda pequeña con una taza encima, un arcón metálico con la palabra VASSIP y un pedestal bajo con la maqueta de una sonda, que lleva la antena sujeta con cinta amarilla."
       }
     },
     "sala3": {
@@ -540,9 +542,9 @@
         },
         {
           "id": "puerta3",
-          "etiqueta": "Sala común cerrada",
+          "etiqueta": "Puerta cerrada",
           "accion": "avanzar",
-          "descripcion": "Volver a la sala común para ir al camarote"
+          "descripcion": "Continuar hacia el último módulo"
         }
       ],
       "tramos": [
@@ -561,8 +563,8 @@
         "id": "sala3-transito"
       },
       "descripcion": {
-        "corta": "Laboratorio: un contenedor de cristal con plantas a la izquierda, la puerta de la sala común cerrada al fondo, y a la derecha un banco de trabajo y un panel de registro.",
-        "larga": "Una sala del mismo tipo que las anteriores. A la izquierda hay un contenedor de cristal cerrado, con tierra y plantas de tres alturas, y cinco cajones debajo. En el centro del fondo está la puerta por la que ha entrado, la de la sala común, que se ha cerrado y está marcada con una línea de luz ámbar. A la derecha hay un banco de trabajo con un mecanismo de ruedas a medio montar, un plano a medio dibujar que cuelga del borde, herramientas y una placa electrónica con los cables sueltos. Encima del banco, en la pared, está el panel del registro de la nave."
+        "corta": "Laboratorio: un contenedor de cristal con plantas a la izquierda, una puerta cerrada al fondo, y a la derecha un banco de trabajo y un panel de registro.",
+        "larga": "Una sala del mismo tipo que las anteriores. A la izquierda hay un contenedor de cristal cerrado, con tierra y plantas de tres alturas, y cinco cajones debajo. En el centro del fondo está la puerta por la que ha entrado, que se ha cerrado y está marcada con una línea de luz ámbar. A la derecha hay un banco de trabajo con un mecanismo de ruedas a medio montar, un plano a medio dibujar que cuelga del borde, herramientas y una placa electrónica con los cables sueltos. Encima del banco, en la pared, está el panel del registro de la nave."
       }
     },
     "sala4": {
@@ -643,7 +645,7 @@
         },
         {
           "id": "puerta4",
-          "etiqueta": "Sala de mandos cerrada",
+          "etiqueta": "Puerta cerrada",
           "accion": "avanzar",
           "descripcion": "Finalizar la verificación"
         }
@@ -668,8 +670,8 @@
         "id": "sala4-transito"
       },
       "descripcion": {
-        "corta": "Camarote de tripulación: una ventana con cápsulas y un bulto con lona a la izquierda, la puerta de la sala de mandos al fondo, y a la derecha una taquilla y una pantalla de turnos.",
-        "larga": "El último módulo. A la izquierda, en la pared, una ventana da a doce cápsulas de criogenización, colocadas en dos filas de seis. Debajo de la ventana, en el suelo, hay un bulto cubierto con una lona verde y atado con cuerdas, con una etiqueta. En el centro del fondo está la puerta de la sala de mandos, cerrada. A la derecha de la puerta hay una taquilla alta con el número 12 y la puerta de cristal, con mantas, una caja, libretas y botas dentro. Más a la derecha, en la pared, está la pantalla de turnos, y debajo una litera."
+        "corta": "Camarote de tripulación: una ventana con cápsulas y un bulto con lona a la izquierda, una puerta cerrada al fondo, y a la derecha una taquilla y una pantalla de turnos.",
+        "larga": "El último módulo. A la izquierda, en la pared, una ventana da a doce cápsulas de criogenización, colocadas en dos filas de seis. Debajo de la ventana, en el suelo, hay un bulto cubierto con una lona verde y atado con cuerdas, con una etiqueta. En el centro del fondo está la última puerta, cerrada y marcada con una línea de luz ámbar. A la derecha de la puerta hay una taquilla alta con el número 12 y la puerta de cristal, con mantas, una caja, libretas y botas dentro. Más a la derecha, en la pared, está la pantalla de turnos, y debajo una litera."
       }
     }
   }

@@ -46,18 +46,21 @@
      ]
     }
    },
-   "despertar": "assets/salas/despertar.mp4",
-   "cruce": "assets/salas/cruce1.mp4"
+   "cruce": "assets/salas/cruce1.mp4",
+   "compuertas": [
+    0.5
+   ],
+   "despertar": "assets/salas/despertar.mp4"
   },
   "02_sala_comun": {
    "fondo": "assets/salas/sala2.webp",
    "objetos": {
     "ventana2": {
      "zona": [
-      0.0156,
-      0.2236,
-      0.282,
-      0.4903
+      0.3477,
+      0.2542,
+      0.6523,
+      0.4681
      ],
      "cerca": "assets/salas/ventana2.webp",
      "ida": "assets/salas/ventana2__ida.mp4",
@@ -65,10 +68,10 @@
     },
     "taza": {
      "zona": [
-      0.0852,
-      0.55,
-      0.2562,
-      0.9486
+      0.2484,
+      0.5347,
+      0.3984,
+      0.9014
      ],
      "cerca": "assets/salas/taza.webp",
      "ida": "assets/salas/taza__ida.mp4",
@@ -76,10 +79,10 @@
     },
     "maqueta": {
      "zona": [
-      0.6492,
-      0.3486,
-      0.7875,
-      0.9083
+      0.6,
+      0.5181,
+      0.7508,
+      0.8889
      ],
      "cerca": "assets/salas/maqueta.webp",
      "ida": "assets/salas/maqueta__ida.mp4",
@@ -87,10 +90,10 @@
     },
     "arcon": {
      "zona": [
-      0.7961,
-      0.6236,
-      0.9922,
-      0.8583
+      0.4148,
+      0.6278,
+      0.5891,
+      0.8292
      ],
      "cerca": "assets/salas/arcon.webp",
      "ida": "assets/salas/arcon__ida.mp4",
@@ -98,10 +101,10 @@
     },
     "diario2": {
      "zona": [
-      0.8219,
-      0.2681,
-      0.9602,
-      0.5014
+      0.6641,
+      0.2708,
+      0.7555,
+      0.4347
      ],
      "cerca": "assets/salas/diario2.webp",
      "ida": "assets/salas/diario2__ida.mp4",
@@ -109,14 +112,26 @@
     },
     "puerta2": {
      "zona": [
-      0.3695,
-      0.1889,
-      0.6305,
-      0.6931
+      0.0516,
+      0.175,
+      0.2281,
+      0.7153
+     ]
+    },
+    "puerta2b": {
+     "zona": [
+      0.7719,
+      0.175,
+      0.9484,
+      0.7153
      ]
     }
    },
-   "cruce": "assets/salas/cruce2.mp4"
+   "cruce": "assets/salas/cruce2.mp4",
+   "compuertas": [
+    0.5,
+    14.59
+   ]
   },
   "03_laboratorio": {
    "fondo": "assets/salas/sala3.webp",
@@ -134,9 +149,9 @@
     },
     "banco": {
      "zona": [
-      0.6352,
+      0.6398,
       0.4861,
-      0.9852,
+      0.9906,
       0.8819
      ],
      "cerca": "assets/salas/banco.webp",
@@ -163,7 +178,11 @@
      ]
     }
    },
-   "cruce": "assets/salas/cruce3.mp4"
+   "cruce": "assets/salas/cruce3.mp4",
+   "compuertas": [
+    0.5,
+    11.12
+   ]
   },
   "04_camarote": {
    "fondo": "assets/salas/sala4.webp",

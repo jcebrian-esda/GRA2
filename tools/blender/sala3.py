@@ -72,7 +72,7 @@ def objetos3(dy):
         x=-.64+i*.32;K('cajon',(x,-D/2-.006,.33),(.29,.02,.30),tb,.008);K('tirador',(x,-D/2-.026,.40),(.12,.018,.018),bl,.004);K('piloto',(x,-D/2-.018,.245),(.05,.006,.014),emis('verde',(.15,1.,.35),4),0)
     G['Muestras']=O
     # banco de trabajo con proyectos a medias
-    bx,by,g=2.10,dy-.34,-13;Bn=pieza('Prop_Desk_Small',(bx,by,0),g,.98,base=ES);R=Matrix.Rotation(math.radians(g),3,'Z');en=lambda x,y,z=0.:tuple(Vector((bx,by,.927))+R@Vector((x,y,0))+Vector((0,0,z)));B4=Matrix.Translation((bx,by,.927))@Matrix.Rotation(math.radians(g),4,'Z');O=[];K=lambda n,c,dm,m,b=.004:O.append(cajap(n,c,dm,m,b,g,B4))
+    bx,by,g=2.135,dy-.34,-13;Bn=pieza('Prop_Desk_Small',(bx,by,0),g,.98,base=ES);R=Matrix.Rotation(math.radians(g),3,'Z');en=lambda x,y,z=0.:tuple(Vector((bx,by,.927))+R@Vector((x,y,0))+Vector((0,0,z)));B4=Matrix.Translation((bx,by,.927))@Matrix.Rotation(math.radians(g),4,'Z');O=[];K=lambda n,c,dm,m,b=.004:O.append(cajap(n,c,dm,m,b,g,B4))
     plano_azul(M+'plano.png');placa(M+'placa.png');O.append(hoja_de(None,.66,-.26,.06,.70,.18,'plano.png',en,'plano'))
     # mecanismo a medio montar: soporte, dos ruedas puestas y una fuera
     K('sop',(-.66,.06,.012),(.40,.24,.024),gr);K('sop',(-.80,.12,.13),(.03,.03,.24),gr);K('sop',(-.54,.12,.10),(.03,.03,.18),gr);fr=tuple(R@Vector((0,-1,0)))

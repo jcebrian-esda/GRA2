@@ -154,7 +154,7 @@ const recorrer = (nombre) => {
 };
 
 console.log("\n3b. Sala 2: tres objetos personales, una pregunta por pantalla");
-ok($$(SEL).length === 6, `6 objetos en la sala 2 (hay ${$$(SEL).length})`);
+ok($$(SEL).length === 7, `cinco objetos y dos puertas en la sala 2 (hay ${$$(SEL).length})`);
 const conPreguntas = $$(SEL).filter(b=>b.className.includes("con-items"));
 ok(conPreguntas.length === 3, `tres objetos con preguntas (hay ${conPreguntas.length})`);
 // elegir deliberadamente en orden inverso al publicado
@@ -174,7 +174,7 @@ ok(primeros.join("|") === ITEMS_BFI.slice(0, 10).join("|"),
 abrir("Maqueta");
 const segundos = recorrer("Maqueta");
 ok(segundos[0] === "Lleno/a de energía.", "el segundo entrega el item 11: " + segundos[0]);
-ok(obj("Laboratorio").disabled, "la puerta sigue bloqueada: falta un objeto");
+ok(obj("Puerta cerrada, a la izquierda").disabled, "la puerta sigue bloqueada: falta un objeto");
 // El puente: lo que el objeto le remueve a quien juega, antes de preguntar.
 // Sin esto se pasaba de la descripcion del objeto al banco de preguntas sin
 // nada que las enlazara con la narrativa.
@@ -186,8 +186,8 @@ ok(pensado && !pensado.closest(".banda"),
 $$("button").find(x => /Responder preguntas/.test(x.textContent)).click();
 const terceros = recorrer("Taza");
 ok(terceros[0] === "Que prefiere que otros asuman la responsabilidad.", "el tercero entrega el item 21: " + terceros[0]);
-ok(!obj("Laboratorio").disabled, "con los tres hechos, la puerta del laboratorio se abre");
-ok(obj("Camarote").disabled, "y la del camarote sigue cerrada: toca despues");
+ok(!obj("Puerta abierta, a la izquierda").disabled, "con los tres hechos, la puerta de la izquierda se abre y lo dice");
+ok(obj("Puerta cerrada, a la derecha").disabled, "y la de la derecha sigue cerrada: toca despues");
 
 const puentes = Object.values(GU.salas)
   .flatMap(sa => (sa.objetos || []).filter(o => o.puente).map(o => o.puente));
@@ -232,9 +232,10 @@ while (g++ < 300) {
     // Los objetos que hacen avanzar, segun el guion. Antes iban escritos aqui
     // a mano ("Puerta|Terminal de salida") y al acortar los rotulos el ultimo
     // dejo de encontrarse: el recorrido se paraba y la prueba culpaba al envio.
-    const pu = $$(SEL).find(b=>AVANZAN.some(e=>(b.getAttribute("aria-label")||"").startsWith(e.replace(/ cerrada$/, ""))));
+    // Todas las puertas se llaman igual: la que avanza es la que dice "abierta".
+    const pu = $$(SEL).find(b=>AVANZAN.some(e=>(b.getAttribute("aria-label")||"").startsWith(e.replace(/cerrada$/, "abierta"))));
     if (pu && !pu.disabled) {
-      if (GU.salas.sala4.objetos.some(o => pu.textContent.startsWith(o.etiqueta.replace(/ cerrada$/, "")) && o.id === "puerta4")) puzle4();
+      if (obj("Pertenencias")) puzle4();
       pu.click(); escuchar(); continue;
     }
     break;

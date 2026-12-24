@@ -30,6 +30,26 @@ tenía delante, y había 17 solapes entre zonas pulsables.
   abre después de contestar Taquilla y Turnos, para no influir en las respuestas.
 - Siempre de usted, salvo el consentimiento, que se queda como lo aprobó el CEICA.
 
+## La nave en cruz
+
+Decidido el mismo día por la noche. En línea recta, una sala detrás de otra,
+aburría.
+
+- La sala común es el centro: el laboratorio está a su izquierda y el camarote a
+  su derecha. Al acabar el laboratorio se vuelve a cruzar la sala común.
+- Al entrar en el laboratorio se ven los objetos por detrás, se llega al fondo y
+  uno se gira: la puerta se cierra y queda a la vista, entre los objetos.
+- En la sala común hay dos puertas. La del camarote está casi apagada, porque no
+  se usa hasta después del laboratorio.
+- Las puertas no llevan nombre. El rótulo solo dice "Puerta cerrada" o "Puerta
+  abierta". De oído, las dos de la sala común se distinguen por el lado.
+- La meta del jugador es la sala de mandos. La IA lo dice al principio. El juego
+  termina en el escáner, que hace de control de acceso: la sala no se ve.
+- La IA no anuncia los cambios de escala: rompía la historia, y la escala ya se ve
+  en cada pregunta. Las instrucciones de los instrumentos no se han tocado.
+- Al elegir una respuesta con el ratón o el dedo se pasa a la siguiente pregunta.
+  Se avisa antes y se puede quitar. "Atrás" enseña la respuesta guardada.
+
 ## Un fallo que afectaba a la medida
 
 La instrucción del UWES estaba solo en Taquilla. Quien abría antes Turnos

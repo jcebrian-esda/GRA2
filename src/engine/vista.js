@@ -220,10 +220,12 @@ export function botones(lista) {
 // aria-hidden y no la sustituia nadie. Resultado: el que veia leia dos lineas
 // y el que escuchaba oia una. Por eso "enPantalla".
 function nombreDe(o, enPantalla = false) {
-  const partes = [o.etiqueta];
+  // Dos puertas con el mismo rotulo no se distinguen de oido: "lado" dice cual.
+  const partes = [o.lado ? `${o.etiqueta}, ${o.lado}` : o.etiqueta];
   if (enPantalla && o.descripcion) partes.push(o.descripcion);
   if (o.hecho) partes.push("ya visitado");
-  if (o.desactivado && o.accion !== "cerrada") partes.push("disponible al completar la verificación de este módulo");
+  if (o.accion === "cerrada" && !enPantalla) partes.push("se abrirá más adelante");
+  else if (o.desactivado && o.accion !== "cerrada") partes.push("disponible al completar la verificación de este módulo");
   return partes.join(". ");
 }
 
@@ -239,7 +241,7 @@ export function zonasDeSala(objetos, plano, alElegir) {
     const z = plano.objetos[o.id]?.zona;
     if (!z) continue;
     const puerta = o.accion === "avanzar" || o.accion === "cerrada";
-    const nombre = puerta && !o.desactivado ? o.etiqueta.replace(/ cerrad[ao]$/, "") : o.etiqueta;
+    const nombre = puerta && !o.desactivado ? o.etiqueta.replace(/cerrada$/, "abierta") : o.etiqueta;
     const b = el("button", {
       type: "button",
       class: "zona" + (o.hecho ? " hecho" : "") + (o.accion === "items" ? " con-items" : "") + (puerta ? " puerta" : ""),

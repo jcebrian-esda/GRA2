@@ -25,7 +25,7 @@ const rot = (z, t) => [z[0], z[1] - ALTO, z[0] + ((t.length + 2) * 0.6 + 1.2) * 
 const pisa = (a, b) => Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > 0.001 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > 0.001;
 for (const s of Object.values(guion.salas)) {
   const q = s.objetos.map(o => ({ t: o.etiqueta, z: planos[s.plano].objetos[o.id].zona }));
-  L(q.every(x => x.t.length <= 22), `${s.nombre}: rotulos de 22 caracteres o menos`);
+  L(q.every(x => x.t.length <= 16), `${s.nombre}: rotulos de 16 caracteres o menos`);
   const mal = [];
   for (const a of q) { const r = rot(a.z, a.t); if (r[1] < 0 || r[2] > 1) mal.push(a.t + " se sale");
     for (const b of q) if (a !== b && (pisa(r, b.z) || pisa(r, rot(b.z, b.t)))) mal.push(`${a.t} pisa ${b.t}`); }
