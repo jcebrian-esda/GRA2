@@ -27,7 +27,12 @@
   "ap06": {
     "archivo": "data/audio/ia_fuerte/ap06.mp3",
     "perfil": "ia_fuerte",
-    "firma": "cf2ed7807fc6"
+    "firma": "553a93a03721"
+  },
+  "ap07": {
+    "archivo": "data/audio/ia_fuerte/ap07.mp3",
+    "perfil": "ia_fuerte",
+    "firma": "78bd0bba7ed5"
   },
   "ci01": {
     "archivo": "data/audio/ia_fuerte/ci01.mp3",
@@ -99,11 +104,6 @@
     "perfil": "ia_fuerte",
     "firma": "40b7144e255a"
   },
-  "s3_02": {
-    "archivo": "data/audio/ia_suave/s3_02.mp3",
-    "perfil": "ia_suave",
-    "firma": "dc5b8e655b22"
-  },
   "obj-banco-intro": {
     "archivo": "data/audio/ia_fuerte/obj-banco-intro.mp3",
     "perfil": "ia_fuerte",
@@ -128,11 +128,6 @@
     "archivo": "data/audio/ia_fuerte/obj-taquilla-intro.mp3",
     "perfil": "ia_fuerte",
     "firma": "f5633cf22b8a"
-  },
-  "obj-taquilla-instruccion": {
-    "archivo": "data/audio/ia_suave/obj-taquilla-instruccion.mp3",
-    "perfil": "ia_suave",
-    "firma": "1807c8c50c46"
   },
   "obj-registro_turnos-intro": {
     "archivo": "data/audio/ia_fuerte/obj-registro_turnos-intro.mp3",
