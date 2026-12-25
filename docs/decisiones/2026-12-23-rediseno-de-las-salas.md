@@ -71,12 +71,14 @@ Los tres finales y el vídeo de la portada siguen a 1280x720.
 
 24 de diciembre. Jorge las había quitado el 1 de diciembre: eran dos muestras que se
 alternaban en cada recorrido corto. Ahora un trayecto dura hasta 19 segundos andando y
-el silencio se nota. Hay 18, 25 y 32 pisadas, cada una en el instante en que la cámara
+el silencio se nota. Hay 12, 19 y 23 pisadas, cada una en el instante en que la cámara
 da el paso: más seguidas cuando anda deprisa, más espaciadas al frenar.
 
 La primera versión añadía una resonancia de plancha metálica y a Jorge le sonó artificial.
 Ahora son grabaciones de zapato sobre suelo firme (Oculus Audio Pack 01, CC BY 4.0), sin
-resonancia y unos 10 dB por debajo de la puerta. La compuerta es la misma de siempre y va
+resonancia y unos 10 dB por debajo de la puerta. La cadencia no sale de la zancada real (la
+cámara va a 2,4 m/s y daba 143 pasos por minuto, que Jorge notó acelerados): va más
+pausada, a unos 93, porque la imagen se desliza y se percibe como un paseo. La compuerta es la misma de siempre y va
 en la pista del vídeo, así que lo que se oye en la muestra es lo que se oye en el juego.
 
 ## Un fallo que afectaba a la medida

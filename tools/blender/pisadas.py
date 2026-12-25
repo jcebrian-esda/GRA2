@@ -17,11 +17,15 @@ AGUDO={'firme':7500,'blando':1500}
 def tono(x,f):n=int(len(x)/f);return np.interp(np.arange(n)*f,np.arange(len(x)),x)
 def sala(rt=.38,s=5):
     r=np.random.default_rng(s);n=int(rt*1.4*SR);t=np.arange(n)/SR;x=r.standard_normal((2,n))*np.exp(-6.9*t/rt)*np.minimum(1,t/.012);x=np.array([fil(y,220,2400) for y in x]);return x/np.sqrt((x**2).sum(1,keepdims=True))
+# segundos entre pasos = a + b/velocidad. La camara va a 2,4 m/s, pero se desliza sin balanceo y se
+# percibe como un paseo: con la zancada real salian 143 pasos por minuto y Jorge los noto acelerados.
+RITMOS={'A':(.45,.24),'B':(.52,.30),'C':(.62,.36)}   # a 2,4 m/s: 0,55 / 0,645 / 0,77 s
+RITMO='B'
 def pasos(q,tipo,semilla,pico=-12.5):
     z=np.load(HD+q+'.npz');C=z['C'][:,:12].reshape(-1,3,4);p=np.array([-m[:,:3].T@m[:,3] for m in C]);n=len(p);v=np.r_[0,np.linalg.norm(np.diff(p,axis=0),axis=1)]*60;v=np.convolve(np.pad(v,8,'edge'),np.ones(17)/17,'valid')
-    fase=np.cumsum(v/(.50+.205*v))/60;r=np.random.default_rng(semilla);T=[];k=.30
+    a_,b_=RITMOS[RITMO];fase=np.cumsum(v/(a_*v+b_))/60;r=np.random.default_rng(semilla);T=[];k=.30
     while k<fase[-1]:T.append(float(np.searchsorted(fase,k))/60);k+=1
-    if T[-1]<n/60-.75 and fase[-1]-(k-1)>.35:T.append(min(n/60-.45,T[-1]+.62))
+    if T[-1]<n/60-1.05 and fase[-1]-(k-1)>.35:T.append(min(n/60-.45,T[-1]+a_+.22))
     N=int(n/60*SR);o=np.zeros((2,N+SR));ult=[]
     for i,t in enumerate(T):
         c=[j for j in range(10) if j not in ult[-4:]];j=int(r.choice(c));ult.append(j);vi=float(np.interp(t*60,np.arange(n),v))
