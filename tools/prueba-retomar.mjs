@@ -13,15 +13,14 @@ const RAIZ = process.env.RAIZ || new URL("..", import.meta.url).pathname;
 
 const guion = JSON.parse(fs.readFileSync(path.join(RAIZ, "src/escenas/guion-es.json"), "utf8"));
 const sala1 = guion.salas.sala1;
-const conItems = sala1.objetos.filter(o => o.accion === "items");
 
-// Una partida empezada y sin terminar: el participante abrio el primer objeto
-// con preguntas de la primera sala y cerro la ventana a medias.
+// Una partida empezada y sin terminar, cerrada entre objeto y objeto. La que se
+// corta a mitad de las preguntas la comprueba prueba-orden.
 const sesion = {
   sesion_id: "prueba", participante: null, inicio: new Date().toISOString(),
   respuestas: { p1: 3 }, tiempos: {}, contenidos_abiertos: [], orden_hub: [],
   orden_objetos: [], salas_vistas: [1], objetos_hechos: [],
-  objetos_con_items: [conItems[0].id], tramoDeObjeto: { [conItems[0].id]: 0 },
+  objetos_con_items: [], tramoDeObjeto: {},
   tiempo_en_opcionales_ms: 0, ajustes: {}, enviado: false
 };
 
@@ -118,7 +117,10 @@ aPreg.click();
 ok($(".tablero.preguntas fieldset.item"), "entonces salen las preguntas, en el mismo panel");
 
 console.log("\n5. Y se vuelve por el mismo camino");
-$$("button").find(x => /Volver a la sala/.test(x.textContent)).click();
+ok(!$$("button").some(x => /Volver a la sala/.test(x.textContent)), "de las preguntas no se sale con un boton");
+for (const i of $$("fieldset.item input")) { if (i.type === "radio") i.click(); else { i.value = "12"; i.dispatchEvent(new window.Event("input", { bubbles: true })); } }
+for (const x of $$("fieldset.item select")) { x.selectedIndex = 1; x.dispatchEvent(new window.Event("change", { bubbles: true })); }
+$("#contenido .btn-primario").click();
 const vuelta = $(".video-recorrido");
 ok(vuelta?.getAttribute("src") === clip.vuelta, "reproduce el clip de vuelta: " + vuelta?.getAttribute("src"));
 vuelta.dispatchEvent(new window.Event("ended"));

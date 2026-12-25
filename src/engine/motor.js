@@ -365,6 +365,16 @@ function cruzarAlSiguiente() {
 function abrirItems(o) {
   objetoActivo = o;
   presentando = !!o.intro;
+  if (presentando) return pintarPantallaItems();
+  empezarPreguntas(o);
+}
+
+// El tramo se reparte aqui, al salir la primera pregunta, y no al abrir el objeto:
+// quien leia lo que cuenta un objeto y se volvia gastaba diez preguntas, y el
+// siguiente objeto empezaba por la 11. Lo vigila tools/prueba-orden.mjs.
+function empezarPreguntas(o) {
+  objetoActivo = o;
+  presentando = false;
   if (S.tramoDeObjeto[o.id] == null) {
     // Toma el siguiente tramo sin consumir: el orden lo fija el instrumento,
     // no la elección del participante.
@@ -373,7 +383,7 @@ function abrirItems(o) {
     S.objetos_con_items.push(o.id);
     alm.guardar(S);
   }
-  // Quien vuelve a un objeto a medias sigue en la primera sin responder.
+  // Quien retoma un objeto a medias sigue en la primera sin responder.
   const todos = itemsDelObjeto(), falta = todos.findIndex(it => !respondido(it));
   iItem = unoPorPantalla() ? (falta < 0 ? todos.length - 1 : falta) : 0;
   pintarPantallaItems();
@@ -420,7 +430,6 @@ function pintarPantallaItems() {
   const escalaItem = s.escala ? BANCO.escalas[s.escala] : null;
   verDeCerca(o);
   v.limpiar();
-  const salir = { texto: "Volver a la sala", accion: () => volverALaSala(o) };
 
   // Lo que el objeto cuenta va antes y en pantalla aparte: la ficcion no puede
   // leerse como parte del enunciado.
@@ -432,8 +441,8 @@ function pintarPantallaItems() {
       titulo: o.etiqueta, clase: "lectura",
       cuerpo: [v.el("p", { texto: o.intro.texto }), o.puente ? v.pensamiento(o.puente.texto || o.puente) : null,
                escalaItem && avanzaSolo() ? v.el("p", { class: "nota aviso-avance", texto: AVISO_AVANCE }) : null],
-      izquierda: salir,
-      derecha: { texto: "Responder preguntas", accion: () => { presentando = false; pintarPantallaItems(); } }
+      izquierda: { texto: "Volver a la sala", accion: () => volverALaSala(o) },
+      derecha: { texto: "Responder preguntas", accion: () => empezarPreguntas(o) }
     }));
     v.progreso(""); v.foco();
     return;
@@ -489,10 +498,12 @@ function pintarPantallaItems() {
       : v.itemFicha(item, S.respuestas[item.id], responder));
   }
 
+  // Sin "Volver a la sala": una vez dentro solo se sale contestando. Lo decidio
+  // Jorge el 25 de diciembre, y ademas es lo que garantiza el orden del cuestionario.
   v.contenido().append(v.panel({
     titulo: o.etiqueta, clase: "preguntas",
     progreso: unoPorPantalla() ? `Pregunta ${iItem + 1} de ${total}` : "Expediente",
-    instruccion, cuerpo: [form], izquierda: salir,
+    instruccion, cuerpo: [form],
     derecha: {
       texto: quedan ? "Siguiente" : unoPorPantalla() ? "Terminar" : "Guardar expediente",
       desactivado: !pantallaCompleta(),
@@ -653,7 +664,9 @@ async function finalizar() {
 const hayPartida = () => !S.enviado && Object.keys(S.respuestas || {}).length > 0;
 
 // Retomar no es volver al principio. Se deduce la sala por los objetos que ya
-// estan hechos, y dentro de la sala, cuantos tramos de items se han repartido.
+// estan hechos, y dentro de la sala, cuantos tramos de items se han repartido. Si
+// se corto a mitad de un objeto, lo devuelve: se sigue por su pregunta pendiente, o
+// se podria abrir otro y saltarse el orden.
 function retomar() {
   const claves = SALAS();
   iSala = 0;
@@ -664,6 +677,7 @@ function retomar() {
     .reduce((n, o) => n + o.pantallas, 0);
   fase = "sala";
   describiendo = entraDescribiendo();
+  return salaActual().objetos.find(o => o.accion === "items" && S.tramoDeObjeto[o.id] != null && !S.objetos_hechos.includes(o.id));
 }
 
 function empezarDeNuevo() {
@@ -719,7 +733,12 @@ function menu() {
   document.body.dataset.fase = "inicio";
   ini.pintarInicio({
     onJugar: empezarDeNuevo,
-    onContinuar: hayPartida() ? () => { retomar(); pintar(); } : null,
+    onContinuar: hayPartida() ? () => {
+      const aMedias = retomar();
+      if (!aMedias) return pintar();
+      document.body.dataset.fase = "juego";
+      empezarPreguntas(aMedias);
+    } : null,
     onComoSeJuega: () => ini.pintarComoSeJuega(menu),
     onCreditos: () => ini.pintarCreditos(CFG, menu),
     onAjustes: abrirAjustes

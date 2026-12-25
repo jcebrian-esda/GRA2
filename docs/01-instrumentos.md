@@ -179,6 +179,12 @@ Dos consecuencias que importan para el estudio:
   tocan a cada objeto y en qué orden salen. El participante elige en qué orden
   abre los objetos, no en qué orden responde dentro de uno. El UWES obliga
   además a respetar el orden original.
+  Desde el 25 de diciembre el tramo se reparte al salir la primera pregunta y no al
+  abrir el objeto: quien abría uno, lo leía y se volvía a la sala gastaba sus diez
+  preguntas, y el siguiente empezaba por la 11. Además, una vez dentro de las
+  preguntas no hay «Volver a la sala»: sólo se sale contestando (decisión de Jorge).
+  Quien cierra la ventana a mitad y continúa después vuelve a su pregunta pendiente.
+  Lo comprueba `tools/prueba-orden.mjs` con todos los órdenes posibles.
 - **La instrucción del instrumento se ve en todas las preguntas**, no solo en la
   primera. En el cuestionario en papel encabeza la página y se tiene delante
   mientras se responde; enseñarla una vez y quitarla dejaría las otras nueve sin

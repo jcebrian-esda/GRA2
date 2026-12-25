@@ -203,11 +203,13 @@ ok(!$(".tablero-pie .btn-primario"), "y sin puzle no ofrece mirar de cerca");
 $$("button").find(x => /Volver a la sala/.test(x.textContent)).click();
 ok($(SEL), "vuelve a la sala");
 
-console.log("\n4b. Salir a mitad de un objeto no pierde lo respondido");
+console.log("\n4b. Volver a un objeto ya contestado no reparte otra vez las preguntas");
 {
   const antes = JSON.stringify(JSON.parse(store["gra2_sesion"]).tramoDeObjeto);
   obj("Taza").click(); $$("button").find(x => /Responder preguntas/.test(x.textContent)).click();
-  $$("button").find(x => /Volver a la sala/.test(x.textContent)).click();
+  ok(!$$("button").some(x => /Volver a la sala/.test(x.textContent)), "en las preguntas no hay boton para volver a la sala");
+  ok($(AVANZA).textContent === "Terminar" && !$(AVANZA).disabled, "como ya esta contestado, se cierra con Terminar");
+  $(AVANZA).click();
   ok(JSON.stringify(JSON.parse(store["gra2_sesion"]).tramoDeObjeto) === antes, "los items siguen repartidos igual");
 }
 
